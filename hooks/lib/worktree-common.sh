@@ -908,8 +908,8 @@ create_session_worktree() {
   copy_worktreeinclude_files "$repo_root" "$worktree_path"
   write_worktree_env_local "$worktree_path" "$branch_name" 2>/dev/null || true
   # Install deps in the background so a slow npm/yarn install never blocks the
-  # hook timeout.
-  ( run_worktree_post_setup "$worktree_path" >/dev/null 2>/dev/null & )
+  # hook timeout. run_detached also keeps the install off the hook's stdout.
+  run_detached run_worktree_post_setup "$worktree_path"
   return 0
 }
 
@@ -992,10 +992,11 @@ append_env_exports() {
 # had several JS worktrees to delete.
 #
 # No caller consumes the result — both discard output and ignore failure — so
-# this returns immediately and lets the deletion finish on its own time. The
-# subshell keeps stdout and stderr off the caller's: SessionStart parses this
-# hook's stdout as JSON, and an inherited descriptor would hold that pipe open
-# and stall the very thing being fixed.
+# this returns immediately and lets the deletion finish on its own time. It runs
+# through run_detached, which holds none of the caller's descriptors: SessionStart
+# parses this hook's stdout as JSON, and an inherited descriptor (including the
+# hidden copy bash parks on a high fd) would hold that pipe open past the hook's
+# exit and get its output discarded.
 #
 # SUPERPOWERS_WORKTREE_CLEANUP=0 turns the whole pass off. That exists for test
 # suites: a suite that invokes a hook inherits this detached `rm -rf` worker,
@@ -1012,14 +1013,47 @@ append_env_exports() {
 # so the two versions never sweep it at once.
 cleanup_stale_worktrees() {
   worktree_cleanup_enabled || return 0
+  run_detached _cleanup_stale_worktrees_all
+}
+
+_cleanup_stale_worktrees_all() {
+  _cleanup_stale_worktrees_blocking "$WORKTREE_ROOT"
+  if [[ "$LEGACY_WORKTREE_ROOT" != "$WORKTREE_ROOT" && -d "$LEGACY_WORKTREE_ROOT" ]]; then
+    _cleanup_stale_worktrees_blocking "$LEGACY_WORKTREE_ROOT"
+  fi
+}
+
+# run_detached <command> [args...] — run <command> in the background, holding
+# none of the hook's descriptors, and return at once.
+#
+# Redirecting the subshell's 0/1/2 is not enough. When bash runs a function
+# call or builtin with a redirection (`cleanup_stale_worktrees >/dev/null 2>&1`
+# in session-init.sh), it parks the ORIGINAL stdout and stderr on fds >= 10 to
+# restore them afterwards. Those copies are close-on-exec, which protects every
+# exec'd program, but a `( ... ) &` subshell forks without exec and keeps them
+# for its whole life. The hook then exits with its output written, yet the
+# host's stdout/stderr never reach end-of-stream until the background work
+# finishes. Claude Code waits 500 ms after exit for the streams to settle, then
+# discards any document that injects context or sets a title ("stdio went quiet
+# before end-of-stream ... refusing to honor the suspect capture"): SessionStart
+# lost its context in ~3% of sessions, whenever the cleanup outlived the window.
+#
+# So the subshell closes every fd above 2 itself. The list comes from a glob on
+# /dev/fd, which bash expands in-process; `$(ls /dev/fd)` would list the fds of
+# `ls`, where the close-on-exec copies are already gone. Then detach, so the
+# hook exiting cannot SIGHUP the work half-done (a half-removed worktree).
+run_detached() {
   (
-    _cleanup_stale_worktrees_blocking "$WORKTREE_ROOT"
-    if [[ "$LEGACY_WORKTREE_ROOT" != "$WORKTREE_ROOT" && -d "$LEGACY_WORKTREE_ROOT" ]]; then
-      _cleanup_stale_worktrees_blocking "$LEGACY_WORKTREE_ROOT"
-    fi
-  ) >/dev/null 2>/dev/null &
-  # Detach where the shell supports it, so the hook exiting cannot SIGHUP the
-  # deletion half-done and leave a partially-removed worktree behind.
+    exec </dev/null >/dev/null 2>/dev/null
+    local fd
+    for fd in /dev/fd/*; do
+      fd="${fd##*/}"
+      if [[ "$fd" =~ ^[0-9]+$ ]] && (( fd > 2 )); then
+        eval "exec ${fd}>&-" 2>/dev/null || true
+      fi
+    done
+    "$@"
+  ) &
   disown 2>/dev/null || true
 }
 

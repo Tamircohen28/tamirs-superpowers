@@ -113,7 +113,7 @@ create_objective_worktree() {
 
   copy_worktreeinclude_files "$repo_root" "$path"
   write_worktree_env_local "$path" "$branch" 2>/dev/null || true
-  ( run_worktree_post_setup "$path" >/dev/null 2>&1 & )
+  run_detached run_worktree_post_setup "$path"
 
   printf '%s' "$path"
 }
@@ -262,7 +262,7 @@ else
       copy_worktreeinclude_files "$repo_root" "$worktree_path"
       write_worktree_env_local "$worktree_path" "$branch_name" 2>/dev/null || true
       # Install deps in the background so a slow npm/yarn install never blocks the hook timeout.
-      ( run_worktree_post_setup "$worktree_path" >/dev/null 2>&1 & )
+      run_detached run_worktree_post_setup "$worktree_path"
       ;;
     free)
       mkdir -p "$(dirname "$worktree_path")"
