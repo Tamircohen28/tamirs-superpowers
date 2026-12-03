@@ -1053,7 +1053,7 @@ run_detached() {
       fi
     done
     "$@"
-  ) &
+  ) &  # detached-ok: run_detached itself — the subshell closed fds > 2 above
   disown 2>/dev/null || true
 }
 

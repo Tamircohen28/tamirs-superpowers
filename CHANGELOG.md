@@ -16,6 +16,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Cursor 3.11 (+2026-11-06 / desktop 3.29.9 reviewed):** advance `latest_known`/`reviewed_through` **3.28.7 → 3.29.9** and `changelog_date` **2026-10-20 → 2026-11-06**. Keep `validated_against` at **3.28.7** (last live run). Document Voice Chat (≠ dictation) and Live Apps/`publish-app` as host capabilities — no plugin code change. Cursor-only.
 
+## [6.1.6] — 2026-12-03
+
+- **Hooks can background work only through `run_detached`:** the new `scripts/check-detached-subshells.sh` (`make check-detached-subshells`, part of `make validate`) fails on any non-comment line under `hooks/` that ends a command with a single `&`. The only exception is a line marked `detached-ok: <reason>`. 6.1.5 fixed a background subshell that kept a hook's stdout open, which made Claude Code discard SessionStart's context; nothing failed when it happened, so this check makes sure a new `&` cannot quietly bring it back. Its `--self-test` plants three background jobs and five lookalikes (`&&`, `>&2`, `2>&1`, a comment, a waived line) and must flag exactly the three. On 6.1.5 the check found two sites: `run_detached`'s own `) &`, which is now waived, and the detached archive-and-prune block in `hooks/session-end.sh`. That block now runs through `run_detached`. It ran at script top level, where bash parks no descriptors, so its behaviour does not change.
+
 ## [6.1.5] — 2026-12-03
 
 - **SessionStart no longer loses its context to the background worktree cleanup:** Claude Code waits 500 ms after a hook exits for its stdout and stderr to reach end-of-stream. If they don't, it discards any output that injects context or sets a title, with "hook output parsed as a document that grants, rewrites or injects, but its stdio went quiet before end-of-stream … refusing to honor the suspect capture". `session-init.sh` hit this in 4 of 125 recorded runs (and five more that older hosts logged as "command hook N"). Each time the session started without its session-files context and title.

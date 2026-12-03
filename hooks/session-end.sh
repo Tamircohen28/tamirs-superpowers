@@ -29,9 +29,9 @@ session_slug="$(echo "$state" | jq -r '.session_slug // empty')"
 # declared in the hook manifest, and every SessionEnd hook runs concurrently at the
 # moment the machine is busiest (the session tearing down). None of the work
 # below produces output anyone reads, so it runs detached: the hook answers in
-# milliseconds and the rsync/prune finish on their own time. Same pattern, and
-# same reason for closing the inherited descriptors, as cleanup_stale_worktrees.
-(
+# milliseconds and the rsync/prune finish on their own time. run_detached holds
+# none of the hook's descriptors (see its comment, and cleanup_stale_worktrees).
+_session_end_detached_work() {
   if [[ -n "$session_files_dir" && -d "$session_files_dir" && -n "$session_slug" ]]; then
     sync_session_files_archive "$session_files_dir" "$session_slug" || true
   fi
@@ -41,8 +41,8 @@ session_slug="$(echo "$state" | jq -r '.session_slug // empty')"
 
   # Prune archived session-files past retention
   prune_session_files_archive || true
-) </dev/null >/dev/null 2>&1 &
-disown 2>/dev/null || true
+}
+run_detached _session_end_detached_work
 
 [[ "${HOOK_PLATFORM:-claude}" == "cursor" ]] && cursor_silent
 echo '{"suppressOutput": true}'

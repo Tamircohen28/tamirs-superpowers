@@ -1,4 +1,4 @@
-.PHONY: worktrees-migrate check-repo-description gemini-hooks gemini-hooks-check antigravity-plugin antigravity-plugin-check agents-skills agents-skills-check check-skills-ref check-token-budget check-token-budget-offline test-skill-contract-strict
+.PHONY: worktrees-migrate check-detached-subshells check-repo-description gemini-hooks gemini-hooks-check antigravity-plugin antigravity-plugin-check agents-skills agents-skills-check check-skills-ref check-token-budget check-token-budget-offline test-skill-contract-strict
 .PHONY: help setup setup-plan capture install update uninstall validate lint test plugin-validate test-mods typecheck-mods test-repo-contract \
 	check-manifest-versions check-platform-equivalence check-agent-drift \
 	check-feature-equivalence check-platform-targets platform-targets-sync \
@@ -67,6 +67,7 @@ help:
 	@echo "  check-doc-claims        — skill counts and target coverage match reality"
 	@echo "  check-doc-standards     — every human-facing doc ends with the canonical footer and every Mermaid block opens with the canonical init line and no diagram is drawn with box characters (scripts/check-doc-standards.sh --fix repairs footers and init lines; --strict is what validate runs)"
 	@echo "  check-branch-literals   — no hardcoded main/master in branch position"
+	@echo "  check-detached-subshells — hooks background work only through run_detached"
 	@echo "  check-action-pinning    — every workflow action pinned to a commit SHA"
 	@echo "  check-manifest-declares — manifest keys named by a capability row exist and resolve"
 	@echo "  doctor                  — environment/install health report"
@@ -203,7 +204,7 @@ test-contract:
 
 validate: lint test-hooks test-contract test-repo-contract check-manifest-versions check-platform-equivalence \
 	check-marketplace-schema check-doc-claims check-doc-standards check-version-truth check-capability-registry \
-	validate-roles check-gemini-adapter gemini-extension-check check-github-policy check-github-labels check-branch-literals \
+	validate-roles check-gemini-adapter gemini-extension-check check-github-policy check-github-labels check-branch-literals check-detached-subshells \
 	check-action-pinning check-manifest-declares check-platform-version-pins check-claude-dist check-dists \
 	manifests-check codex-hooks-check cursor-rules-check codex-agents-check opencode-plugin-test \
 	gemini-hooks-check antigravity-plugin-check agents-skills-check check-skills-ref test-skill-contract-strict \
@@ -262,6 +263,10 @@ check-doc-standards:
 check-branch-literals:
 	@echo "--- Hardcoded default-branch names ---"
 	@bash scripts/check-branch-literals.sh . --self-test
+
+check-detached-subshells:
+	@echo "--- Hook background work outside run_detached ---"
+	@bash scripts/check-detached-subshells.sh . --self-test
 
 check-manifest-declares:
 	@echo "--- Manifest-declares checker (self-test) ---"
