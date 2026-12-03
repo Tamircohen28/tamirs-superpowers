@@ -222,8 +222,8 @@ cat <<EOF
 {
   "hookSpecificOutput": {
     "hookEventName": "SessionStart",
-    "sessionTitle": $(echo "${session_title:-$slug}" | jq -Rs .),
-    "additionalContext": $(echo "$additional_context" | jq -Rs .)
+    "sessionTitle": $(printf '%s' "${session_title:-$slug}" | jq -Rs .),
+    "additionalContext": $(printf '%s' "$additional_context" | jq -Rs .)
   }
 }
 EOF

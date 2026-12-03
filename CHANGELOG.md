@@ -16,6 +16,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Cursor 3.11 (+2026-11-06 / desktop 3.29.9 reviewed):** advance `latest_known`/`reviewed_through` **3.28.7 → 3.29.9** and `changelog_date` **2026-10-20 → 2026-11-06**. Keep `validated_against` at **3.28.7** (last live run). Document Voice Chat (≠ dictation) and Live Apps/`publish-app` as host capabilities — no plugin code change. Cursor-only.
 
+## [6.1.5] — 2026-12-03
+
+- **SessionStart no longer loses its context to the background worktree cleanup:** Claude Code waits 500 ms after a hook exits for its stdout and stderr to reach end-of-stream. If they don't, it discards any output that injects context or sets a title, with "hook output parsed as a document that grants, rewrites or injects, but its stdio went quiet before end-of-stream … refusing to honor the suspect capture". `session-init.sh` hit this in 4 of 125 recorded runs (and five more that older hosts logged as "command hook N"). Each time the session started without its session-files context and title.
+  - **Cause:** `session-init.sh` calls `cleanup_stale_worktrees >/dev/null 2>&1`. For a function call with a redirection, bash parks the real stdout and stderr on fds ≥ 10 so it can restore them afterwards. Those copies are close-on-exec, but the `( … ) &` subshell that runs the retention pass never execs, so it kept them alive until the pass finished (typically ~0.5 s, up to 27 s). Redirecting the subshell's own 0/1/2, which the code did, does not touch them.
+  - **Fix:** a new `run_detached` helper in `hooks/lib/worktree-common.sh` closes every fd above 2 inside the subshell before running the work, then disowns it. It lists the fds with a `/dev/fd/*` glob that bash expands in-process; `$(ls /dev/fd)` would list the fds of `ls`, where the close-on-exec copies are already gone. The retention pass and all three background dependency installs (`worktree-common.sh`, and two in `worktree-create.sh`) now go through it.
+  - **Also fixed:** `sessionTitle` and `additionalContext` were encoded from `echo`, so the title carried a trailing newline (`"2026-12-03_relay_fdef1cbd\n"`). They are now encoded from `printf '%s'`.
+  - **Tests:** the new `tests/test-detached-stdio.sh` runs the helper and `session-init.sh` with the retention pass switched on and slowed to 3 s by a `find` shim (`make test-hooks` sets `SUPERPOWERS_WORKTREE_CLEANUP=0`, which is why no suite caught this). A positive control shows the old subshell shape holding the streams. Against the 6.1.4 hooks, 3 of the 5 checks fail.
+
 ## [6.1.4] — 2026-11-26
 
 - **pr-dev: `--repo` now reaches every query, and cleanup never touches the wrong checkout:** `gh repo view` with no argument reads the current directory's repository and ignores `GH_REPO`, unlike `gh pr`, `gh run` and `gh api repos/{owner}/{repo}`. Three scripts called it that way after pinning `GH_REPO`.
