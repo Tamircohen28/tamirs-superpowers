@@ -10,9 +10,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { atLeast, hasTypography, strongText } from './compat'
+import { atLeast, hasBarToast, hasPaneScroll, hasToolTraits, hasTypography, strongText } from './compat'
 import { agentsByTask, objectiveSummaryJson, openTaskCount } from './objective'
 import { PUBLIC_SKILLS, SKILL_DESCRIPTIONS } from './skills'
+import { cacheFigure } from './usage'
 
 const PLUGIN = 'tamirs-superpowers'
 const SURFACES = ['terminal', 'desktop', 'vscode'] as const
@@ -24,6 +25,10 @@ type Calls = {
   fetch: { url: string; body: string }[]
   prompts: string[]
   toasts: string[]
+  /** Each toast as asked for: its text (undefined removes a keyed line) and options. */
+  toastCalls: { text: string | undefined; place?: string; key?: string }[]
+  /** Each tool spec as registered, traits included. */
+  toolSpecs: Record<string, unknown>[]
   notifies: { text: string; title?: string }[]
   views: (string | undefined)[]
   commands: string[]
@@ -68,7 +73,7 @@ function fakeDisk(): Record<string, string> {
 // objective state. An empty `repoRoot` means no repository (repo() answers null).
 function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Calls {
   const { env = {}, sessionRoot = '/repo', repoRoot = '/repo', version = '2.1.302', agents = [], store = {} } = world
-  const calls: Calls = { fetch: [], prompts: [], toasts: [], notifies: [], views: [], commands: [], tools: [], state: new Map(), store: new Map(), compactInstructions: [] }
+  const calls: Calls = { fetch: [], prompts: [], toasts: [], toastCalls: [], toolSpecs: [], notifies: [], views: [], commands: [], tools: [], state: new Map(), store: new Map(), compactInstructions: [] }
   // The store recorder sits above the kit's in-memory store (registered first),
   // keyed on the mod's two keys, so a write-through shows up here.
   for (const key of ['rate-limit.dismissed', 'skill-suggest.seen']) {
@@ -119,13 +124,28 @@ function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Ca
   })
   on('tool.register', ($, e) => {
     calls.tools.push({ name: e.name, isDeferred: e.isDeferred })
+    calls.toolSpecs.push({ ...e })
     return { value: { tool: `mcp__${PLUGIN}__${e.name}` } }
   })
-  on('agent.list', () => ({ value: agents.map(a => ({ ...a })) }))
+  // The fields AgentInfo requires beyond what a test names (2.1.337 types).
+  on('agent.list', () => ({
+    value: agents.map(a => ({
+      ...a,
+      kind: 'local_agent' as const,
+      taskStatus: a.status === 'waiting' || a.status === 'idle' ? ('running' as const) : a.status,
+      label: a.description,
+      startTime: 0,
+      cwd: sessionRoot,
+      tokenCount: 0,
+      tokenSamples: [],
+      hasRow: true,
+    })),
+  }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('ui.invalidate', () => ({ value: undefined }))
   on('ui.toast', ($, e) => {
-    calls.toasts.push(e.text)
+    if (e.text) calls.toasts.push(e.text)
+    calls.toastCalls.push({ text: e.text, place: e.place, key: e.key })
     return { value: undefined }
   })
   on('ui.notify', ($, e) => {
@@ -142,7 +162,8 @@ function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Ca
   })
   // The mod makes no network call; a test that sees one has found a regression.
   on('http.fetch', ($, e) => {
-    calls.fetch.push({ url: e.url, body: e.init?.body ?? '' })
+    const body = e.init?.body ?? ''
+    calls.fetch.push({ url: e.url, body: typeof body === 'string' ? body : body.base64 })
     throw new Error('test engine: the mod must not call the network')
   })
   on('session.repo', () => ({ value: repoRoot ? { root: repoRoot, remote: null, internal: false, name: null } : null }))
@@ -172,7 +193,7 @@ function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Ca
 
 const BAND = {
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 const oneMessage = () => [{ role: 'user' as const, text: 'hello', toolUses: [] }]
@@ -739,4 +760,143 @@ test('classic SessionStart after /clear, /resume or /branch reloads the objectiv
   await $.classic.SessionStart({ source: 'compact' })
   expect(calls.state.size).toBe(0)
   expect(openTaskCount({ id: 'x', title: 'x', status: 'active', readAt: 0, tasks: [{ id: 'a', title: 'a', status: 'pending' }, { id: 'b', title: 'b', status: 'cancelled' }] })).toBe(1)
+})
+
+// ------------------------------------------------ 2.1.333 / 2.1.337 built-ins
+
+test('version gates for the 2.1.333 and 2.1.337 built-ins read the host version and treat an unknown one as older', () => {
+  expect(hasBarToast('2.1.333')).toBe(true)
+  expect(hasBarToast('2.1.332')).toBe(false)
+  expect(hasToolTraits('2.1.337')).toBe(true)
+  expect(hasToolTraits(undefined)).toBe(false)
+  expect(hasPaneScroll('2.1.337')).toBe(true)
+  expect(hasPaneScroll('2.1.336')).toBe(false)
+})
+
+test('on 2.1.333+ objective_status declares itself read-only and concurrency-safe, with a title and a when-to-use line', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337' })
+  mock.clock(on)
+  await start($)
+  expect(calls.toolSpecs).toHaveLength(1)
+  const spec = calls.toolSpecs[0]!
+  expect(spec.isDeferred).toBe(false)
+  expect(spec.isReadOnly).toBe(true)
+  expect(spec.isConcurrencySafe).toBe(true)
+  expect(spec.title).toBe('Objective status')
+  expect(String(spec.whenToUse)).toMatch(/orchestration objective/)
+  expect(spec.isDestructive).toBeUndefined()
+  expect(spec.runsCode).toBeUndefined()
+})
+
+test('before 2.1.333 objective_status is registered with the 2.1.287 spec alone, no traits', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.332' })
+  mock.clock(on)
+  await start($)
+  const spec = calls.toolSpecs[0]!
+  expect(spec.isReadOnly).toBeUndefined()
+  expect(spec.isConcurrencySafe).toBeUndefined()
+  expect(spec.title).toBeUndefined()
+})
+
+test('on 2.1.333+ the rate-limit alert is one keyed line on the notification bar, replaced per crossing and taken away on recovery', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337' })
+  mock.clock(on)
+  await start($)
+  await measure($, 91)
+  await measure($, 92)
+  await measure($, 96)
+  // Two crossings (90-94, 95-99): two writes to the same keyed line, never a stacked box.
+  expect(calls.toastCalls.filter(t => t.text)).toHaveLength(2)
+  for (const t of calls.toastCalls) {
+    expect(t.place).toBe('bar')
+    expect(t.key).toBe('rate-limit')
+  }
+  await measure($, 40)
+  // A removal reaches the engine as a blank text on the keyed line.
+  const last = calls.toastCalls[calls.toastCalls.length - 1]!
+  expect(last.text ?? '').toBe('')
+  expect(last.place).toBe('bar')
+  expect(last.key).toBe('rate-limit')
+})
+
+test('on 2.1.333+ Dismiss also takes the keyed bar line away', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337' })
+  mock.clock(on)
+  await start($)
+  await measure($, 91)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...BAND })
+  const dismiss = await ui.find({ key: 'dismiss' })
+  expect(dismiss).toBeDefined()
+  await ui.press({ key: 'dismiss' })
+  const last = calls.toastCalls[calls.toastCalls.length - 1]!
+  expect(last.text ?? '').toBe('')
+  expect(last.place).toBe('bar')
+  expect(last.key).toBe('rate-limit')
+  await ui.unmount()
+})
+
+test('before 2.1.333 the rate-limit alert stays a plain toast with no bar options', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.332' })
+  mock.clock(on)
+  await start($)
+  await measure($, 91)
+  await measure($, 40)
+  expect(calls.toastCalls).toEqual([{ text: calls.toasts[0], place: undefined, key: undefined }])
+})
+
+test('on 2.1.337+ the terminal pane scrolls its task rows below a fixed heading; the desktop and VS Code scroll the whole tree', async ($, on) => {
+  stubEngine(on, fakeDisk(), { version: '2.1.337' })
+  mock.clock(on)
+  await start($)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...PANE })
+  const box = await ui.find({ key: 'tasks' })
+  expect(box?.type).toBe('Box')
+  expect(box?.props.overflowY).toBe('scroll')
+  expect(await ui.find({ type: 'Text', text: /Add the parser/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /obj-1 · Ship the thing/ })).toBeDefined()
+  await ui.unmount()
+  // overflowY is terminal-only for now: the other surfaces get the rows unwrapped.
+  for (const surface of ['desktop', 'vscode'] as const) {
+    const other = await $.ui.mount({ plugin: PLUGIN, surface, ...PANE })
+    expect(await other.find({ key: 'tasks' })).toBeUndefined()
+    expect(await other.find({ type: 'Text', text: /Add the parser/ })).toBeDefined()
+    await other.unmount()
+  }
+})
+
+test('before 2.1.337 the objective pane has no scrolling box', async ($, on) => {
+  stubEngine(on, fakeDisk(), { version: '2.1.336' })
+  mock.clock(on)
+  await start($)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...PANE })
+  expect(await ui.find({ key: 'tasks' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Write the tests/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('the desktop and VS Code usage line carries the prompt-cache figure session.measure pushes (2.1.333)', async ($, on) => {
+  stubEngine(on, fakeDisk(), { version: '2.1.337' })
+  const clock = mock.clock(on)
+  await start($)
+  const now = clock.now()
+  await $.session.measure({
+    context: { window: 200000, percent: 12 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 40, resetsAt: '2030-01-01T00:00:00Z' }],
+    cost: { usd: 1.5 },
+    promptCache: { isWarm: true, expiresAt: now + 4 * 60000, ttl: '5m' },
+    changed: ['rateLimits', 'promptCache'],
+  })
+  for (const surface of ['desktop', 'vscode'] as const) {
+    const ui = await $.ui.mount({ plugin: PLUGIN, surface, ...BAND })
+    expect(await ui.find({ type: 'Text', text: /cache warm 4m/ })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('the prompt-cache figure reads warm with minutes left, cold with the rebuild cost, and nothing when absent', () => {
+  expect(cacheFigure(undefined, 0)).toBe('')
+  expect(cacheFigure({ isWarm: true, expiresAt: 3 * 60000 }, 0)).toBe('cache warm 3m')
+  expect(cacheFigure({ isWarm: true }, 0)).toBe('cache warm')
+  expect(cacheFigure({ isWarm: false, recacheTokens: 45000 }, 0)).toBe('cache cold, 45000 tok to rebuild')
+  expect(cacheFigure({ isWarm: false }, 0)).toBe('cache cold')
 })

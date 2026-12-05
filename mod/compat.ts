@@ -42,3 +42,29 @@ export function hasTypography(version: string | undefined): boolean {
 export function strongText(version: string | undefined): { weight: 'semibold' } | { bold: true } {
   return hasTypography(version) ? { weight: 'semibold' } : { bold: true }
 }
+
+/**
+ * `$.ui.toast` `place: "bar"` with `key`/`priority`, and `$.tool.register`
+ * traits (`isReadOnly`, `isConcurrencySafe`, `title`, `whenToUse`, `searchHint`),
+ * and `promptCache` on `session.measure`: all three arrived together.
+ */
+export const BAR_TOAST_SINCE = '2.1.333'
+export const TOOL_TRAITS_SINCE = '2.1.333'
+
+/** A `Box` inside a pane may scroll its own rows (`overflowY="scroll"`). */
+export const PANE_SCROLL_SINCE = '2.1.337'
+
+/** Whether the host keeps a keyed toast as one replaceable line on the notification bar. */
+export function hasBarToast(version: string | undefined): boolean {
+  return atLeast(version, BAR_TOAST_SINCE)
+}
+
+/** Whether the host reads the traits a registered tool declares. */
+export function hasToolTraits(version: string | undefined): boolean {
+  return atLeast(version, TOOL_TRAITS_SINCE)
+}
+
+/** Whether a pane's `Box` may carry `overflowY="scroll"`. */
+export function hasPaneScroll(version: string | undefined): boolean {
+  return atLeast(version, PANE_SCROLL_SINCE)
+}

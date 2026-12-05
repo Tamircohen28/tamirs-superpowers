@@ -30,12 +30,17 @@
 //      turn. At `rate_limit_warn_percent` the band above the prompt shows a
 //      reminder to type /switch-dev handoff, with a Dismiss button; the mod
 //      submits no prompt itself. The first time the band appears for a window
-//      a toast says the same once. (A native notification on `$.ui.notify`,
+//      a toast says the same once (on 2.1.333+ one keyed line on the
+//      notification bar that the next crossing replaces and recovery or
+//      Dismiss withdraws). (A native notification on `$.ui.notify`,
 //      2.1.295, was withdrawn: the plugin directory does not know the call.)
 //      rate-limit-handoff.sh fires AFTER the turn died; this fires BEFORE. The
 //      dismissal is kept per window kind in $.store (`rate-limit.dismissed`).
 //   3. Usage line on Desktop and VS Code — the figures scripts/statusline.sh
-//      draws on the CLI, where those surfaces have no status line to draw into.
+//      draws on the CLI, where those surfaces have no status line to draw into,
+//      including its prompt-cache figure once the host pushes one (2.1.333+).
+//   1a. (2.1.337+, terminal) the objective pane's task rows scroll under a
+//      fixed heading (`overflowY="scroll"`).
 //   4. (removed in 4.11.1) A Pushover post on long or failed turns lived here
 //      as a network call. The Notification bash hook covers phone alerts, and a
 //      mod that both reads the conversation and sends it out is held by the
@@ -58,7 +63,8 @@
 //      of this plugin expands while an objective is active, the live objective
 //      id, title, worktree and open-task count are appended to its text.
 //   9. objective_status tool — registered at session.start (`isDeferred: false`,
-//      so its schema is in the prompt's tool list from turn one) and answered
+//      so its schema is in the prompt's tool list from turn one; on 2.1.333+
+//      also read-only and concurrency-safe, with a title) and answered
 //      by a tool.call hook from the same files: the model reads orchestration
 //      state without a shell.
 //
@@ -84,7 +90,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import { strongText } from './compat'
+import { hasBarToast, hasPaneScroll, hasToolTraits, strongText } from './compat'
 import {
   STATUS_COLOR,
   agentsByTask,
@@ -120,6 +126,8 @@ const PLUGIN = 'tamirs-superpowers'
 const PANE = 'objective'
 const STATUS_TOOL = 'objective_status'
 const STATUS_TOOL_FULL = 'mcp__tamirs-superpowers__objective_status'
+// The one notification-bar line the rate-limit alert keeps (2.1.333+).
+const TOAST_KEY = 'rate-limit'
 
 // $.store keys: values that outlive the session. Re-read before every write.
 const STORE_DISMISSED = 'rate-limit.dismissed'
@@ -221,6 +229,19 @@ export const register: Register = (on, options) => {
     // A host that refuses the registration loses the tool, never the rest of
     // this hook (the objective loader below is what the pane and /objective need).
     try {
+      // 2.1.333+ reads a tool's traits: it only reads files, so it is read-only
+      // and safe beside other calls, and the host may run it in parallel with
+      // them. An older host is handed the 2.1.287 spec alone, since a trait it
+      // does not know could cost the registration.
+      const traits = hasToolTraits(hostVersion)
+        ? {
+            isReadOnly: true as const,
+            isConcurrencySafe: true as const,
+            title: 'Objective status',
+            whenToUse: 'Before a shell command, to read the active orchestration objective, its tasks and their handoffs.',
+            searchHint: 'orchestration objective tasks handoff status',
+          }
+        : {}
       await $.tool.register({
         name: STATUS_TOOL,
         description: 'The active tamirs-superpowers orchestration objective and its tasks (status, role, branch, handoff) as JSON, read from .dev-files/objectives/. Pass `objective` to read a specific objective id instead of the active one.',
@@ -229,6 +250,7 @@ export const register: Register = (on, options) => {
           properties: { objective: { type: 'string', description: 'An objective id under .dev-files/objectives/ (optional; the active one when left out).' } },
         },
         isDeferred: false,
+        ...traits,
       })
     } catch {
       // objective-state.sh show and /objective still answer.
@@ -326,24 +348,35 @@ export const register: Register = (on, options) => {
     }
     const byTask = agentsByTask(o.tasks, agents)
     const done = o.tasks.filter(t => t.status === 'completed').length
+    const rows = o.tasks.map(t => {
+      const agent = byTask.get(t.id)
+      return (
+        <Box key={t.id} flexDirection="row" gap={1}>
+          <Text dimColor>{t.id}</Text>
+          <Text color={STATUS_COLOR[t.status] ?? 'white'}>{t.status.padEnd(9)}</Text>
+          <Text wrap="truncate-end">{t.title.slice(0, Math.max(8, width - 40))}</Text>
+          {t.handoff ? <Text dimColor>handoff:{t.handoff}</Text> : null}
+          {agent ? <Text color={agent.status === 'failed' || agent.status === 'killed' ? 'red' : 'cyan'}>agent {agent.status}</Text> : null}
+        </Box>
+      )
+    })
     return (
       <Box flexDirection="column">
         <Text {...strong} wrap="truncate-end">{o.id} · {o.title}</Text>
         <Text dimColor>
           {o.status} · {done}/{o.tasks.length} tasks done{n > 0 ? ` · ${n} worker${n === 1 ? '' : 's'} running` : ''}
         </Text>
-        {o.tasks.map(t => {
-          const agent = byTask.get(t.id)
-          return (
-            <Box key={t.id} flexDirection="row" gap={1}>
-              <Text dimColor>{t.id}</Text>
-              <Text color={STATUS_COLOR[t.status] ?? 'white'}>{t.status.padEnd(9)}</Text>
-              <Text wrap="truncate-end">{t.title.slice(0, Math.max(8, width - 40))}</Text>
-              {t.handoff ? <Text dimColor>handoff:{t.handoff}</Text> : null}
-              {agent ? <Text color={agent.status === 'failed' || agent.status === 'killed' ? 'red' : 'cyan'}>agent {agent.status}</Text> : null}
-            </Box>
-          )
-        })}
+        {/* The task rows scroll inside the pane on 2.1.337+, so an objective
+            with more tasks than the pane is tall keeps its heading in view.
+            overflowY is terminal-only for now (the other surfaces scroll the
+            whole tree), and an older host gets the rows unwrapped, as before. */}
+        {e.surface === 'terminal' && hasPaneScroll(hostVersion) ? (
+          <Box key="tasks" flexDirection="column" overflowY="scroll">
+            {rows}
+          </Box>
+        ) : (
+          rows
+        )}
         {o.tasks.length === 0 ? <Text dimColor>(no tasks yet)</Text> : null}
       </Box>
     )
@@ -394,6 +427,9 @@ export const register: Register = (on, options) => {
       contextPercent: e.context.percent,
       rateLimits: e.rateLimits.map(w => ({ kind: w.kind, percentUsed: w.percentUsed, resetsAt: w.resetsAt })),
       costUsd: e.cost?.usd,
+      promptCache: e.promptCache
+        ? { isWarm: e.promptCache.isWarm, expiresAt: e.promptCache.expiresAt, recacheTokens: e.promptCache.recacheTokens }
+        : undefined,
     }
     await update($, usage, () => u)
 
@@ -405,7 +441,11 @@ export const register: Register = (on, options) => {
       const key = crossingKey(w)
       if (key !== lastToastedKey) {
         lastToastedKey = key
-        $.ui.toast(limitAlert(w, now), { timeoutMs: 8000 })
+        // 2.1.333+: one keyed line on the notification bar, which the next
+        // crossing replaces in place and recovery or Dismiss takes away,
+        // instead of a fresh box on the toast stack at each 5-point step.
+        if (hasBarToast(hostVersion)) $.ui.toast(limitAlert(w, now), { timeoutMs: 8000, place: 'bar', key: TOAST_KEY })
+        else $.ui.toast(limitAlert(w, now), { timeoutMs: 8000 })
       }
     } else if (!worst || worst.percentUsed < warnAt - 10) {
       await update($, limitWarning, () => null)
@@ -415,6 +455,7 @@ export const register: Register = (on, options) => {
       } catch {
         // The stale dismissal stays in the store until the next write.
       }
+      if (lastToastedKey && hasBarToast(hostVersion)) $.ui.toast(undefined, { place: 'bar', key: TOAST_KEY })
       lastToastedKey = ''
     }
     return next(e)
@@ -448,6 +489,7 @@ export const register: Register = (on, options) => {
               onPress={async () => {
                 await update($, dismissed, map => ({ ...(map ?? {}), [warning.kind]: warning.percentUsed }))
                 await update($, limitWarning, () => null)
+                if (hasBarToast(hostVersion)) $.ui.toast(undefined, { place: 'bar', key: TOAST_KEY })
                 // Write-through to the store, re-read first: another session
                 // may have dismissed a different window meanwhile.
                 try {
