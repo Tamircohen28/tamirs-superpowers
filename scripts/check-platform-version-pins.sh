@@ -111,6 +111,24 @@ else
   warn "$CC_FILE not present, skipping"
 fi
 
+# --- engines["claude-code"] in the Claude manifests ----------------------------------------
+# Claude Code 2.1.323+ refuses to install, update or load a plugin outside the range its
+# manifest declares, and picks the newest version that fits. Both Claude manifests declare
+# the floor targets.claude_code.supported_min names (the first build that loads a mod), so
+# the two can never drift: raise supported_min and this fails until the manifests follow.
+CC_FLOOR="$(target_field claude_code supported_min)"
+for manifest in .claude-plugin/plugin.json plugins/guard/.claude-plugin/plugin.json; do
+  [[ -f "$ROOT/$manifest" ]] || { warn "$manifest not present, skipping its engines floor"; continue; }
+  declared="$(jq -r '.engines["claude-code"] // empty' "$ROOT/$manifest")"
+  if [[ -z "$CC_FLOOR" ]]; then
+    warn "$manifest: no targets.claude_code.supported_min to hold engines[\"claude-code\"] to"
+  elif [[ "$declared" == ">=$CC_FLOOR" ]]; then
+    ok "$manifest: engines[\"claude-code\"] matches supported_min ($declared)"
+  else
+    err "$manifest: engines[\"claude-code\"] is '${declared:-unset}', platform-targets.json supported_min says '>=$CC_FLOOR'"
+  fi
+done
+
 # --- .codex-version ----------------------------------------------------------------------
 CODEX_FILE="$ROOT/.codex-version"
 if [[ -f "$CODEX_FILE" ]]; then
