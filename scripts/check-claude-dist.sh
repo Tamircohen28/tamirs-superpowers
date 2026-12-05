@@ -352,6 +352,23 @@ if [[ "$USE_CLAUDE" -eq 1 ]] && command -v claude >/dev/null 2>&1; then
   else
     bad "claude plugin validate --strict failed" "$(printf '%s' "$out" | grep -E '^\s*(>|✗|x|error)' | head -3 | tr '\n' ' ')"
   fi
+  # The CLI's own account of what the edition runs (2.1.333+: the `Runs` list, and
+  # `provides`/`runs` in --json). The file-name checks above are the offline stand-in;
+  # this is the loader's answer, so a runnable piece that arrives under a name those
+  # checks do not know (a hooks file the manifest names elsewhere, an inline skill
+  # shell, a subagent status line, an option default) still fails here.
+  if vj="$(claude plugin validate --json "$DIST/.claude-plugin/plugin.json" 2>/dev/null)" \
+      && jq -e '(.provides | type) == "object" and (.runs | type) == "object"' <<<"$vj" >/dev/null 2>&1; then
+    ran="$(jq -r '[(.provides | to_entries[]
+                     | select(.key | IN("modules", "hooks", "mcpServers", "lspServers", "monitors", "workflows", "bin"))
+                     | select((.value | length) > 0) | "provides.\(.key)=\(.value | length)"),
+                   (.runs | to_entries[] | select((.value | length) > 0) | "runs.\(.key)=\(.value | length)")]
+                  | join(" ")' <<<"$vj")"
+    [[ -z "$ran" ]] && ok "claude plugin validate --json: the edition provides and runs nothing (no hooks, modules, servers, monitors, workflows, bin, inline shell)" \
+      || bad "claude plugin validate --json reports something the edition would run" "$ran"
+  else
+    note "claude plugin validate --json has no provides/runs report on this CLI (2.1.333+): the file-name checks above stand alone"
+  fi
   if [[ -f "$DIST/mod/register.tsx" ]]; then
     if out="$(cd "$DIST" && claude plugin test . 2>&1)"; then ok "claude plugin test passes on the built tree"; else bad "claude plugin test failed on the built tree" "$(printf '%s' "$out" | tail -3 | tr '\n' ' ')"; fi
   fi
