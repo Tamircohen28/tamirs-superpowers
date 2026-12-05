@@ -19,6 +19,7 @@ disallowed-tools: []
 model: sonnet
 effort: high
 context: ''
+background: false
 agent: ''
 hooks: {}
 paths: []

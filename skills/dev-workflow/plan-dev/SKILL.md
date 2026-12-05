@@ -15,6 +15,7 @@ disallowed-tools: []
 model: sonnet
 effort: high
 context: ''
+background: false
 agent: ''
 hooks: {}
 paths: []
@@ -24,7 +25,7 @@ metadata:
     visibility: public
     category: dev-workflow
     role: planner
-    updated-date: '2026-08-19'
+    updated-date: '2026-12-05'
     validation-tier: 0
     capabilities:
       required:

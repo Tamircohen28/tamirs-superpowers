@@ -14,6 +14,7 @@ disallowed-tools: []
 model: sonnet
 effort: medium
 context: ''
+background: false
 agent: ''
 hooks: {}
 paths: []
@@ -32,7 +33,7 @@ metadata:
     category: toolkit
     role: integrator
     validation-tier: 2
-    updated-date: '2026-11-04'
+    updated-date: '2026-12-05'
     capabilities:
       required:
         - shell

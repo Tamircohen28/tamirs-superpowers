@@ -15,6 +15,7 @@ disallowed-tools: []
 model: sonnet
 effort: medium
 context: ''
+background: false
 agent: ''
 hooks: {}
 paths: []
@@ -25,7 +26,7 @@ metadata:
     category: toolkit
     role: implementer
     validation-tier: 1
-    updated-date: '2026-11-04'
+    updated-date: '2026-12-05'
     capabilities:
       required:
         - skills

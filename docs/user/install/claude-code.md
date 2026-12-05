@@ -50,6 +50,19 @@ menu instead of typing the command.
 
 </details>
 
+**Straight from the repository** (Claude Code 2.1.337+, terminal): paste the address and the
+plugin installs and loads at once, with no marketplace step:
+
+```text
+/plugin install Tamircohen28/tamirs-superpowers
+```
+
+A `git@github.com:…` or `https://github.com/…` address works the same way. The marketplace
+forms above stay the ones to use when you want `/plugin update` to follow releases.
+
+Every form refuses a host older than **2.1.287**: the manifest declares that floor in
+`engines["claude-code"]` (honoured since 2.1.323).
+
 **From Anthropic's directory** (claude.ai → Directory → tamirs-superpowers): the listing is
 the Claude-only distribution the repository builds on every release; it reaches your Claude
 Code sessions through account sync and updates on its own.

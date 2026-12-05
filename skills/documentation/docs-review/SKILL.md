@@ -16,6 +16,7 @@ disallowed-tools: []
 model: sonnet
 effort: low
 context: ''
+background: false
 agent: ''
 hooks: {}
 paths: []
@@ -26,7 +27,7 @@ metadata:
     category: documentation
     role: reviewer
     validation-tier: 2
-    updated-date: '2026-08-19'
+    updated-date: '2026-12-05'
     capabilities:
       required:
         - skills

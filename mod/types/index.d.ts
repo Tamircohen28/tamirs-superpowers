@@ -37,6 +37,12 @@ export type ModsUsage = {
   contextPercent?: number
   rateLimits: { kind: string; percentUsed: number; resetsAt?: string }[]
   costUsd?: number
+  /**
+   * The main conversation's prompt cache, from `session.measure` (2.1.333+):
+   * the figures scripts/statusline.sh draws as its prompt-cache line on the CLI.
+   * Absent on an older host and before the first response.
+   */
+  promptCache?: { isWarm: boolean; expiresAt?: number; recacheTokens?: number }
 }
 
 /** The rate-limit window that crossed the warning threshold, while it has. */

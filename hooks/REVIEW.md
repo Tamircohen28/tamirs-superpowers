@@ -1,0 +1,11 @@
+# Review guidance: `hooks/`
+
+`/code-review` (Claude Code 2.1.334+) reads this file for any change under `hooks/`, alongside the root [REVIEW.md](../REVIEW.md). These hooks run on Claude Code, the Codex CLI and (through `platforms/cursor/hooks.json`) Cursor, so a bug here reaches every surface at once. Flag each of these:
+
+- **Fail direction.** Exactly the four core-safety guards carry `"onFailure": "block"` in `hooks.json`: `protect-other-branches.sh`, `enforce-worktree-edits.sh`, `guard-sensitive-files.sh` (both wirings) and `docker-guard.py`. Flag a guard that loses it, and flag an advisory hook that gains it, because an advisory hook that fails closed blocks work it was only meant to comment on. `tests/test-manifest-invariants.sh` holds both sides and must change in the same commit.
+- **Never approve.** A `PreToolUse` hook may deny or stay silent. It must never answer `allow`/`approve`. `scripts/check-hook-answers.sh` enforces the plugin directory's rule over the hook and every file it loads: no `printf` conversions, no backslash escapes, no quoted allow/approve outside the answer, no `2>&1`.
+- **Background work.** A hook starts background work only through `run_detached` (`lib/worktree-common.sh`). A bare `( … ) &` keeps the hook's stdout open, and the host then throws away a `SessionStart` document's context. `make check-detached-subshells` catches it.
+- **Paths.** Every script reaches `lib/` through a variable rooted at `${CLAUDE_PLUGIN_ROOT}` (or the script's own directory), never with `../` out of the plugin folder: cloud sessions (2.1.335+) refuse such a hook, which can block shell commands. A hook command in `hooks.json` keeps the plain `bash "${CLAUDE_PLUGIN_ROOT}"/hooks/<name>.sh` form.
+- **Plugin state.** Persistent state goes through `lib/plugin-state.sh`, which falls back when `${CLAUDE_PLUGIN_DATA}` is unset, as it always is on the Codex CLI.
+- **Shared library.** A change to `lib/worktree-common.sh` needs shellcheck and a check of both `capture-task-slug.sh` and `worktree-create.sh` (`make test-hooks`).
+- **Mirrors.** A new or renamed event or matcher needs `platforms/cursor/hooks.json`, the Gemini hook bundle (`make gemini-hooks-check`) and [`hooks-classification.md`](../docs/engineering/architecture/hooks-classification.md) updated in the same change.

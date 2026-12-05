@@ -59,7 +59,7 @@ Claude Code passes a JSON object on stdin with these fields (all optional — th
 | `workspace.current_dir` | string | Absolute path of current working directory |
 | `worktree.branch` | string | Current git branch |
 | `effort.level` | string | `low` / `medium` / `high` / `xhigh` / `max` |
-| `context_window.used_percentage` | number | 0–100 |
+| `context_window.used_percentage` | number | 0–100. Since 2.1.336 counted against the **auto-compact window**, as `/context` is, so 100% means compaction is due, not that the model's whole window is full. For the full window: `total_input_tokens / context_window_size` |
 | `rate_limits.five_hour.used_percentage` | number | 0–100 |
 | `rate_limits.five_hour.resets_at` | number | Unix epoch when the limit resets |
 | `rate_limits.seven_day.used_percentage` | number | 0–100 |

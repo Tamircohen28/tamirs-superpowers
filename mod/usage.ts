@@ -36,8 +36,25 @@ export function usageLine(u: ModsUsage, now: number): string {
     const reset = resetsIn(w.resetsAt, now)
     parts.push(`${windowLabel(w.kind)} ${Math.round(w.percentUsed)}%${reset ? ` (resets ${reset})` : ''}`)
   }
+  const cache = cacheFigure(u.promptCache, now)
+  if (cache) parts.push(cache)
   if (u.costUsd !== undefined) parts.push(`$${u.costUsd.toFixed(2)}`)
   return parts.join(' · ')
+}
+
+/**
+ * `cache warm 4m` while the prompt cache holds (minutes until it expires), or
+ * `cache cold, 45000 tok to rebuild` once it has lapsed: the same reading as
+ * scripts/statusline.sh's prompt-cache line, where the rebuild cost is shown
+ * only while cold. '' when the host sent no figure.
+ */
+export function cacheFigure(c: ModsUsage['promptCache'], now: number): string {
+  if (!c) return ''
+  if (c.isWarm) {
+    const left = c.expiresAt !== undefined ? Math.max(0, Math.round((c.expiresAt - now) / 60000)) : undefined
+    return left !== undefined ? `cache warm ${left}m` : 'cache warm'
+  }
+  return c.recacheTokens ? `cache cold, ${c.recacheTokens} tok to rebuild` : 'cache cold'
 }
 
 /** The band's headline: `5h limit 92%`. */
