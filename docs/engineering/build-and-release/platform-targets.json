@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_reviewed": "2026-11-25",
+  "last_reviewed": "2026-12-05",
   "reviewed_by_skill": "tamirs-superpowers@6.1.6",
   "supported_targets": [
     "claude_code",
@@ -14,11 +14,11 @@
       "platform": "claude",
       "supported_min": "2.1.287",
       "supported_min_source": "5.0.0 raises the floor from 2.0.0 (the manifest format) to 2.1.287, the release that introduced mods: the plugin ships a mod in its hooks file and 2.1.287 is the first build that loads one; the bash hooks, skills and agents still work on an older build, but the plugin is no longer validated there. 2.1.299 is the recommended surface (typography, skill.prompt fields, fail-closed hook defaults).",
-      "validated_against": "2.1.332",
-      "reviewed_through": "2.1.332",
-      "latest_known": "2.1.332",
-      "verified_on": "2026-11-25",
-      "verification_method": "2.1.328, 2.1.329, 2.1.330, 2.1.331, 2.1.332 (2026-11-25): live run against the `claude` CLI 2.1.332, already installed in the automation environment (`claude --version` reports `2.1.332 (Claude Code)`) \u2014 advances validated_against, reviewed_through and latest_known together from 2.1.327 to 2.1.332. `claude plugin validate .claude-plugin/plugin.json` and `claude plugin validate .` both pass with the same single `ICON_MISSING` advisory as every prior cycle; `make check-platform-targets check-version-truth check-manifest-versions` all pass; `make test-mods` ran 37/37 on the mod and 19/19 on the guard, confirming #431's AbovePrompt stamping fix still holds on this build. Nothing in the range is breaking for this plugin, and nothing is adopted this cycle. Most directly relevant: 2.1.331's new `optionalDependencies` plugin.json field (same Future opportunity as 2.1.323's `engines[\"claude-code\"]`), 2.1.331's announced November 30, 2026 managed-marketplace auto-update default change, and 2.1.332's MCP-server-hosted skills beta and `PreSkillShellCommand` hook. Full per-release detail, and the complete history back through 2.1.234, now lives only in docs/engineering/host-notes/claude-code.md \u2014 this field is trimmed to the current cycle as of tonight's pass, since the two had grown duplicative (this field had accreted a verbatim \u2018Prior: ...\u2019 chain back to 2.1.300 while host-notes.md already carries the same narrative in full, per-release detail); see that file for 2.1.234 through 2.1.332 in full, and platform-targets.md's \"V1\" checks for why the two files exist.",
+      "validated_against": "2.1.337",
+      "reviewed_through": "2.1.337",
+      "latest_known": "2.1.337",
+      "verified_on": "2026-12-05",
+      "verification_method": "2.1.333, 2.1.334, 2.1.335, 2.1.336, 2.1.337 (2026-12-05): live run against the `claude` CLI 2.1.337, already installed in the automation environment (`claude --version` reports `2.1.337 (Claude Code)`), advances validated_against, reviewed_through and latest_known together from 2.1.332 to 2.1.337. `claude plugin validate .claude-plugin/plugin.json` and `claude plugin validate plugins/guard/.claude-plugin/plugin.json` both pass; `make test-mods` ran 47/47 on the mod and 19/19 on the guard; `make typecheck-mods` passes against this build's claude-code.d.ts; `make check-claude-dist check-platform-targets check-platform-version-pins` pass. Nothing in the range is breaking for this plugin. Adopted in 6.2.0 (objective claude-code-2-1-337, tracking issue #466): the mod's keyed notification-bar toast, objective_status tool traits and prompt-cache usage figure (2.1.333) and the terminal pane's scrolling task rows (2.1.337), each behind a mod/compat.ts version gate; `background: false` on the eight skills whose gates need the conversation (2.1.337); check-claude-dist.sh proving the directory edition runs nothing from `claude plugin validate --json` provides/runs (2.1.333); the `engines[\"claude-code\"]` floor (2.1.323) held to supported_min; a folder-level hooks/REVIEW.md (2.1.334); and docs for `/plugin install <git address>`, the headless unchecked-actions exit, single-value `--allowedTools`, `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS` and the statusline's auto-compact-window `used_percentage`. Open: the `session.load` mod event and the `Interrupt` hook. Full per-release detail, and the complete history back through 2.1.234, lives in docs/engineering/host-notes/claude-code.md.",
       "install_doc": "docs/user/install/claude-code.md",
       "doc_urls": [
         "https://code.claude.com/docs/en/plugins-reference",
@@ -132,7 +132,18 @@
         "mcp-allow-rule-exact-match-reviewed-docs-2.1.299",
         "onfailure-block-reviewed-not-adopted-2.1.295",
         "remote-control-sandbox-flags-removed-reviewed-docs-2.1.300",
-        "prompt-change-ui-view-agentid-reviewed-docs-2.1.300"
+        "prompt-change-ui-view-agentid-reviewed-docs-2.1.300",
+        "mod-bar-toast-key-2.1.333",
+        "mod-tool-traits-2.1.333",
+        "mod-prompt-cache-usage-2.1.333",
+        "mod-pane-overflow-scroll-2.1.337",
+        "skill-background-false-2.1.337",
+        "plugin-validate-runs-report-2.1.333",
+        "engines-claude-code-floor-2.1.323",
+        "folder-review-md-2.1.334",
+        "plugin-install-git-address-docs-2.1.337",
+        "headless-unchecked-actions-exit-docs-2.1.337",
+        "statusline-autocompact-used-percentage-docs-2.1.336"
       ],
       "capabilities": [
         "agent_teams",
