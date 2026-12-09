@@ -14,8 +14,8 @@ local marketplace, fired every hook in the generated `platforms/codex/hooks.json
 and captured the payloads into `tests/fixtures/codex/` (see [Hooks on Codex](#hooks-on-codex)).
 An earlier live run on 0.156.0 (2026-09-23) confirmed the install preserves the plugin's
 executable `.sh` files, hooks file, agent definitions and every `SKILL.md`. The official
-release delta is reviewed through the same **0.172.0**, which is the version tracked by
-`.codex-version`.
+release delta is reviewed through **0.175.0** (release notes only, 2026-12-09; no live run on
+it yet), which is the version tracked by `.codex-version`.
 
 ---
 

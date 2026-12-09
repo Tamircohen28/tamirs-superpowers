@@ -10,6 +10,7 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git tag *)",
+      "Bash(mv *)",
       "Bash(find * -maxdepth * *)",
       "Bash(grep -rn *)",
       "Bash(grep -rE *)",
