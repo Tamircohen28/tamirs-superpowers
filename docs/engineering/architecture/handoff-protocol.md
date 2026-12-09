@@ -74,6 +74,7 @@ A task's handoff is read with `handoff.sh show <objective> <task>` and listed wi
 | **`task-handoff-check.sh`** (TaskCompleted, Claude Code agent teams) | nothing | the handoff for the completing task | Advisory, §7: missing handoff, status outside the vocabulary, unevidenced `completed`. |
 | **`teammate-idle-check.sh`** (TeammateIdle, Claude Code agent teams) | nothing | `tasks/*.json` + `handoffs/` | Advisory, §7: a `running` task with no handoff when a teammate goes idle. |
 | **`rate-limit-handoff.sh`** (StopFailure `rate_limit`, Claude Code) | `.dev-files/handoffs/rate-limit-<ts>.json` | nothing | §5. Message to the user; record to disk. |
+| **`interrupt-handoff.sh`** (Interrupt, `source: "system"`, active objective, Claude Code ≥ 2.1.335) | `.dev-files/handoffs/rate-limit-<ts>.json`, in the main checkout | nothing | §5. The same record; the host ignores this event's output, so the record is the note. |
 | **`handoff-reminder.sh`** (SessionEnd) | nothing | nothing | Reminds the user to run `/switch-dev handoff` from an active worktree. |
 | **`diagnose-objective`** (skill, V5) | nothing | every handoff, `tasks/*.json`, the rate-limit records, and session transcripts | Explains a failed objective from the files; the protocol is what makes that possible without the sessions that produced them. |
 | **the mod** (`mod/register.tsx`, Claude Code ≥ 2.1.287) | nothing | objective and task state for the `/objective` pane | Display only. |
@@ -98,6 +99,7 @@ Nothing but the worker (or `switch-dev` standing in for one) ever writes a task 
   "uncommitted": 3,
   "resume": "/switch-dev handoff objective=auth-system",
   "message": "Rate limit ended this turn — 3 uncommitted file(s), open objective 'auth-system' on objective/auth-system. …",
+  "trigger": { "event": "StopFailure", "error": "rate_limit" },
   "messaging": {
     "socket": "/tmp/cc-socks-501/abc123.sock",
     "posted": false,
@@ -113,8 +115,11 @@ Nothing but the worker (or `switch-dev` standing in for one) ever writes a task 
 | `uncommitted` | `git status --porcelain` line count at the moment of failure. |
 | `resume` | The command that resumes the work: `/switch-dev handoff objective=<id>` with an objective, `/switch-dev handoff` without one (a plain branch handoff, §6). |
 | `message` | The exact `systemMessage` text the user saw. |
+| `trigger` | Which event wrote the record: `{event: "StopFailure", error}` from `rate-limit-handoff.sh`, or `{event: "Interrupt", source: "system", reason, via}` from `interrupt-handoff.sh` (a turn the system stopped while an objective was active). Additive: a reader that ignores it reads the record as before, and the file keeps the `rate-limit-` name every reader globs. Older records carry no `trigger`. |
 | `messaging.socket` | The session's inbox socket path when Claude Code exported one, else `null`. Not a secret; the token is **never** written. |
 | `messaging.posted` | Whether a structured message was also delivered over the socket. Today always `false`; see below. |
+
+**One turn, one record.** Both hooks share `hooks/lib/handoff-note.sh`. The first to write drops a marker keyed by `session_id` + `prompt_id` under plugin state, and the second writes no record for the same turn (without a `prompt_id`, the session alone counts for ten minutes). `rate-limit-handoff.sh` still emits its `systemMessage` either way.
 
 The hook writes nothing when `.dev-files/` does not exist: creating a workspace in a repository that never opted in, at the moment a session dies, is a side effect nobody asked for. Two records in the same second get a `_<pid>` suffix; readers order by `written_at`, not by name.
 
