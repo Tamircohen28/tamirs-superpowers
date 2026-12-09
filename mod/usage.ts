@@ -93,3 +93,16 @@ export function dismissedMap(v: unknown): Record<string, number> {
   }
   return out
 }
+
+/**
+ * Two dismissal maps as one: every window kind either names, at the higher of
+ * the two percentages. What a compare-and-set retry writes after another
+ * session's dismissal landed first, and how a session start folds the store's
+ * dismissals into the ones a resumed transcript brought back: neither side's
+ * dismissal is lost, and the band stays quiet up to the later one.
+ */
+export function mergeDismissals(a: unknown, b: unknown): Record<string, number> {
+  const out = dismissedMap(a)
+  for (const [k, n] of Object.entries(dismissedMap(b))) out[k] = Math.max(out[k] ?? 0, n)
+  return out
+}

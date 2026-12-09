@@ -57,9 +57,9 @@ cannot load.
 | # | Feature | Hooks | Overlaps / fallback |
 |---|---|---|---|
 | 1 | **Objective pane + `/objective [id]`** — the orchestration state `orchestrate-dev`/`worker-dev` keep in `.dev-files/objectives/<id>/` (`objective.json`, `tasks/*.json`, `handoffs/*.json`) drawn live, one row per task, re-read every 5 s (on 2.1.337+ the terminal pane's task rows scroll under a fixed heading, `overflowY="scroll"`; the other surfaces scroll the whole tree); `/objective` answers at once (`immediate`), and with an id reads that objective from disk; the spinner counts workers in flight; a task-notification row is drawn compact | `session.start`, `command.run`, `ui.render{Pane}`, `agent.spawn`, `turn.complete`, `ui.render{Spinner}`, `ui.render{UserMessage}` | New capability. `objective-state.sh show` from a shell is the fallback |
-| 1 | **Reload after `/clear`, `/resume`, `/branch`** — those reset `$.state` while `session.start` does not fire again; the classic `SessionStart` event does, with `source`, and the objective is re-read and the stored dismissals restored (the band re-derives from the next `session.measure`) | `classic.SessionStart{source: clear\|resume\|fork}` | Before 5.0.0 the pane went blank until the 5 s re-read and a dismissal was forgotten |
+| 1 | **Reload after `/clear`, `/resume`, `/branch`** — those reset `$.state` while `session.start` does not fire again; the classic `SessionStart` event does, with `source`, and the objective is re-read and the stored dismissals restored (the band re-derives from the next `session.measure`). On 2.1.333+ `dismissed` and `limitWarning` are kept with the transcript (`lasts: "transcript"`), so on `/resume` and `/branch` the engine brings them back and the reload leaves them alone; only `/clear`, which starts without kept values, still seeds them from the store | `classic.SessionStart{source: clear\|resume\|fork}` | Before 5.0.0 the pane went blank until the 5 s re-read and a dismissal was forgotten |
 | 1 | **Worker rows** (2.1.300) — a task whose worker `$.agent.list()` reports (matched by the task id in the agent's description, else by order of running agents) shows the agent's status (`pending`/`running`/`waiting`/`idle`/`completed`/`failed`/`killed`). No `[ view ]` button: `$.ui.view` (2.1.300) is not on the plugin directory's list of calls, and an unknown call beside a conversation read holds the listing | `ui.render{Pane}`, `$.agent.list` | `/tasks` and the agent detail dialogs (host UI) |
-| 2 | **Rate-limit band** — at `rate_limit_warn_percent` (default 85) of any window a band tells the user to type `/switch-dev handoff` (the mod submits no prompt; a `prompt.submit` call beside its file reads is a `MOD_DATA_LEAVES_BY_PROMPT` hold) and shows `[ Dismiss ]`; one toast per 5-point crossing. On 2.1.333+ that toast is one keyed line on the notification bar (`$.ui.toast(text, { place: 'bar', key: 'rate-limit' })`): the next crossing replaces it in place, and recovery or Dismiss withdraws it, instead of a fresh box stacking on the toast column. A dismissal is kept per window kind in `$.state` and written through to `$.store` (`rate-limit.dismissed`), so it outlives the session; the window dropping 10 points under the threshold clears both | `session.measure`, `ui.render{AbovePrompt}`, `$.store.get/set/delete` | `hooks/rate-limit-handoff.sh` (`StopFailure`, after the fact). Both stay |
+| 2 | **Rate-limit band** — at `rate_limit_warn_percent` (default 85) of any window a band tells the user to type `/switch-dev handoff` (the mod submits no prompt; a `prompt.submit` call beside its file reads is a `MOD_DATA_LEAVES_BY_PROMPT` hold) and shows `[ Dismiss ]`; one toast per 5-point crossing. On 2.1.333+ that toast is one keyed line on the notification bar (`$.ui.toast(text, { place: 'bar', key: 'rate-limit' })`): the next crossing replaces it in place, and recovery or Dismiss withdraws it, instead of a fresh box stacking on the toast column. A dismissal is kept per window kind in `$.state` and written through to `$.store` (`rate-limit.dismissed`), so it outlives the session; the window dropping 10 points under the threshold clears both. On 2.1.333+ the store write is a compare-and-set and the `$.state` values carry `lasts: "transcript"`, so a dismissal is per transcript: a resume, a fork, a rewind or a compaction keeps what that conversation had, and a session start folds in the store's (the higher percentage per window) | `session.measure`, `ui.render{AbovePrompt}`, `$.store.get/set/delete` | `hooks/rate-limit-handoff.sh` (`StopFailure`, after the fact). Both stay |
 | 2 | **Native notification — withdrawn.** `$.ui.notify` (2.1.295) is not on the plugin directory's list of calls, and an unknown call in a mod that also reads files and the conversation is held as a possible way out (`MOD_LOCAL_DATA_LEAVES`, `MOD_SESSION_DATA_LEAVES`). The band and its one toast per crossing carry the warning | — | `scripts/notify-pushover.sh` (`Notification`) stays the out-of-band channel |
 | 3 | **Usage line on Desktop and VS Code** — `ctx 12% · 5h 40% (resets 2h10m) · 7d 31% · cache warm 4m · $1.50`, held to 200 characters, on the two surfaces with no status line. The prompt-cache figure (`cache warm Nm` / `cache cold, N tok to rebuild`) comes from `session.measure`'s `promptCache` (2.1.333+) and is left out where the host sends none | `session.measure`, `ui.render{AbovePrompt}` | `scripts/statusline.sh` on the CLI. The mod never draws it on the terminal |
 | 4 | *(removed in 4.11.1)* A Pushover post on long or failed turns lived here as the mod's one network call. The plugin directory holds a mod that both reads the conversation and sends data out, and the `Notification` bash hook already covers phone alerts, so the mod now makes no network call at all | — | `scripts/notify-pushover.sh` on the `Notification` event is the one Pushover path |
@@ -118,7 +118,7 @@ them on `master`, and `scripts/check-claude-dist.sh` holds the line:
 | `MOD_LOCAL_DATA_LEAVES` / `MOD_SESSION_DATA_LEAVES` (held in 4.11.0) | gone with the network call in 4.11.1 |
 | `MOD_DATA_LEAVES_BY_PROMPT` (held) | the mod submits no prompt at all (the handoff button went in 4.11.6); the band tells the person what to type. The portal still names the pair `fs.read` + `prompt.submit` because a `prompt.submit` *hook* is registered for the opt-in suggestion, so the hold stays and the directory README says so |
 | `MOD_ANSWERS_PERMISSION` / `MOD_HOOKS_POLICY_EVENT` (held) — the `agent.spawn` hook can deny a spawn | it only counts a worker and calls `next(e)`; the comment says so. The mod answers no `tool.check`, returns no `{ deny }` anywhere, and the one `tool.call` hook that answers for itself serves the plugin's own `objective_status` tool |
-| `$.store` — a JSON file of the plugin's own under the Claude Code configuration directory, shared by every session on the machine, 4 MiB in all | two keys, both small: `rate-limit.dismissed` (percentage per window kind) and `skill-suggest.seen` (a list of skill names); every write re-reads the key first and merges, since another session may have written meanwhile; a store the host cannot read starts the session empty, nothing worse |
+| `$.store` — a JSON file of the plugin's own under the Claude Code configuration directory, shared by every session on the machine, 4 MiB in all | two keys, both small: `rate-limit.dismissed` (percentage per window kind) and `skill-suggest.seen` (a list of skill names); another session may have written meanwhile, so on 2.1.333+ every write is a compare-and-set (`get(key, { isVersioned: true })`, then `set`/`delete` with `{ ifVersion }`) that re-reads, merges and retries once on a miss, and an older host re-reads the key first and merges; a store the host cannot read starts the session empty, nothing worse |
 
 ## Where it runs, and the Codex trade-off
 
@@ -178,6 +178,8 @@ Every prop, option or trait newer than the 2.1.287 floor is used only where `mod
 | `hasTypography` | 2.1.299 | `Text` `weight` in place of `bold` |
 | `hasBarToast` | 2.1.333 | the rate-limit alert as one keyed bar line |
 | `hasToolTraits` | 2.1.333 | `objective_status` traits |
+| `hasStoreCas` | 2.1.333 | `$.store` compare-and-set on the two store keys |
+| `hasStateLasts` | 2.1.333 | `lasts: "transcript"` on `dismissed` and `limitWarning`, and the narrower `classic.SessionStart` reload |
 | `hasPaneScroll` | 2.1.337 | the pane's scrolling task rows (terminal only) |
 
 `session.measure`'s `promptCache` needs no gate: an older host leaves it out and the usage line drops the figure. Each gate has a test on both sides of its version.
@@ -191,7 +193,7 @@ Three gates, in `make validate` and CI (`make test-mods`):
    (a second unmatched `on("turn.complete")`, `$` passed to a closure, a `$.state` key the
    contract does not declare). Note `claude plugin validate .` validates the **marketplace**
    manifest only and never reads the mod; CI runs both.
-2. `claude plugin test .` — runs `mod/*.test.tsx` against the engine itself (47 tests).
+2. `claude plugin test .` — runs `mod/*.test.tsx` against the engine itself (55 tests).
    The test's `on` hooks sit beneath the mod and stand for the engine, so each test stubs the
    world the feature touches (`fs.*`, `prompt.submit`, `model.classify`, `agent.list`,
    `ui.notify` and `ui.view` (to prove the mod never calls them), `tool.register`, …), `mock.store`/`mock.env`/`mock.clock`/
@@ -235,9 +237,12 @@ release; when the engine's types change, regenerate rather than edit, and re-run
 - State a drawing reads lives in `$.state` (declared in `types/index.d.ts`), never a module
   variable: a hot reload loses module variables, the host keeps state. Module variables are
   fine for what may legitimately reset (`writesThisTurn`, the toast and notification keys).
-  What must outlive the session goes to `$.store` too, re-read before every write.
+  What must outlive the session goes to `$.store` too: a compare-and-set on 2.1.333+
+  (re-read, merge, retry once on a miss), re-read before every write on an older host.
 - `/clear`, `/resume` and `/branch` reset `$.state` without a `session.start`: anything
-  that must come back goes in the `classic.SessionStart` reload.
+  that must come back goes in the `classic.SessionStart` reload, unless it is written with
+  `lasts: "transcript"` (2.1.333+, on every write: the last write decides), which the
+  engine brings back on `/resume` and `/branch` itself; `/clear` still needs the reload.
 - A hook has 10 s of its own time per dispatch and `session.end` hooks share 1.5 s; nothing
   here sleeps, and the objective re-read is a handful of small JSON files.
 - Add a test for every feature. `claude plugin test` reports a hook the engine skipped and

@@ -68,3 +68,27 @@ export function hasToolTraits(version: string | undefined): boolean {
 export function hasPaneScroll(version: string | undefined): boolean {
   return atLeast(version, PANE_SCROLL_SINCE)
 }
+
+/**
+ * `$.store` compare-and-set: `get(key, { isVersioned: true })` answers
+ * `{ value, version }`, and `set`/`delete` with `{ ifVersion }` act only while
+ * the key stands at that version, answering `{ isSet | isDeleted, version }`.
+ */
+export const STORE_CAS_SINCE = '2.1.333'
+
+/**
+ * `$.state.set(ref, value, { lasts: "transcript" })` (and `update`'s fourth
+ * argument): the value comes back on resume and fork, follows a rewind and
+ * survives compaction; `/clear` starts without it.
+ */
+export const STATE_LASTS_SINCE = '2.1.333'
+
+/** Whether the host's `$.store` takes `isVersioned` reads and `ifVersion` writes. */
+export function hasStoreCas(version: string | undefined): boolean {
+  return atLeast(version, STORE_CAS_SINCE)
+}
+
+/** Whether the host keeps a `$.state` value with the conversation (`lasts: "transcript"`). */
+export function hasStateLasts(version: string | undefined): boolean {
+  return atLeast(version, STATE_LASTS_SINCE)
+}
