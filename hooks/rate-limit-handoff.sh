@@ -33,11 +33,15 @@
 #     user: .dev-files/handoffs/rate-limit-<ts>.json, shape and readers in
 #     docs/engineering/architecture/handoff-protocol.md. Only when a .dev-files/
 #     workspace already exists, and never on stdout — see the block at the end.
+#   - Shares the note with interrupt-handoff.sh through lib/handoff-note.sh, and
+#     writes no second record when that hook already wrote one for this turn.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/hook-output.sh
 source "${SCRIPT_DIR}/lib/hook-output.sh"
+# shellcheck source=lib/handoff-note.sh
+source "${SCRIPT_DIR}/lib/handoff-note.sh"
 
 input="$(hook_read_stdin)"
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || true)"
@@ -45,12 +49,9 @@ cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || true)"
 
 # Is there anything worth handing off? A rate limit that interrupts a read-only
 # session costs nothing, and a reminder there is just noise at a bad moment.
-uncommitted=0
-branch=""
-if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
-  uncommitted="$(git -C "$cwd" status --porcelain 2>/dev/null | grep -c . || true)"
-  branch="$(git -C "$cwd" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-fi
+handoff_tree_state "$cwd"
+uncommitted="$HANDOFF_UNCOMMITTED"
+branch="$HANDOFF_BRANCH"
 
 repo_root="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$cwd")"
 open_objective=""
@@ -67,15 +68,7 @@ if [ "$uncommitted" -eq 0 ] && [ -z "$open_objective" ]; then
   exit 0
 fi
 
-detail=""
-[ "$uncommitted" -gt 0 ] && detail="${uncommitted} uncommitted file(s)"
-if [ -n "$open_objective" ]; then
-  [ -n "$detail" ] && detail="${detail}, "
-  detail="${detail}open objective '${open_objective}'"
-fi
-[ -n "$branch" ] && detail="${detail} on ${branch}"
-
-msg="Rate limit ended this turn — ${detail}. /switch-dev handoff writes the objective, task and handoff state to disk so this work resumes on Cursor, Codex, Gemini CLI or OpenCode without re-deriving context. Run it before the window closes; it does not need a model turn to be useful later."
+msg="$(handoff_message "Rate limit ended this turn" "$uncommitted" "$open_objective" "$branch")"
 
 # ---------------------------------------------------------------------------
 # THE STRUCTURED RECORD (docs/engineering/architecture/handoff-protocol.md)
@@ -86,77 +79,21 @@ msg="Rate limit ended this turn — ${detail}. /switch-dev handoff writes the ob
 #   .dev-files/handoffs/rate-limit-<ts>.json — but only when the repository
 #   already keeps a .dev-files/ workspace. Creating one in a repository that
 #   never opted in, at the exact moment a session dies, is a side effect nobody
-#   asked for; a repository without the workspace gets the message only.
-#
-#   The messaging socket. Claude Code exports CLAUDE_CODE_MESSAGING_SOCKET and
-#   CLAUDE_CODE_MESSAGING_TOKEN to hooks so "a script or hook can post into a
-#   session". What the docs specify (cross-session-messaging, env-vars; read
-#   2026-10-17): a Unix domain socket, an optional first line
-#   {"type":"auth","token":"<token>"} (required on native Windows), a complete
-#   line within 30 seconds, and own-child verification by process evidence or
-#   that token. What they do not specify: the JSON shape of the message line
-#   itself. A guessed line is either dropped or delivered as noise, so nothing
-#   is written to the socket. The record names the socket path (not a secret)
-#   so a reader that knows the protocol can post; the token is never written
-#   anywhere. When the line format is published, posting belongs here, after
-#   the record is on disk, and the record's `messaging.posted` flips to true.
+#   asked for; a repository without the workspace gets the message only. Why no
+#   message is posted to the messaging socket: lib/handoff-note.sh.
 #
 #   Nothing in this block may change the stdout above or the exit status: every
-#   failure path returns quietly and the systemMessage is emitted regardless.
+#   failure path returns quietly and the systemMessage is emitted regardless,
+#   including when interrupt-handoff.sh already wrote this turn's record.
 # ---------------------------------------------------------------------------
 write_handoff_record() {
-  local ws="${repo_root}/.dev-files" dir f ts session_id resume socket reason
-  [ -d "$ws" ] || return 0
-  dir="${ws}/handoffs"
-  mkdir -p "$dir" 2>/dev/null || return 0
-  ts="$(date -u +%Y%m%dT%H%M%SZ)"
-  f="${dir}/rate-limit-${ts}.json"
-  # Second record in the same second: a suffix that still sorts after the first.
-  [ -e "$f" ] && f="${dir}/rate-limit-${ts}_$$.json"
-  session_id="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null || true)"
-  if [ -n "$open_objective" ]; then
-    resume="/switch-dev handoff objective=${open_objective}"
-  else
-    resume="/switch-dev handoff"
-  fi
-  socket="${CLAUDE_CODE_MESSAGING_SOCKET:-}"
-  if [ -n "$socket" ] && [ -n "${CLAUDE_CODE_MESSAGING_TOKEN:-}" ]; then
-    if [ -S "$socket" ]; then
-      reason="messaging socket exported, but the message line format is undocumented; nothing was posted"
-    else
-      reason="messaging socket path exported, but no socket exists at it; nothing was posted"
-    fi
-  else
-    reason="no messaging socket exported to this hook"
-  fi
-  jq -n \
-    --arg written_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    --arg session_id "$session_id" \
-    --arg cwd "$cwd" \
-    --arg branch "$branch" \
-    --arg objective "$open_objective" \
-    --argjson uncommitted "$((uncommitted + 0))" \
-    --arg resume "$resume" \
-    --arg message "$msg" \
-    --arg socket "$socket" \
-    --arg reason "$reason" \
-    '{
-      kind: "rate-limit-handoff",
-      schema_version: 1,
-      written_at: $written_at,
-      session_id: (if $session_id == "" then null else $session_id end),
-      cwd: $cwd,
-      branch: (if $branch == "" then null else $branch end),
-      objective: (if $objective == "" then null else $objective end),
-      uncommitted: $uncommitted,
-      resume: $resume,
-      message: $message,
-      messaging: {
-        socket: (if $socket == "" then null else $socket end),
-        posted: false,
-        reason: $reason
-      }
-    }' > "${f}.tmp" && mv "${f}.tmp" "$f"
+  local key error trigger
+  key="$(handoff_dedupe_key "$input")"
+  handoff_already_noted "$key" && return 0
+  error="$(printf '%s' "$input" | jq -r '.error // empty' 2>/dev/null || true)"
+  trigger="$(jq -cn --arg error "${error:-rate_limit}" '{event: "StopFailure", error: $error}')"
+  handoff_write_record "$repo_root" "$input" "$cwd" "$branch" "$open_objective" "$uncommitted" "$msg" "$trigger" \
+    && handoff_mark_noted "$key" StopFailure
 }
 write_handoff_record 2>/dev/null || true
 

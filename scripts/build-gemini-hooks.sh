@@ -41,7 +41,7 @@
 #                        matcher on Gemini is an exact-string compare)
 #   PreCompact        -> PreCompress
 #   SessionStart, SessionEnd, Notification -> same name
-#   dropped           WorktreeCreate, WorktreeRemove, DirectoryAdded, StopFailure,
+#   dropped           WorktreeCreate, WorktreeRemove, DirectoryAdded, StopFailure, Interrupt,
 #                     SubagentStop — Gemini has no such event (its migrate table
 #                     folds SubAgentStop into AfterAgent; this repo's
 #                     subagent-handoff-check reads a subagent transcript that
@@ -119,7 +119,7 @@ EVENT_MAP = {
     "Stop": "AfterAgent", "PreCompact": "PreCompress",
     "SessionStart": "SessionStart", "SessionEnd": "SessionEnd", "Notification": "Notification",
 }
-DROPPED_EVENTS = ["WorktreeCreate", "WorktreeRemove", "DirectoryAdded", "StopFailure", "SubagentStop", "TaskCompleted", "TeammateIdle"]
+DROPPED_EVENTS = ["WorktreeCreate", "WorktreeRemove", "DirectoryAdded", "StopFailure", "Interrupt", "SubagentStop", "TaskCompleted", "TeammateIdle"]
 TOOL_EVENTS = {"BeforeTool", "AfterTool"}
 TOOL_MAP = {
     "Bash": "run_shell_command", "Shell": "run_shell_command",

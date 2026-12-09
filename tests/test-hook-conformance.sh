@@ -99,6 +99,7 @@ claude_payload() {
       elif $ev == "PreCompact" then . + {trigger:"auto", custom_instructions:""}
       elif $ev == "Notification" then . + {message:"Claude is waiting for your input", notification_type:"idle_prompt"}
       elif $ev == "StopFailure" then . + {error_type:"rate_limit", error:"rate limit reached"}
+      elif $ev == "Interrupt" then . + {prompt_id:"conf-prompt-0001", source:"system", reason:"other"}
       elif $ev == "DirectoryAdded" then . + {directory:$cwd}
       else . end'
 }
