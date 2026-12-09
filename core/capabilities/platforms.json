@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_reviewed": "2026-10-17",
+  "last_reviewed": "2026-12-09",
   "capability_definitions": {
     "skills": {
       "summary": "Discovers and loads SKILL.md files shipped by this repo.",
@@ -96,8 +96,8 @@
       ],
       "primary_surface": "claude_code",
       "doc_urls": [
-        "https://code.claude.com/docs/en/plugin-marketplaces",
-        "https://code.claude.com/docs/en/plugins-reference",
+        "https://code.claude.com/docs/en/plugins/create-marketplace",
+        "https://code.claude.com/docs/en/plugins/manifest-reference",
         "https://code.claude.com/docs/en/skills"
       ],
       "surfaces": {
@@ -109,8 +109,8 @@
             "claude-code"
           ],
           "doc_urls": [
-            "https://code.claude.com/docs/en/plugins-reference",
-            "https://code.claude.com/docs/en/plugin-marketplaces",
+            "https://code.claude.com/docs/en/plugins/manifest-reference",
+            "https://code.claude.com/docs/en/plugins/create-marketplace",
             "https://code.claude.com/docs/en/skills"
           ],
           "install": {
@@ -123,89 +123,90 @@
           },
           "capabilities": {
             "skills": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "claude plugin validate .",
-              "notes": "Canonical skills/ tree is consumed directly; no adapter. Since 2.1.265, a forked skill's kickoff prompt and text turns stream as progress events instead of arriving silently once it returns — this repo's one forked skill, targeted-debug (context: fork, agent: Explore), is now visible turn-by-turn while it runs."
+              "notes": "Canonical skills/ tree is consumed directly; no adapter. Since 2.1.265, a forked skill's kickoff prompt and text turns stream as progress events instead of arriving silently once it returns — this repo's one forked skill, targeted-debug (context: fork, agent: Explore), is now visible turn-by-turn while it runs. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/skills.md; `claude plugin validate .` passes on 2.1.340."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "claude plugin validate .",
-              "notes": "Description-driven; suppressed per skill with disable-model-invocation."
+              "notes": "Description-driven; suppressed per skill with disable-model-invocation. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/skills.md (description-based selection; disable-model-invocation)."
             },
             "subagents": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "test -d agents && claude plugin validate .",
-              "notes": "Since 2.1.265, resuming a foreground-spawned subagent no longer rewrites its tool list/system prompt or breaks prompt-cache reuse, and agent teammates/resumed subagents no longer move SubagentStart hook context out of the prompt prefix (this repo wires no SubagentStart hook today, so that half of the fix is not exercised here). Since 2.1.271, agent frontmatter (and --agents JSON) gained omitClaudeMd, letting a subagent run without user/project/local CLAUDE.md files (managed policy files still load) — reviewed against all ten agents/*.md here and deliberately not set: each already loads its own canonical contract explicitly from core/roles/*.md rather than depending on CLAUDE.md for that, but still needs the *target* project's own CLAUDE.md for the domain conventions a reviewer or implementer judges against, so omitting it would remove context these roles are designed to use. Since 2.1.274, a subagent's progress summary is no longer replaced by a runaway multi-paragraph reply — directly relevant to this plugin's worker-dev handoff vocabulary (completed/partial/failed/blocked) and orchestrate-dev fan-outs that read a worker's summary back; and `claude agents` no longer loses --model/--effort/--permission-mode/--allow-dangerously-skip-permissions/--agent after an auto-update — no script here shells out to `claude agents` directly, so not exercised, but relevant to a contributor invoking one of these ten agents/*.md from that CLI subcommand by hand. Reviewed and not applicable: a fix for model:\"opus\" leaving the wrong session model on Bedrock/Vertex/Foundry — all ten agents/*.md here pin model: sonnet, and this repo targets direct Claude Code/Desktop sessions, not a Bedrock/Vertex/Foundry gateway. Full version history: CLAUDE.md's Subagents bullet."
+              "notes": "Since 2.1.265, resuming a foreground-spawned subagent no longer rewrites its tool list/system prompt or breaks prompt-cache reuse, and agent teammates/resumed subagents no longer move SubagentStart hook context out of the prompt prefix (this repo wires no SubagentStart hook today, so that half of the fix is not exercised here). Since 2.1.271, agent frontmatter (and --agents JSON) gained omitClaudeMd, letting a subagent run without user/project/local CLAUDE.md files (managed policy files still load) — reviewed against all ten agents/*.md here and deliberately not set: each already loads its own canonical contract explicitly from core/roles/*.md rather than depending on CLAUDE.md for that, but still needs the *target* project's own CLAUDE.md for the domain conventions a reviewer or implementer judges against, so omitting it would remove context these roles are designed to use. Since 2.1.274, a subagent's progress summary is no longer replaced by a runaway multi-paragraph reply — directly relevant to this plugin's worker-dev handoff vocabulary (completed/partial/failed/blocked) and orchestrate-dev fan-outs that read a worker's summary back; and `claude agents` no longer loses --model/--effort/--permission-mode/--allow-dangerously-skip-permissions/--agent after an auto-update — no script here shells out to `claude agents` directly, so not exercised, but relevant to a contributor invoking one of these ten agents/*.md from that CLI subcommand by hand. Reviewed and not applicable: a fix for model:\"opus\" leaving the wrong session model on Bedrock/Vertex/Foundry — all ten agents/*.md here pin model: sonnet, and this repo targets direct Claude Code/Desktop sessions, not a Bedrock/Vertex/Foundry gateway. Full version history: CLAUDE.md's Subagents bullet. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/sub-agents.md; `claude plugin validate .` on 2.1.340 lists the 10 agents."
             },
             "parallel_subagents": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "claude plugin validate .",
-              "notes": "Multiple Agent calls in one message run concurrently."
+              "notes": "Multiple Agent calls in one message run concurrently. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/sub-agents.md#run-parallel-research."
             },
             "agent_teams": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native-experimental",
               "validation": "claude plugin validate .",
-              "notes": "Teammate messaging is available but documented as evolving; skills must not require it. Since 2.1.268, a respawned in-process teammate no longer picks up tools or a system prompt from a same-named agent file sitting in a folder the session has not trusted — this repo's own agents/*.md are versioned inside the trusted plugin checkout, so a same-named untrusted file is not a scenario this repo's orchestration creates, but the fix matters to anyone running orchestrate-dev/worker-dev fan-outs from a workspace containing other, untrusted agent definitions."
+              "notes": "Teammate messaging is available but documented as evolving; skills must not require it. Since 2.1.268, a respawned in-process teammate no longer picks up tools or a system prompt from a same-named agent file sitting in a folder the session has not trusted — this repo's own agents/*.md are versioned inside the trusted plugin checkout, so a same-named untrusted file is not a scenario this repo's orchestration creates, but the fix matters to anyone running orchestrate-dev/worker-dev fan-outs from a workspace containing other, untrusted agent definitions. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/agent-teams.md still reads 'experimental and disabled by default'."
             },
             "hooks": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "jq empty hooks/hooks.json && make test-hooks",
-              "notes": "hooks/hooks.json with CLAUDE_PLUGIN_ROOT. This is the only target where the Claude-shaped hook bundle runs as shipped. Since 2.1.261, resuming a session no longer loses hook output produced around parallel tool calls. Since 2.1.268, PermissionRequest hooks now fire in --print (headless) mode (this repo wires no PermissionRequest hook, so not exercised) and CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS now actually extends a SessionEnd hook that declares no per-hook timeout of its own (previously still cancelled at 1.5s regardless of the env var) — every SessionEnd hook this repo ships (session-end.sh, handoff-reminder.sh, release-agent-claims.sh) already sets an explicit per-hook timeout in hooks/hooks.json, so this fix changes nothing here today but matters to anyone adding a SessionEnd hook without one. Full version history: CLAUDE.md's Hooks bullet. Since 2.1.269, a PreToolUse deny rule and the write-path check behind Edit() now also apply to a file a Bash `tee` command writes (previously a tee-based write could bypass a deny rule matched only against the editing tools), and a Bash(tee:*) allow rule is now scoped the way its glob implies instead of over-matching — this closes, at the host-permission layer, exactly the gap hooks/guard-sensitive-files.sh's own header comment documents and was built to cover independently via hooks/lib/write-targets.py's tee parsing; permissions-allow.json/permissions-ask.json declare no Bash(tee:*) rule of either kind, so neither bug was ever exposed here. The same release fixed a deny/ask rule beginning with a bare `!` leaking beyond the settings source that declared it (a lone `!` is now ignored) — reviewed against every rule in both files; none starts with `!`. Since 2.1.270 (bug fix, regression in 2.1.269), read-only git commands in Bash no longer unexpectedly ask for permission after a session has been running for a while. Since 2.1.271, a stale .git/config.lock left behind after a sandboxed Bash command failed to start no longer breaks git checkout -b, git push -u or git config for the rest of the session (Linux) — relevant because permissions-allow.json pre-allows git push *, git remote add * and git init specifically to avoid exactly this class of friction, and hooks/worktree-create.sh issues git worktree add -B through the same sandboxed Bash surface; no repo-side workaround existed for the bug, so nothing to change beyond the compatibility bump. No PermissionRequest hook is wired here, by design: it can answer the host's prompts on the user's behalf (docs/engineering/research/permissions/platforms/claude.md, table row 'PermissionRequest hook'); tests/test-manifest-invariants.sh holds it."
+              "notes": "hooks/hooks.json with CLAUDE_PLUGIN_ROOT. This is the only target where the Claude-shaped hook bundle runs as shipped. Since 2.1.261, resuming a session no longer loses hook output produced around parallel tool calls. Since 2.1.268, PermissionRequest hooks now fire in --print (headless) mode (this repo wires no PermissionRequest hook, so not exercised) and CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS now actually extends a SessionEnd hook that declares no per-hook timeout of its own (previously still cancelled at 1.5s regardless of the env var) — every SessionEnd hook this repo ships (session-end.sh, handoff-reminder.sh, release-agent-claims.sh) already sets an explicit per-hook timeout in hooks/hooks.json, so this fix changes nothing here today but matters to anyone adding a SessionEnd hook without one. Full version history: CLAUDE.md's Hooks bullet. Since 2.1.269, a PreToolUse deny rule and the write-path check behind Edit() now also apply to a file a Bash `tee` command writes (previously a tee-based write could bypass a deny rule matched only against the editing tools), and a Bash(tee:*) allow rule is now scoped the way its glob implies instead of over-matching — this closes, at the host-permission layer, exactly the gap hooks/guard-sensitive-files.sh's own header comment documents and was built to cover independently via hooks/lib/write-targets.py's tee parsing; permissions-allow.json/permissions-ask.json declare no Bash(tee:*) rule of either kind, so neither bug was ever exposed here. The same release fixed a deny/ask rule beginning with a bare `!` leaking beyond the settings source that declared it (a lone `!` is now ignored) — reviewed against every rule in both files; none starts with `!`. Since 2.1.270 (bug fix, regression in 2.1.269), read-only git commands in Bash no longer unexpectedly ask for permission after a session has been running for a while. Since 2.1.271, a stale .git/config.lock left behind after a sandboxed Bash command failed to start no longer breaks git checkout -b, git push -u or git config for the rest of the session (Linux) — relevant because permissions-allow.json pre-allows git push *, git remote add * and git init specifically to avoid exactly this class of friction, and hooks/worktree-create.sh issues git worktree add -B through the same sandboxed Bash surface; no repo-side workaround existed for the bug, so nothing to change beyond the compatibility bump. No PermissionRequest hook is wired here, by design: it can answer the host's prompts on the user's behalf (docs/engineering/research/permissions/platforms/claude.md, table row 'PermissionRequest hook'); tests/test-manifest-invariants.sh holds it. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/hooks.md; `jq empty hooks/hooks.json` passes."
             },
             "mcp": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "bash scripts/check-manifest-declares.sh .mcp.json mcpServers",
-              "notes": "The one declared server (github, via scripts/github-mcp.sh) is stdio. Since 2.1.265, a server declared http with only legacy HTTP+SSE support auto-falls-back to that transport instead of never connecting; not exercised here, since nothing shipped is http-typed. Since 2.1.268, /mcp and /plugin server details, claude mcp list/get, and MCP login errors no longer show a secret resolved from a ${VAR} placeholder in an MCP config — this repo's .mcp.json passes the token through a ${user_config.github_token} env substitution (since 4.11.0; github-mcp.sh itself reads nothing off the machine), which is exactly the kind of resolved secret the fix stops those surfaces from printing. Since 2.1.274, CLAUDE_CODE_MCP_STARTUP_WAIT_MS extends how long the host waits for a slow-starting MCP server — reviewed against github-mcp.sh's Docker fallback path (docker run ... ghcr.io/github/github-mcp-server stdio), which can be slow to start on a cold image pull; documented as an available knob in CLAUDE.md's MCP bullet rather than set as a repo default, since the right value is workstation-dependent. The same release switched Bedrock/Vertex/Foundry/telemetry-disabled sessions to MCP client v2 by default — not applicable, since this repo targets direct Claude Code/Desktop sessions, not a Bedrock/Vertex/Foundry gateway."
+              "notes": "The one declared server (github, via scripts/github-mcp.sh) is stdio. Since 2.1.265, a server declared http with only legacy HTTP+SSE support auto-falls-back to that transport instead of never connecting; not exercised here, since nothing shipped is http-typed. Since 2.1.268, /mcp and /plugin server details, claude mcp list/get, and MCP login errors no longer show a secret resolved from a ${VAR} placeholder in an MCP config — this repo's .mcp.json passes the token through a ${user_config.github_token} env substitution (since 4.11.0; github-mcp.sh itself reads nothing off the machine), which is exactly the kind of resolved secret the fix stops those surfaces from printing. Since 2.1.274, CLAUDE_CODE_MCP_STARTUP_WAIT_MS extends how long the host waits for a slow-starting MCP server — reviewed against github-mcp.sh's Docker fallback path (docker run ... ghcr.io/github/github-mcp-server stdio), which can be slow to start on a cold image pull; documented as an available knob in CLAUDE.md's MCP bullet rather than set as a repo default, since the right value is workstation-dependent. The same release switched Bedrock/Vertex/Foundry/telemetry-disabled sessions to MCP client v2 by default — not applicable, since this repo targets direct Claude Code/Desktop sessions, not a Bedrock/Vertex/Foundry gateway. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/mcp.md (stdio servers); `claude mcp --help` on 2.1.340."
             },
             "statusline": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
-              "validation": "echo '{}' | bash scripts/statusline.sh"
+              "validation": "echo '{}' | bash scripts/statusline.sh",
+              "notes": "2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/statusline.md; `echo '{}' | bash scripts/statusline.sh` exits 0."
             },
             "shell": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "command -v bash",
-              "notes": "Since 2.1.271, Bash/PowerShell/Monitor in auto mode with sandboxing can declare per-command allowed_domains, reviewed alongside the command so only the hosts it needs are opened for it. Reviewed and not applicable here: platforms/claude/settings.d/ ships only Bash allow/ask rules (no PowerShell), none network-scoped beyond gh/git working through their own auth, and no doc here recommends running this plugin under auto mode with sandboxing, so there is no allowed_domains list to declare."
+              "notes": "Since 2.1.271, Bash/PowerShell/Monitor in auto mode with sandboxing can declare per-command allowed_domains, reviewed alongside the command so only the hosts it needs are opened for it. Reviewed and not applicable here: platforms/claude/settings.d/ ships only Bash allow/ask rules (no PowerShell), none network-scoped beyond gh/git working through their own auth, and no doc here recommends running this plugin under auto mode with sandboxing, so there is no allowed_domains list to declare. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/tools-reference.md (Bash tool)."
             },
             "git": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "git rev-parse --is-inside-work-tree",
-              "notes": "Since 2.1.271, a stale .git/config.lock left behind after a sandboxed Bash command failed to start no longer breaks git checkout -b, git push -u or git config for the rest of the session (Linux) — relevant because permissions-allow.json pre-allows git push *, git remote add * and git init specifically to avoid this class of friction, and hooks/worktree-create.sh issues git worktree add -B through the same sandboxed Bash surface. No repo-side workaround existed; nothing to change beyond the compatibility bump. Full detail: CLAUDE.md's Hooks bullet."
+              "notes": "Since 2.1.271, a stale .git/config.lock left behind after a sandboxed Bash command failed to start no longer breaks git checkout -b, git push -u or git config for the rest of the session (Linux) — relevant because permissions-allow.json pre-allows git push *, git remote add * and git init specifically to avoid this class of friction, and hooks/worktree-create.sh issues git worktree add -B through the same sandboxed Bash surface. No repo-side workaround existed; nothing to change beyond the compatibility bump. Full detail: CLAUDE.md's Hooks bullet. 2026-12-09 platform-sync re-check: `git rev-parse --is-inside-work-tree` prints true; https://code.claude.com/docs/en/worktrees.md."
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "gh auth status",
-              "notes": "Platform imposes no limit, but gh is an optional host dependency — presence is environment-dependent, so skills treat it as optional."
+              "notes": "Platform imposes no limit, but gh is an optional host dependency — presence is environment-dependent, so skills treat it as optional. 2026-12-09 platform-sync re-check: `gh auth status` reports a logged-in account."
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "command -v bash",
-              "notes": "Bash tool supports detached execution with completion callback. Since 2.1.271, a Monitor until-loop watch always carries a deadline (at most 30 minutes; 10 in single-prompt -p runs) and Claude is notified to re-arm it, replacing the old no-timeout persistent option — skills/dev-workflow/pr-dev/references/ci-monitor-loop.md's one Monitor wrapper here already sets timeout_ms: 1800000 (30 minutes) and never set persistent, so this repo's one documented Monitor usage was already inside the new ceiling. The same release fixed Claude starting a second copy of a background command that was still running after the conversation was compacted — relevant to a long orchestrate-dev/worker-dev fan-out that compacts mid-run with a background watch in flight; host-side fix, no repo-side workaround existed or is needed."
+              "notes": "Bash tool supports detached execution with completion callback. Since 2.1.271, a Monitor until-loop watch always carries a deadline (at most 30 minutes; 10 in single-prompt -p runs) and Claude is notified to re-arm it, replacing the old no-timeout persistent option — skills/dev-workflow/pr-dev/references/ci-monitor-loop.md's one Monitor wrapper here already sets timeout_ms: 1800000 (30 minutes) and never set persistent, so this repo's one documented Monitor usage was already inside the new ceiling. The same release fixed Claude starting a second copy of a background command that was still running after the conversation was compacted — relevant to a long orchestrate-dev/worker-dev fan-out that compacts mid-run with a background watch in flight; host-side fix, no repo-side workaround existed or is needed. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/tools-reference.md (run_in_background, Monitor)."
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
               "validation": "bash hooks/worktree-create.sh --help",
-              "notes": "Automated by the repo's worktree hooks; on other targets the same thing is emulated by hand."
+              "notes": "Automated by the repo's worktree hooks; on other targets the same thing is emulated by hand. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/worktrees.md (--worktree, WorktreeCreate hook)."
             },
             "plugin_marketplace": {
               "last_verified": "2026-11-05",
@@ -215,48 +216,50 @@
               "notes": "Marketplace format re-read 2026-11-05 (doc-cited https://code.claude.com/docs/en/plugins/marketplace-reference and /plugins/create-marketplace, recorded in docs/engineering/research/marketplace-standards.md): the catalog is .claude-plugin/marketplace.json with required name, owner.name and plugins[].{name,source}; sources are a ./relative path or github | url | git-subdir | npm | archive | command objects; `claude plugin validate <root>` is the validator; users add with `claude plugin marketplace add <owner/repo | url | path>` and install `<plugin>@<marketplace>`. repo-scaffold --type marketplace renders exactly that file (skills/repo/_contract/templates/marketplace/claude/). Since 2.1.268, claude plugin install/uninstall/update/enable/disable accept --json (one machine-readable result line: command, outcome, plugin, scope, message, failureCode), and claude plugin list --json rows gain errorDetails/noteDetails; scripts/update.sh and scripts/uninstall.sh now request --json from claude plugin update/uninstall and surface the returned message/failureCode when the CLI call fails, instead of only a generic 'run the slash command yourself' fallback. The same release also fixed plugin/marketplace errors printing a token or password embedded in a git source URL (host-side; this repo's marketplace.json source is a plain https GitHub URL with no embedded credential) and hardened marketplace entry-path containment against a backslash bypass (host-side, no manifest change). Separately, /plugin install/enable/disable now take effect when the interactive menu closes, without needing /reload-plugins afterward — this is about the interactive /plugin menu specifically, and is unrelated to hooks/plugin-reload-reminder.sh's reminder, which fires on local file edits (plugin.json/hooks.json/marketplace.json) made outside that menu, e.g. under a --plugin-dir dev symlink; that reminder is still correct and unaffected. Since 2.1.269, plugin archives extracted for a session are no longer readable by other local users, no longer leave world-writable bits, and no longer leave stale files behind a re-extraction — host-side hardening of the extraction step; nothing in this plugin's own manifest or install path changes. Since 2.1.271, claude plugin install/update accept --accept-command <sha256> to confirm exactly the command a prior --json run displayed, instead of the blanket -y. Reviewed against scripts/update.sh's and scripts/uninstall.sh's existing claude plugin update/uninstall ... --json calls: neither script passes -y or hits an interactive confirmation today, so there is no blanket-accept behavior here to tighten — not adopted this cycle, recorded rather than silently skipped."
             },
             "extension_install": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "Claude installs plugins, not git-URL extensions.",
-              "fallback": "Use plugin_marketplace, or --plugin-dir for local development."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Claude installs plugins, not git-URL extensions. Re-classified 2026-12-09 from 'unsupported' (doc-cited, not measured live by this repo): since 2.1.337 `/plugin install` accepts a git address (owner/repo, an https clone URL or a git@ address) in a terminal session with no confirmation step (https://code.claude.com/docs/en/plugins/install.md, 'Install from a git address'). The repo already documents this path (platform-targets adoption plugin-install-git-address-docs-2.1.337); this row had not followed. The validation proves the plugin such an install would load is valid.",
+              "validation": "claude plugin validate .",
+              "since": "2.1.337"
             },
             "slash_commands": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.0.0",
-              "validation": "claude plugin validate ."
+              "validation": "claude plugin validate .",
+              "notes": "2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/skills.md and https://code.claude.com/docs/en/commands.md."
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "claude plugin validate .",
-              "notes": "Structured choice prompts are available in interactive sessions only; headless runs must not block on one."
+              "notes": "Structured choice prompts are available in interactive sessions only; headless runs must not block on one. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/tools-reference.md#askuserquestion-tool-behavior."
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "partial",
-              "notes": "Artifact publishing is present on some Claude Code surfaces and account configurations, not guaranteed by the CLI itself. No shipped skill requires it.",
+              "notes": "Artifact publishing is present on some Claude Code surfaces and account configurations, not guaranteed by the CLI itself. No shipped skill requires it. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/artifacts.md#availability still gates artifacts on plan, auth, provider and policy.",
               "fallback": "Write the page to a file in the repo and report the path."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "node skills/toolkit/session-report/analyze-sessions.mjs --json | jq -e '.overall.sessions > 0'",
-              "notes": "JSONL transcripts under ~/.claude/projects; the session-report skill parses this format and no other. The claim is that the history is READABLE, so the validation reads it: the parser runs against the real transcript root and must find at least one session. It previously read `test -d \"$HOME/.claude/projects\"`, which passes on an empty directory created by any Claude Code run that never wrote a transcript, and would keep passing if the format changed under the parser."
+              "notes": "JSONL transcripts under ~/.claude/projects; the session-report skill parses this format and no other. The claim is that the history is READABLE, so the validation reads it: the parser runs against the real transcript root and must find at least one session. It previously read `test -d \"$HOME/.claude/projects\"`, which passes on an empty directory created by any Claude Code run that never wrote a transcript, and would keep passing if the format changed under the parser. 2026-12-09 platform-sync re-check: analyze-sessions.mjs --json parsed 35 local sessions; https://code.claude.com/docs/en/sessions.md#where-transcripts-are-stored."
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "claude plugin validate .",
-              "notes": "The Workflow tool runs a script that can pause, branch, and resume mid-execution driven by model output. No repo-declared artifact exercises it directly; validation follows the same plugin-load convention as ask_user_question and skill_auto_invocation."
+              "notes": "The Workflow tool runs a script that can pause, branch, and resume mid-execution driven by model output. No repo-declared artifact exercises it directly; validation follows the same plugin-load convention as ask_user_question and skill_auto_invocation. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/workflows.md ('available in the CLI')."
             },
             "mods": {
-              "last_verified": "2026-10-02",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.1.287",
               "since_source": "Claude Code changelog entry 2.1.287 (\"Added Claude Mods\") and the mods overview (\"Mods require Claude Code v2.1.287 or later\"); validated on a live 2.1.287 CLI 2026-10-02.",
               "validation": "claude plugin validate .claude-plugin/plugin.json && claude plugin test .",
-              "notes": "Validated on a live claude 2.1.287 CLI: the validator lists the module's 14 hook registrations and every $ call, and `claude plugin test .` runs the 23 tests in the mod's test file against the engine (band, pane and spinner mounted on both terminal and desktop element tables). Drawing in a real interactive session was not exercised from this environment (headless). Widening lever, never used: a mod `tool.check` can approve a call that a user deny rule refuses or a PreToolUse hook blocks on a personal login (doc-cited, docs/engineering/research/permissions/platforms/claude.md, row 'Mod tool.check'; directory hold MOD_ANSWERS_PERMISSION). The mod registers no tool.check and no PermissionRequest handler; tests/test-manifest-invariants.sh holds it."
+              "notes": "Validated on a live claude 2.1.287 CLI: the validator lists the module's 14 hook registrations and every $ call, and `claude plugin test .` runs the 23 tests in the mod's test file against the engine (band, pane and spinner mounted on both terminal and desktop element tables). Drawing in a real interactive session was not exercised from this environment (headless). Widening lever, never used: a mod `tool.check` can approve a call that a user deny rule refuses or a PreToolUse hook blocks on a personal login (doc-cited, docs/engineering/research/permissions/platforms/claude.md, row 'Mod tool.check'; directory hold MOD_ANSWERS_PERMISSION). The mod registers no tool.check and no PermissionRequest handler; tests/test-manifest-invariants.sh holds it. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/plugins/mods/overview.md; `claude plugin validate .` on 2.1.340 lists the mod."
             }
           }
         },
@@ -269,7 +272,7 @@
             "desktop"
           ],
           "doc_urls": [
-            "https://code.claude.com/docs/en/plugins-reference",
+            "https://code.claude.com/docs/en/plugins/manifest-reference",
             "https://code.claude.com/docs/en/skills"
           ],
           "runtime_surface_of": "claude_code",
@@ -284,79 +287,82 @@
           },
           "capabilities": {
             "skills": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "claude plugin validate .",
-              "notes": "Desktop consumes the Claude Code plugin format; installed plugins and their skills are visible there. No separate manifest exists or should be created."
+              "notes": "Desktop consumes the Claude Code plugin format; installed plugins and their skills are visible there. No separate manifest exists or should be created. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/desktop.md#use-skills."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "claude plugin validate .",
-              "notes": "Same plugin runtime as Claude Code."
+              "notes": "Same plugin runtime as Claude Code. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/desktop.md#use-skills ('loads them automatically')."
             },
             "subagents": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Not exercised on Desktop by this repo. Treat as unavailable until a Desktop run is recorded."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Not exercised on Desktop by this repo. Treat as unavailable until a Desktop run is recorded. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md#watch-background-tasks; https://code.claude.com/docs/en/sub-agents.md (Desktop @-agent and fork mode). This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "test -d agents && claude plugin validate ."
             },
             "parallel_subagents": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Depends on subagents, which is itself unverified here."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Depends on subagents, which is itself unverified here. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/workflows.md (Desktop runs up to 16 concurrent agents). This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "claude plugin validate ."
             },
             "agent_teams": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No Desktop evidence."
+              "last_verified": "2026-12-09",
+              "status": "unsupported",
+              "notes": "No Desktop evidence. Re-classified 2026-12-09 from 'unknown': agent teams are listed under 'What's not available in Desktop' (https://code.claude.com/docs/en/desktop.md#whats-not-available-in-desktop); they are CLI-only.",
+              "fallback": "Use dynamic workflows (native in Desktop) or run the roles from the CLI."
             },
             "hooks": {
-              "last_verified": "2026-11-04",
-              "status": "unknown",
-              "notes": "Hooks fire in Desktop coding sessions: measured U4 on 2026-11-04 (Desktop 4.16336.0, embedded Claude Code 2.1.317), where a project PreToolUse hook and a plugin's own SessionStart hook ran, and a PreToolUse `ask` raised Desktop's approval card. This plugin's own hook bundle was not run end to end on Desktop.",
-              "fallback": "Assume no hooks; rely on in-skill guards and CI."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Hooks fire in Desktop coding sessions: measured U4 on 2026-11-04 (Desktop 4.16336.0, embedded Claude Code 2.1.317), where a project PreToolUse hook and a plugin's own SessionStart hook ran, and a PreToolUse `ask` raised Desktop's approval card. This plugin's own hook bundle was not run end to end on Desktop. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/hooks.md ('fires the same hook events wherever it runs: ... the Desktop app'); https://code.claude.com/docs/en/plugins/mods/overview.md (not in WSL or SSH sessions). This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "jq empty hooks/hooks.json && make test-hooks"
             },
             "mcp": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "bash scripts/check-manifest-declares.sh .mcp.json mcpServers",
-              "notes": "Desktop is a long-standing MCP host; server config lives in the Desktop app rather than the repo."
+              "notes": "Desktop is a long-standing MCP host; server config lives in the Desktop app rather than the repo. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/desktop.md#shared-configuration (.mcp.json is shared with the CLI)."
             },
             "statusline": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "No terminal chrome to render into.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "No terminal chrome to render into. Downgraded 2026-12-09 from 'unsupported': no Desktop doc says whether the Code tab renders statusLine, so the absence is not established. Needs one live Desktop session to settle.",
               "fallback": "Cosmetic only; nothing depends on it."
             },
             "shell": {
-              "last_verified": "2026-09-17",
-              "status": "partial",
-              "notes": "Desktop coding sessions can run commands; other Desktop surfaces (plain chat) cannot.",
-              "fallback": "Print commands for the user to run."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Desktop coding sessions can run commands; other Desktop surfaces (plain chat) cannot. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md#run-commands-in-the-terminal. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "command -v bash"
             },
             "git": {
-              "last_verified": "2026-09-17",
-              "status": "partial",
-              "notes": "Follows shell — available only in the coding-session surface.",
-              "fallback": "Skip git workflows."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Follows shell — available only in the coding-session surface. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md (worktrees, Create PR). This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "git rev-parse --is-inside-work-tree"
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Depends on the Desktop session's shell environment; not measured.",
-              "fallback": "Print the PR/issue body for manual filing."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Depends on the Desktop session's shell environment; not measured. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md#monitor-pull-request-status (needs gh); an optional host dependency, as on claude_code. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "gh auth status"
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No Desktop evidence.",
-              "fallback": "Run in the foreground."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "No Desktop evidence. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md#watch-background-tasks. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "command -v bash"
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Requires shell plus git, both only partially confirmed here.",
-              "fallback": "Single checkout, serialized tasks."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Requires shell plus git, both only partially confirmed here. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "bash hooks/worktree-create.sh --help"
             },
             "plugin_marketplace": {
               "last_verified": "2026-11-05",
@@ -365,47 +371,47 @@
               "notes": "Same marketplace listing as Claude Code (doc-cited 2026-11-05, create-marketplace: install from the hosted marketplace). No manifest of its own — repo-scaffold --type marketplace writes none for Desktop."
             },
             "extension_install": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Not a Claude mechanism.",
+              "notes": "Not a Claude mechanism. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/plugins/install.md: git-address install is documented only 'in a terminal session'.",
               "fallback": "Use the marketplace listing."
             },
             "slash_commands": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "claude plugin validate .",
-              "notes": "Plugin commands surface in Desktop alongside skills."
+              "notes": "Plugin commands surface in Desktop alongside skills. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/desktop.md#use-skills (type / for skills and slash commands)."
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Not verified on Desktop.",
-              "fallback": "Ask in prose."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Not verified on Desktop. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md (askUserQuestionTimeout setting); https://code.claude.com/docs/en/plugins/mods/reference.md (Desktop draws AskUserQuestion). This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "claude plugin validate ."
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "partial",
-              "notes": "Artifacts are a first-class Desktop feature, but nothing in this repo can validate or drive one, and no shipped skill depends on it.",
+              "notes": "Artifacts are a first-class Desktop feature, but nothing in this repo can validate or drive one, and no shipped skill depends on it. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/artifacts.md#availability (desktop app >= 1.13576.0 plus account conditions).",
               "fallback": "Write the page to a file in the repo and report the path."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No documented on-disk transcript format for Desktop; session-report should refuse rather than guess.",
-              "fallback": "Report that usage analytics are unavailable on this surface."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "No documented on-disk transcript format for Desktop; session-report should refuse rather than guess. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): local ~/.claude/projects JSONL holds 6,974 lines with \"entrypoint\":\"claude-desktop\", the same format the parser reads; https://code.claude.com/docs/en/sessions.md. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "node skills/toolkit/session-report/analyze-sessions.mjs --json | jq -e '.overall.sessions > 0'"
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "The Workflow tool is a Claude Code CLI surface; not exercised on Desktop.",
-              "fallback": "Sequential subagent orchestration driven by the main session."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "The Workflow tool is a Claude Code CLI surface; not exercised on Desktop. Re-classified 2026-12-09 to native (doc-cited, not measured live by this repo): https://code.claude.com/docs/en/desktop.md ('dynamic workflows, which run in Desktop'); https://code.claude.com/docs/en/workflows.md. This row describes the Desktop Code tab ('In the Claude Desktop app, Claude Code is the Code tab', https://code.claude.com/docs/en/desktop.md); plain Desktop chat has no tools.",
+              "validation": "claude plugin validate ."
             },
             "mods": {
-              "last_verified": "2026-10-02",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "2.1.287",
               "validation": "claude plugin test .",
-              "notes": "Per the official mods docs ('Where mods run'): hooks run and panes/bands draw in the Desktop app's Code tab, except in WSL sessions, with the element table the mods reference marks desktop-capable (no Raster/Image). The mod's UI tests mount every drawing on the `desktop` element table. Not exercised on a Desktop install from this repo; the AbovePrompt usage line exists for exactly this surface, which has no statusline. Widening lever, never used: the mod registers no `tool.check`, which could approve over a user deny (docs/engineering/research/permissions/platforms/claude.md); tests/test-manifest-invariants.sh holds it.",
+              "notes": "Per the official mods docs ('Where mods run'): hooks run and panes/bands draw in the Desktop app's Code tab, except in WSL sessions, with the element table the mods reference marks desktop-capable (no Raster/Image). The mod's UI tests mount every drawing on the `desktop` element table. Not exercised on a Desktop install from this repo; the AbovePrompt usage line exists for exactly this surface, which has no statusline. Widening lever, never used: the mod registers no `tool.check`, which could approve over a user deny (docs/engineering/research/permissions/platforms/claude.md); tests/test-manifest-invariants.sh holds it. 2026-12-09 platform-sync re-check: https://code.claude.com/docs/en/plugins/mods/overview.md#where-mods-run: mods also do not run in Desktop SSH sessions, not only WSL sessions.",
               "fallback": "The settings hooks and skills; the usage line is cosmetic."
             }
           }
@@ -431,8 +437,8 @@
       "vendor": "OpenAI",
       "primary_surface": "codex",
       "doc_urls": [
-        "https://developers.openai.com/codex/config-basic",
-        "https://developers.openai.com/codex/guides/agents-md"
+        "https://learn.chatgpt.com/docs/config-file/config-basic",
+        "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
       ],
       "surfaces": {
         "codex": {
@@ -444,8 +450,8 @@
             "openai-codex"
           ],
           "doc_urls": [
-            "https://developers.openai.com/codex/guides/agents-md",
-            "https://developers.openai.com/codex/config-basic"
+            "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+            "https://learn.chatgpt.com/docs/config-file/config-basic"
           ],
           "install": {
             "type": "marketplace",
@@ -457,80 +463,82 @@
           },
           "capabilities": {
             "skills": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "0.40.0",
               "validation": "bash scripts/check-manifest-declares.sh .codex-plugin/plugin.json skills",
-              "notes": "`skills` is a documented field of the .codex-plugin/plugin.json manifest spec, and this repo's manifest carries all seven skill roots; validated against 0.146.0. The previous note offered platform-targets.json as its source — that file's capabilities array is generated FROM this registry, so the row was citing itself."
+              "notes": "`skills` is a documented field of the .codex-plugin/plugin.json manifest spec, and this repo's manifest carries all seven skill roots; validated against 0.146.0. The previous note offered platform-targets.json as its source — that file's capabilities array is generated FROM this registry, so the row was citing itself. 2026-12-09 platform-sync re-check: 'Plugins can include one or more skills' (https://learn.chatgpt.com/docs/build-skills); check-manifest-declares reports 7 skill paths."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Codex skill selection behaviour has not been measured by this repo.",
+              "notes": "Codex skill selection behaviour has not been measured by this repo. 2026-12-09 platform-sync re-check: https://learn.chatgpt.com/docs/build-skills documents implicit invocation 'when your task matches the skill description' (allow_implicit_invocation defaults to true); status left unknown until a live session measures selection, matching how the Cursor row treats doc-only selection claims.",
               "fallback": "Document explicit invocation in docs/user/install/codex.md."
             },
             "subagents": {
               "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Demoted from 'native' 2026-09-08. The claim rested on two things, and neither survived checking. (1) The note cited platform-targets.json — but that file's per-target `capabilities` array is a DERIVED mirror of THIS registry (scripts/check-platform-targets.sh says so in its header), so the row was citing itself. (2) The validation was `jq empty .codex-plugin/plugin.json`, which passes on any valid JSON. Against the upstream manifest spec, .codex-plugin/plugin.json defines name, version, description, author, homepage, repository, license, keywords, skills, hooks, mcpServers, apps and interface — there is no agents or subagents field, and no documented folder discovery of an agents/ directory. This repo also ships no Codex agent mirror, unlike .gemini/agents/, which exists precisely because Gemini needed one. Codex CLI does have a subagents feature, and it is deliberately outside the plugin system: subagents are standalone .toml files in $CODEX_HOME/agents/ or a per-repo .codex/agents/, and bundling one inside a plugin manifest is an OPEN feature request (https://github.com/openai/codex/issues/28491, closed as a duplicate of #18988). So the missing field is not an oversight in the spec — there is no plugin-packaging path to this capability at all today. The status stays 'unknown' rather than 'unsupported' because the capability exists on the surface; what is unestablished is a route from this plugin to it, and 'unsupported' would claim Codex lacks subagents, which is false. The identical 'Cloud subagents can run on their own VMs (2026-08-19)' sentence also sat on the cursor row verbatim, date included — one note copied, not two facts established. 2026-10-17: scripts/build-codex-agents.sh now generates .codex/agents/<name>.toml (name, description, developer_instructions, and features.shell_tool = false where the canonical allowlist has no Bash; no model field) from every agents/*.md, checked by make codex-agents-check. This is a REPO-LEVEL route: a project that adopts the toolkit and commits .codex/agents/ gets the ten specialist agents as Codex custom subagents. It is still not a plugin-shipped route — the plugin manifest has no agents field (openai/codex#28491 -> #18988 remains open) — so status stays unknown until one live Codex run measures the generated agents loading. 2026-10-17 (WP-P1): a live codex-cli 0.163.0 binary installs and runs offline up to the first model call (see the hooks note), so measuring the generated .codex/agents/*.toml loading needs only an authenticated or local-model session, not new tooling; not run here (no credential). Status stays unknown. `codex features list` on 0.163.0: multi_agent stable/true, multi_agent_v2 stable/false. 2026-12-09 re-check: openai/codex#18988 (plugins bundling custom agents) is still OPEN and #28491 is still closed as its duplicate, so there is still no plugin-shipped route; `codex features list` on codex-cli 0.156.0 (installed; the repo pin is 0.172.0) shows multi_agent stable/true and multi_agent_v2 stable/false; make codex-agents-check reports the 10 generated .codex/agents/*.toml in sync. The live loading of those agents in a Codex session was not measured, so the status stays unknown.",
+              "notes": "Demoted from 'native' 2026-09-08. The claim rested on two things, and neither survived checking. (1) The note cited platform-targets.json — but that file's per-target `capabilities` array is a DERIVED mirror of THIS registry (scripts/check-platform-targets.sh says so in its header), so the row was citing itself. (2) The validation was `jq empty .codex-plugin/plugin.json`, which passes on any valid JSON. Against the upstream manifest spec, .codex-plugin/plugin.json defines name, version, description, author, homepage, repository, license, keywords, skills, hooks, mcpServers, apps and interface — there is no agents or subagents field, and no documented folder discovery of an agents/ directory. This repo also ships no Codex agent mirror, unlike .gemini/agents/, which exists precisely because Gemini needed one. Codex CLI does have a subagents feature, and it is deliberately outside the plugin system: subagents are standalone .toml files in $CODEX_HOME/agents/ or a per-repo .codex/agents/, and bundling one inside a plugin manifest is an OPEN feature request (https://github.com/openai/codex/issues/28491, closed as a duplicate of #18988). So the missing field is not an oversight in the spec — there is no plugin-packaging path to this capability at all today. The status stays 'unknown' rather than 'unsupported' because the capability exists on the surface; what is unestablished is a route from this plugin to it, and 'unsupported' would claim Codex lacks subagents, which is false. The identical 'Cloud subagents can run on their own VMs (2026-08-19)' sentence also sat on the cursor row verbatim, date included — one note copied, not two facts established. 2026-10-17: scripts/build-codex-agents.sh now generates .codex/agents/<name>.toml (name, description, developer_instructions, and features.shell_tool = false where the canonical allowlist has no Bash; no model field) from every agents/*.md, checked by make codex-agents-check. This is a REPO-LEVEL route: a project that adopts the toolkit and commits .codex/agents/ gets the ten specialist agents as Codex custom subagents. It is still not a plugin-shipped route — the plugin manifest has no agents field (openai/codex#28491 -> #18988 remains open) — so status stays unknown until one live Codex run measures the generated agents loading. 2026-10-17 (WP-P1): a live codex-cli 0.163.0 binary installs and runs offline up to the first model call (see the hooks note), so measuring the generated .codex/agents/*.toml loading needs only an authenticated or local-model session, not new tooling; not run here (no credential). Status stays unknown. `codex features list` on 0.163.0: multi_agent stable/true, multi_agent_v2 stable/false. 2026-12-09 re-check: openai/codex#18988 (plugins bundling custom agents) is still OPEN and #28491 is still closed as its duplicate, so there is still no plugin-shipped route; `codex features list` on codex-cli 0.156.0 (installed; the repo pin is 0.172.0) shows multi_agent stable/true and multi_agent_v2 stable/false; make codex-agents-check reports the 10 generated .codex/agents/*.toml in sync. The live loading of those agents in a Codex session was not measured, so the status stays unknown. 2026-12-09 platform-sync re-check: multi_agent is now marked Deprecated at rust-v0.175.0 (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs); the stable/true reading above came from the locally installed 0.156.0.",
               "fallback": "Run the role inline in the main session, sequentially, with a narrowed scope."
             },
             "parallel_subagents": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Concurrency behaviour unverified.",
+              "notes": "Concurrency behaviour unverified. 2026-12-09 platform-sync re-check: https://learn.chatgpt.com/docs/agent-configuration/subagents documents parallel built-in subagents (agents.max_concurrent_threads_per_session); this repo's agents have no plugin-shipped route (see the subagents row), so the row stays unknown.",
               "fallback": "Fan out sequentially."
             },
             "agent_teams": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "No evidence of inter-agent messaging.",
+              "notes": "No evidence of inter-agent messaging. 2026-12-09 platform-sync re-check: no peer messaging in https://learn.chatgpt.com/docs/agent-configuration/subagents; agent_message_board is UnderDevelopment, default off (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs).",
               "fallback": "Use session-files/ as the message bus."
             },
             "hooks": {
-              "last_verified": "2026-09-21",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "jq -e '.hooks' .codex-plugin/plugin.json",
-              "notes": "Manifest hooks field. No 'since' is recorded, deliberately. It previously read 0.147.0, which was taken from the neighbouring features_adopted entry portable-agent-plugins-0.147.0 -- a different change (plugin catalog install) -- while the hooks-field entry sitting beside it is unversioned precisely because the floor was never established. Codex accepted a manifest hooks field long before 0.147.0: openai/codex PR #19705 'Discover hooks bundled with plugins' merged 2026-04-28, roughly twenty releases earlier. The exact floor is still unestablished, so none is claimed here rather than a wrong one. It IS the same shape as Claude hooks/hooks.json -- this repo's own file, pointed at by .codex-plugin/plugin.json. Corrected 2026-09-21: the note previously read 'Not the same shape', which is false. Codex's manifest.rs accepts the same HooksFile type its engine consumes, its own test uses plugin_root.join('hooks/hooks.json'), the engine is named ClaudeHooksEngine, it sets CLAUDE_PLUGIN_ROOT, exit-2 blocking semantics match, and it ships Claude tool-name matcher aliases deliberately. What is true is narrower: coverage is PARTIAL -- WorktreeCreate, WorktreeRemove, DirectoryAdded and Notification have no Codex equivalent and never fire. Source-derived from openai/codex main, not verified against a live codex run. 2026-10-17 (5.0.0): delivered through the manifest hooks field of .codex-plugin/plugin.json (and of the root plugin.json's extensions.com.openai once platforms/manifests.source.json's emit_codex_extension is switched on after a live run), both pointing at the GENERATED platforms/codex/hooks.json (scripts/build-codex-hooks.sh), not at hooks/hooks.json. Reason: Codex's hooks-file parser (HooksFile in codex-rs/config/src/hook_config.rs) is deny_unknown_fields with exactly description and hooks, so the top-level modules key the Claude file has carried since 4.10.0 fails to parse — source-read on openai/codex main, NOT run live; whether that is a hard error or a warning that drops every hook is not established, and either way no hook loaded from that file between 4.10.0 and 4.12.2. The generated copy drops modules, the five events Codex lacks (Notification, DirectoryAdded, WorktreeCreate, WorktreeRemove, StopFailure) and Claude's per-hook onFailure (Codex's command-hook struct has no such field), so every guard is fail-open on Codex. Hook trust is hash-bound: each plugin update needs a /hooks re-trust. Validation: bash scripts/build-codex-hooks.sh . --check. 2026-10-17 (WP-P1, codex-cli 0.163.0 measured offline via `codex exec --dangerously-bypass-hook-trust` against a dead provider): a hooks file carrying `modules` is reported (failed to parse plugin hooks config: unknown field `modules`, expected `description` or `hooks`) and its hooks are dropped; the session continues — the generated platforms/codex/hooks.json avoids it. Plugin hook env is PLUGIN_ROOT, PLUGIN_DATA, CLAUDE_PLUGIN_ROOT, CLAUDE_PLUGIN_DATA, CODEX_HOME; stdin common fields session_id, transcript_path, cwd, hook_event_name, model, permission_mode (+turn_id on turn events). SessionEnd/Interrupt timeouts are clamped to 3s (the generator now writes the clamp). HOWEVER: with a root Agent Plugins plugin.json present, Codex 0.163.0 (loader.rs, unchanged on main) sets a plugin's hook sources to empty before reading any hooks path — overlay `hooks`, `extensions.com.openai.hooks`, or both. Measured: the tree loaded no hooks until the root plugin.json was removed, after which SessionStart/UserPromptSubmit hooks ran. 5.0.0 therefore keeps the Agent Plugins manifest under platforms/agent-plugins/ (shipped only at the root of the agent-plugins tarball) and the Codex subset carries none; scripts/check-dist.sh --target codex refuses one. Now measurable without a live session: tests/hooks/test-codex-contract.sh (every wired command vs Codex's output contract: Stop-family JSON on exit 0, rejected PreToolUse/PostToolUse keys, apply_patch deny/allow pairs). Still needs a live run: PreToolUse/PostToolUse on a real apply_patch call, Stop/SubagentStop handling, /hooks hash-bound re-trust. Widening lever, never used: a PermissionRequest hook can return allow and so answer the host's approval prompts on the user's behalf (docs/engineering/research/permissions/platforms/codex.md, 'PermissionRequest can answer approval prompts'); platforms/codex/hooks.json wires none and tests/test-manifest-invariants.sh holds it."
+              "notes": "Manifest hooks field. No 'since' is recorded, deliberately. It previously read 0.147.0, which was taken from the neighbouring features_adopted entry portable-agent-plugins-0.147.0 -- a different change (plugin catalog install) -- while the hooks-field entry sitting beside it is unversioned precisely because the floor was never established. Codex accepted a manifest hooks field long before 0.147.0: openai/codex PR #19705 'Discover hooks bundled with plugins' merged 2026-04-28, roughly twenty releases earlier. The exact floor is still unestablished, so none is claimed here rather than a wrong one. It IS the same shape as Claude hooks/hooks.json -- this repo's own file, pointed at by .codex-plugin/plugin.json. Corrected 2026-09-21: the note previously read 'Not the same shape', which is false. Codex's manifest.rs accepts the same HooksFile type its engine consumes, its own test uses plugin_root.join('hooks/hooks.json'), the engine is named ClaudeHooksEngine, it sets CLAUDE_PLUGIN_ROOT, exit-2 blocking semantics match, and it ships Claude tool-name matcher aliases deliberately. What is true is narrower: coverage is PARTIAL -- WorktreeCreate, WorktreeRemove, DirectoryAdded and Notification have no Codex equivalent and never fire. Source-derived from openai/codex main, not verified against a live codex run. 2026-10-17 (5.0.0): delivered through the manifest hooks field of .codex-plugin/plugin.json (and of the root plugin.json's extensions.com.openai once platforms/manifests.source.json's emit_codex_extension is switched on after a live run), both pointing at the GENERATED platforms/codex/hooks.json (scripts/build-codex-hooks.sh), not at hooks/hooks.json. Reason: Codex's hooks-file parser (HooksFile in codex-rs/config/src/hook_config.rs) is deny_unknown_fields with exactly description and hooks, so the top-level modules key the Claude file has carried since 4.10.0 fails to parse — source-read on openai/codex main, NOT run live; whether that is a hard error or a warning that drops every hook is not established, and either way no hook loaded from that file between 4.10.0 and 4.12.2. The generated copy drops modules, the five events Codex lacks (Notification, DirectoryAdded, WorktreeCreate, WorktreeRemove, StopFailure) and Claude's per-hook onFailure (Codex's command-hook struct has no such field), so every guard is fail-open on Codex. Hook trust is hash-bound: each plugin update needs a /hooks re-trust. Validation: bash scripts/build-codex-hooks.sh . --check. 2026-10-17 (WP-P1, codex-cli 0.163.0 measured offline via `codex exec --dangerously-bypass-hook-trust` against a dead provider): a hooks file carrying `modules` is reported (failed to parse plugin hooks config: unknown field `modules`, expected `description` or `hooks`) and its hooks are dropped; the session continues — the generated platforms/codex/hooks.json avoids it. Plugin hook env is PLUGIN_ROOT, PLUGIN_DATA, CLAUDE_PLUGIN_ROOT, CLAUDE_PLUGIN_DATA, CODEX_HOME; stdin common fields session_id, transcript_path, cwd, hook_event_name, model, permission_mode (+turn_id on turn events). SessionEnd/Interrupt timeouts are clamped to 3s (the generator now writes the clamp). HOWEVER: with a root Agent Plugins plugin.json present, Codex 0.163.0 (loader.rs, unchanged on main) sets a plugin's hook sources to empty before reading any hooks path — overlay `hooks`, `extensions.com.openai.hooks`, or both. Measured: the tree loaded no hooks until the root plugin.json was removed, after which SessionStart/UserPromptSubmit hooks ran. 5.0.0 therefore keeps the Agent Plugins manifest under platforms/agent-plugins/ (shipped only at the root of the agent-plugins tarball) and the Codex subset carries none; scripts/check-dist.sh --target codex refuses one. Now measurable without a live session: tests/hooks/test-codex-contract.sh (every wired command vs Codex's output contract: Stop-family JSON on exit 0, rejected PreToolUse/PostToolUse keys, apply_patch deny/allow pairs). Still needs a live run: PreToolUse/PostToolUse on a real apply_patch call, Stop/SubagentStop handling, /hooks hash-bound re-trust. Widening lever, never used: a PermissionRequest hook can return allow and so answer the host's approval prompts on the user's behalf (docs/engineering/research/permissions/platforms/codex.md, 'PermissionRequest can answer approval prompts'); platforms/codex/hooks.json wires none and tests/test-manifest-invariants.sh holds it. 2026-12-09 platform-sync re-check: since rust-v0.175.0 (https://github.com/openai/codex/pull/65316) a root plugin.json's extensions.com.openai.hooks IS loaded (normal approval flow, isolated PLUGIN_DATA); hooks declared only in the .codex-plugin overlay are still dropped when a root manifest exists. Codex now documents 14 hook events, adding PreModelRequest and PostModelRequest (https://learn.chatgpt.com/docs/hooks), and 0.173.0 added per-handler onFailure (https://github.com/openai/codex/pull/62831); scripts/build-codex-hooks.sh still assumes twelve events and strips onFailure — tracked as follow-ups, not changed here."
             },
             "mcp": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "bash scripts/check-manifest-declares.sh .codex-plugin/plugin.json mcpServers",
-              "notes": "Declared through the plugin manifest's mcpServers field, which points at ./.mcp.json. This row previously validated with `test -f .codex/config.toml` and said MCP was configured there instead — that file's own header comment says the opposite (\"MCP servers are declared in .codex-plugin/plugin.json\"), and it would have passed on an empty file."
+              "notes": "Declared through the plugin manifest's mcpServers field, which points at ./.mcp.json. This row previously validated with `test -f .codex/config.toml` and said MCP was configured there instead — that file's own header comment says the opposite (\"MCP servers are declared in .codex-plugin/plugin.json\"), and it would have passed on an empty file. 2026-12-09 platform-sync re-check: 'Plugins can also bundle MCP server connections' (https://learn.chatgpt.com/docs/build-skills); 0.173.0 shares MCP connections by default."
             },
             "statusline": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "Not a declared Codex capability.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "Not a declared Codex capability. Re-classified 2026-12-09 from 'unsupported': Codex's TUI statusline can be fed by a plugin-installed stdio MCP provider (https://raw.githubusercontent.com/openai/codex/main/codex-rs/skills/src/assets/samples/create-statusline/SKILL.md), but tui_extensions_statusline is Experimental and off by default (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs); the user must enable it in /experimental and pick it in /statusline. This repo ships no provider.",
               "fallback": "Cosmetic only; omit."
             },
             "shell": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "command -v bash"
+              "validation": "command -v bash",
+              "notes": "2026-12-09 platform-sync re-check: shell_tool Stable/true in https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs; `command -v bash` resolves."
             },
             "git": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "git rev-parse --is-inside-work-tree"
+              "validation": "git rev-parse --is-inside-work-tree",
+              "notes": "2026-12-09 platform-sync re-check: `git rev-parse --is-inside-work-tree` prints true; runs through the stable shell tool."
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "gh auth status",
-              "notes": "Optional host dependency, as everywhere."
+              "notes": "Optional host dependency, as everywhere. 2026-12-09 platform-sync re-check: `gh auth status` reports a logged-in account (host dependency)."
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Not measured.",
+              "notes": "Not measured. 2026-12-09 platform-sync re-check: a background command can now outlive the turn that launched it (https://github.com/openai/codex/pull/64015, rust-v0.174.0); source-cited only, not in the docs and not run live, so the row stays unknown.",
               "fallback": "Foreground with a bounded timeout."
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "emulated",
-              "notes": "No hook automation; the skill creates and removes worktrees itself via shell and git.",
+              "notes": "No hook automation; the skill creates and removes worktrees itself via shell and git. 2026-12-09 platform-sync re-check: none of the 14 hook events is a worktree event (https://learn.chatgpt.com/docs/hooks); managed worktrees are desktop-app only (https://learn.chatgpt.com/docs/environments/git-worktrees).",
               "fallback": "Explicit git worktree add/remove steps inside the skill."
             },
             "plugin_marketplace": {
@@ -540,45 +548,45 @@
               "notes": "Codex has its own marketplace manifest (doc-cited 2026-11-05, https://developers.openai.com/plugins/build/plugins, recorded in docs/engineering/research/marketplace-standards.md): `$REPO_ROOT/.agents/plugins/marketplace.json` with top-level name, interface.displayName and plugins[].{name, source, policy.installation (AVAILABLE | INSTALLED_BY_DEFAULT | NOT_AVAILABLE), policy.authentication, category}; sources local (path) | url | git-subdir | npm. It also reads `.claude-plugin/marketplace.json` as a \"legacy-compatible marketplace\". Users add with `codex plugin marketplace add <owner/repo | git-url --sparse .agents/plugins | ./path>`; `list`, `upgrade` and `remove` exist; no validation CLI is documented. This repo ships .agents/plugins/marketplace.json in that shape, and repo-scaffold --type marketplace renders the same (skills/repo/_contract/templates/marketplace/codex/). Codex installs plugins from a marketplace; the install command on this surface is `codex plugin add tamirs-superpowers@tamirs-superpowers` (the CLI has no `install` subcommand: `codex plugin` takes add | list | marketplace | remove, and `add` takes PLUGIN@MARKETPLACE; source-cited cli/src/plugin_cmd.rs on 0.166.0). The evidence is the marketplace manifest this repo publishes, which is what the validation checks. The previous note offered platform-targets.json as its source — that file's capabilities array is generated FROM this registry, so the row was citing itself."
             },
             "extension_install": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Codex installs plugins, not git-URL extensions.",
+              "notes": "Codex installs plugins, not git-URL extensions. 2026-12-09 platform-sync re-check: `codex plugin --help` lists add, list, marketplace, remove; `marketplace add` takes a git URL as a marketplace source, not an extension.",
               "fallback": "Use the plugin manifest install path."
             },
             "slash_commands": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "No plugin-shippable command mechanism found. All 9 plugins bundled with codex 0.156.0 (browser, chrome, codex-app-tools, computer-use, latex, messages, record-and-replay, unified-computer-use, visualize) were checked: 0 declare a commands manifest field and 0 ship a commands/ directory. Codex publishes no manifest reference to cite, so this is the strongest available evidence rather than a documented absence - it means a plugin cannot CONTRIBUTE commands, not that Codex has no built-in ones. The adjacent surface Codex does offer is interface.defaultPrompt, which this plugin ships with 6 entries as of 4.5.0.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "No plugin-shippable command mechanism found. All 9 plugins bundled with codex 0.156.0 (browser, chrome, codex-app-tools, computer-use, latex, messages, record-and-replay, unified-computer-use, visualize) were checked: 0 declare a commands manifest field and 0 ship a commands/ directory. Codex publishes no manifest reference to cite, so this is the strongest available evidence rather than a documented absence - it means a plugin cannot CONTRIBUTE commands, not that Codex has no built-in ones. The adjacent surface Codex does offer is interface.defaultPrompt, which this plugin ships with 6 entries as of 4.5.0. Re-classified 2026-12-09 from 'unsupported': 'Enabled skills also appear in the slash command list' (https://learn.chatgpt.com/docs/reference/slash-commands), and a plugin's commands/ directory is converted into skills at install (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/core-plugins/src/command_migration/plugin.rs, also present at rust-v0.156.0). Partial because commands arrive as skills, not as a native command type. Earlier finding kept: none of the 9 plugins bundled with codex 0.156.0 declares a commands field.",
               "fallback": "Use the interface.defaultPrompt entries, or invoke skills in prose."
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No structured-question primitive verified.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "No structured-question primitive verified. Re-classified 2026-12-09 from 'unknown' (source-cited; the docs are silent): the request_user_input tool asks 1-3 questions with options, but only in modes that allow it, not Default (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/core/src/tools/handlers/request_user_input_spec.rs); default_mode_request_user_input is UnderDevelopment.",
               "fallback": "Ask in prose."
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "No artifact publishing surface.",
+              "notes": "No artifact publishing surface. 2026-12-09 platform-sync re-check: artifact feature is UnderDevelopment, default off (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs).",
               "fallback": "Write to a file in the repo."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Transcript format not documented for this repo's tooling; session-report targets the Claude JSONL format only.",
+              "notes": "Transcript format not documented for this repo's tooling; session-report targets the Claude JSONL format only. 2026-12-09 platform-sync re-check: skills/toolkit/session-report declares codex unsupported and no fetched doc describes the rollout format.",
               "fallback": "Report analytics as unavailable."
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "The Workflow tool is Claude-specific; no declared Codex equivalent.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "The Workflow tool is Claude-specific; no declared Codex equivalent. Downgraded 2026-12-09 from 'unsupported': the only evidence is absence (no workflow feature in https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs, none in the fetched docs), which does not establish that Codex lacks one.",
               "fallback": "Sequential subagent orchestration driven by the main session."
             },
             "mods": {
-              "last_verified": "2026-10-02",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Claude Code function hooks have no Codex equivalent. Codex never sees the `modules` key: since 5.0.0 its manifest points `hooks` at the generated Codex hooks file, and since 5.0.2 the key lives in the mod's own hooks file, which only the Claude manifest's `hooks` field names, so the settings hooks file carries no mod reference on any host.",
+              "notes": "Claude Code function hooks have no Codex equivalent. Codex never sees the `modules` key: since 5.0.0 its manifest points `hooks` at the generated Codex hooks file, and since 5.0.2 the key lives in the mod's own hooks file, which only the Claude manifest's `hooks` field names, so the settings hooks file carries no mod reference on any host. 2026-12-09 platform-sync re-check: HooksFile is deny_unknown_fields with only {description, hooks}, so a modules key is rejected (https://raw.githubusercontent.com/openai/codex/main/codex-rs/config/src/hook_config.rs).",
               "fallback": "The settings hooks Codex already runs; objective-state.sh show for the objective; rate-limit-handoff.sh for the handoff nudge."
             }
           }
@@ -628,81 +636,84 @@
           },
           "capabilities": {
             "skills": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "3.22.7",
               "validation": "bash scripts/check-manifest-declares.sh .cursor-plugin/plugin.json skills",
-              "notes": "Validated against 3.22.7; the floor is the version actually tested, not a guess."
+              "notes": "Validated against 3.22.7; the floor is the version actually tested, not a guess. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/skills (selected by description; / invokes explicitly; disable-model-invocation exists). Cursor's docs now live at docs.grok.com/build (Grok Build); docs.cursor.com/changelog is dead, use https://cursor.com/changelog."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-11-26",
-              "status": "partial",
-              "notes": "Date extended on 2026-11-26 to clear the 90-day budget WITHOUT a live re-check: status, fallback and the claims below are as measured on 2026-08-26 and have not been re-run against a current Cursor. CLI sticky skills (2026-08-11) plus Agent Window Custom Modes (2026-08-19: Option+Enter from / pins a skill as an always-on mode). Automatic description-based selection across all surfaces is still unverified. CLI persistent sessions (2026-08-26) keep long skill/validation runs alive across disconnects.",
-              "fallback": "Name the skill explicitly, pin it as a Custom Mode, or rely on the .cursor/rules/*.mdc entrypoint."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Date extended on 2026-11-26 to clear the 90-day budget WITHOUT a live re-check: status, fallback and the claims below are as measured on 2026-08-26 and have not been re-run against a current Cursor. CLI sticky skills (2026-08-11) plus Agent Window Custom Modes (2026-08-19: Option+Enter from / pins a skill as an always-on mode). Automatic description-based selection across all surfaces is still unverified. CLI persistent sessions (2026-08-26) keep long skill/validation runs alive across disconnects. Re-classified 2026-12-09 from 'partial' (doc-cited, not measured live by this repo): https://docs.grok.com/build/agents-window/skills documents automatic selection by description, explicit / invocation and disable-model-invocation. The 2026-11-26 date extension was not a re-check; this is. Earlier measured facts kept: CLI sticky skills (2026-08-11) and Agent Window Custom Modes (2026-08-19).",
+              "validation": "bash scripts/check-manifest-declares.sh .cursor-plugin/plugin.json skills"
             },
             "subagents": {
-              "last_verified": "2026-09-23",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "3.22.7",
               "validation": "bash scripts/check-manifest-declares.sh --or-discovers agents .cursor-plugin/plugin.json agents",
-              "notes": "Subagents load and run - measured 2026-09-23 on cursor-agent 2026.07.17-3e2a980 via --plugin-dir. CURSOR ITSELF DOES NOT ENFORCE THE FRONTMATTER `tools:` ALLOWLIST, and this plugin now supplies a guard that does - hooks/cursor-agent-tools-guard.sh (#223), wired to preToolUse/postToolUse from platforms/cursor/hooks.json. Desktop >= 3.22/3.24: frames are keyed on Task tool_use_id + child parent_tool_call_id so concurrent subagents are attributed correctly. Fallback (older payloads): reconstructs from event ORDER - push on Task (tool_input.subagent_type), check against active frames, pop on postToolUse - and under concurrency applies the INTERSECTION of active allowlists (safer than guessing). It is ADVISORY, NOT A SANDBOX: it infers 'inside a subagent' from event sequence, raising the cost of an unlisted call without making one impossible, and a missed postToolUse fails safe (over-restrictive). The original measurement stands and is why the guard exists: a probe agent declaring `tools: Read, Grep, Glob` wrote a file when asked. The seven read-only agents here (architecture-reviewer, security-reviewer, spec-reviewer, performance-reviewer, research-agent, debugging-specialist, orchestrator) are therefore NOT constrained on Cursor - what stops them is the prose in their own system prompt, which is a model instruction, not a sandbox. A first probe looked reassuring (architecture-reviewer refused, citing being review-only) and proved nothing; only an agent whose prose actively demanded writing distinguished a model declining from the platform preventing. This is the same failure scripts/build-opencode-agents.sh exists to prevent on OpenCode, where permissions are translated explicitly. Status stays `native` because subagents genuinely work; the unenforced allowlist is a separate, unmet guarantee. See #179."
+              "notes": "Subagents load and run - measured 2026-09-23 on cursor-agent 2026.07.17-3e2a980 via --plugin-dir. CURSOR ITSELF DOES NOT ENFORCE THE FRONTMATTER `tools:` ALLOWLIST, and this plugin now supplies a guard that does - hooks/cursor-agent-tools-guard.sh (#223), wired to preToolUse/postToolUse from platforms/cursor/hooks.json. Desktop >= 3.22/3.24: frames are keyed on Task tool_use_id + child parent_tool_call_id so concurrent subagents are attributed correctly. Fallback (older payloads): reconstructs from event ORDER - push on Task (tool_input.subagent_type), check against active frames, pop on postToolUse - and under concurrency applies the INTERSECTION of active allowlists (safer than guessing). It is ADVISORY, NOT A SANDBOX: it infers 'inside a subagent' from event sequence, raising the cost of an unlisted call without making one impossible, and a missed postToolUse fails safe (over-restrictive). The original measurement stands and is why the guard exists: a probe agent declaring `tools: Read, Grep, Glob` wrote a file when asked. The seven read-only agents here (architecture-reviewer, security-reviewer, spec-reviewer, performance-reviewer, research-agent, debugging-specialist, orchestrator) are therefore NOT constrained on Cursor - what stops them is the prose in their own system prompt, which is a model instruction, not a sandbox. A first probe looked reassuring (architecture-reviewer refused, citing being review-only) and proved nothing; only an agent whose prose actively demanded writing distinguished a model declining from the platform preventing. This is the same failure scripts/build-opencode-agents.sh exists to prevent on OpenCode, where permissions are translated explicitly. Status stays `native` because subagents genuinely work; the unenforced allowlist is a separate, unmet guarantee. See #179. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/subagents (fields name, description, model, readonly, is_background; no tools allowlist)."
             },
             "parallel_subagents": {
-              "last_verified": "2026-09-10",
-              "status": "partial",
-              "notes": "Cloud Agents can swarm subagents each on an isolated VM (2026-08-19). Local parallel fan-out concurrency is still unmeasured here. Self-Hosted Machines (2026-09-02): My Machines / Team Pools / partner sandboxes can host tool execution with computer use on Linux/Mac — not GitHub Actions self-hosted runners. Projects (2026-09-10) coordinators can fan work across many cloud/local agents with durable shared context.",
-              "fallback": "Prefer cloud-isolated subagents for collision-free swarms; otherwise fan out sequentially locally."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Cloud Agents can swarm subagents each on an isolated VM (2026-08-19). Local parallel fan-out concurrency is still unmeasured here. Self-Hosted Machines (2026-09-02): My Machines / Team Pools / partner sandboxes can host tool execution with computer use on Linux/Mac — not GitHub Actions self-hosted runners. Projects (2026-09-10) coordinators can fan work across many cloud/local agents with durable shared context. Re-classified 2026-12-09 from 'partial' (doc-cited, not measured live by this repo): 'several Task calls in one message ... subagents run simultaneously', each optionally in its own worktree or cloud environment (https://docs.grok.com/build/agents-window/subagents).",
+              "validation": "bash scripts/check-manifest-declares.sh --or-discovers agents .cursor-plugin/plugin.json agents"
             },
             "agent_teams": {
-              "last_verified": "2026-09-10",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "No evidence of inter-agent messaging. Projects (2026-09-10): use a Cursor Project with a coordinator agent + shared context for multi-week / multi-agent work; coordinator plans and delegates, does not write code itself.",
+              "notes": "No evidence of inter-agent messaging. Projects (2026-09-10): use a Cursor Project with a coordinator agent + shared context for multi-week / multi-agent work; coordinator plans and delegates, does not write code itself. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/subagents documents only parent-child communication. Cursor 3.31 Projects use a coordinator plus workers (https://grok.com/product/build/changelog); peer messaging ('agents in a session can message each other', Grok Build 2.0.5) is on the unverified cursor_cli surface, not the IDE.",
               "fallback": "Use session-files/ as the message bus."
             },
             "hooks": {
-              "last_verified": "2026-09-23",
+              "last_verified": "2026-12-09",
               "status": "partial",
-              "notes": "Cursor-format plugin hooks DO run, measured 2026-09-23 on cursor-agent 2026.07.17-3e2a980: .cursor-plugin/plugin.json declares \"hooks\": \"./platforms/cursor/hooks.json\" and a write to .github/workflows/ci.yml was blocked with the guard's own reason reaching the agent and the file unchanged, while an ordinary write succeeded. Claude-shaped plugin hooks (hooks/hooks.json, CLAUDE_PLUGIN_ROOT) still do NOT run under a Cursor plugin install - Cursor reads third-party Claude hooks only from .claude/settings.local.json, .claude/settings.json and ~/.claude/settings.json, never from a plugin's own hooks.json - which is why the bundle sits at a non-default path: an undeclared component binds to that unreadable default rather than disabling itself. At that measurement the bundle wired 3 of Cursor's 21 events (preToolUse, beforeShellExecution, postToolUse); #179 E8 extended it to the ten below. Project-level .cursor/hooks.json remains a separate thing, shipping soft contributor guards for this repo as an open project. See #221. 2026-10-17 (5.0.0): the bundle wires ten of Cursor's 21 events: workspaceOpen (pluginPaths from SUPERPOWERS_CURSOR_PLUGIN_PATH), sessionStart (session-init.sh -> additional_context; env not emitted, shape undocumented), sessionEnd (session-end.sh, release-agent-claims.sh, handoff-reminder.sh; no output, reminder on stderr), beforeSubmitPrompt (goal-condition-lint.sh blocks with continue:false + user_message; scope-decompose-reminder.sh and skill-suggest.sh pass with continue:true + user_message, addressed to the user since the event has no model channel), preToolUse, beforeShellExecution, postToolUse, stop (check-done.sh, {} + stderr), preCompact (precompact-snapshot.sh writes .dev-files/compaction/latest.md), subagentStop (subagent-handoff-check.sh: its handoff warning goes to user_message and stderr on Cursor, never followup_message). failClosed: true and loop_limit: null on the safety tier only: enforce-worktree-edits.sh, guard-sensitive-files.sh (preToolUse and beforeShellExecution), protect-other-branches.sh, cursor-agent-tools-guard.sh (preToolUse); Cursor's hooks reference documents loop_limit only for stop/subagentStop hooks, so on these permission events it is most likely a no-op (doc-cited, not measured). No hook emits followup_message (Cursor auto-submits it as the user's next message); tests/test-cursor-lifecycle.sh asserts the envelope of every entry against tests/fixtures/cursor/. Unwired with reasons in platforms/cursor/README.md: subagentStart, postToolUseFailure, MCP/read/after* events. Cloud agents run the guards, prompt hooks, stop, preCompact and subagentStop but not sessionStart/sessionEnd/workspaceOpen and load no user-level hooks. Status stays partial: no live run of the lifecycle port yet (fixtures built from the documented fields, desktop 3.24).",
+              "notes": "Cursor-format plugin hooks DO run, measured 2026-09-23 on cursor-agent 2026.07.17-3e2a980: .cursor-plugin/plugin.json declares \"hooks\": \"./platforms/cursor/hooks.json\" and a write to .github/workflows/ci.yml was blocked with the guard's own reason reaching the agent and the file unchanged, while an ordinary write succeeded. Claude-shaped plugin hooks (hooks/hooks.json, CLAUDE_PLUGIN_ROOT) still do NOT run under a Cursor plugin install - Cursor reads third-party Claude hooks only from .claude/settings.local.json, .claude/settings.json and ~/.claude/settings.json, never from a plugin's own hooks.json - which is why the bundle sits at a non-default path: an undeclared component binds to that unreadable default rather than disabling itself. At that measurement the bundle wired 3 of Cursor's 21 events (preToolUse, beforeShellExecution, postToolUse); #179 E8 extended it to the ten below. Project-level .cursor/hooks.json remains a separate thing, shipping soft contributor guards for this repo as an open project. See #221. 2026-10-17 (5.0.0): the bundle wires ten of Cursor's 21 events: workspaceOpen (pluginPaths from SUPERPOWERS_CURSOR_PLUGIN_PATH), sessionStart (session-init.sh -> additional_context; env not emitted, shape undocumented), sessionEnd (session-end.sh, release-agent-claims.sh, handoff-reminder.sh; no output, reminder on stderr), beforeSubmitPrompt (goal-condition-lint.sh blocks with continue:false + user_message; scope-decompose-reminder.sh and skill-suggest.sh pass with continue:true + user_message, addressed to the user since the event has no model channel), preToolUse, beforeShellExecution, postToolUse, stop (check-done.sh, {} + stderr), preCompact (precompact-snapshot.sh writes .dev-files/compaction/latest.md), subagentStop (subagent-handoff-check.sh: its handoff warning goes to user_message and stderr on Cursor, never followup_message). failClosed: true and loop_limit: null on the safety tier only: enforce-worktree-edits.sh, guard-sensitive-files.sh (preToolUse and beforeShellExecution), protect-other-branches.sh, cursor-agent-tools-guard.sh (preToolUse); Cursor's hooks reference documents loop_limit only for stop/subagentStop hooks, so on these permission events it is most likely a no-op (doc-cited, not measured). No hook emits followup_message (Cursor auto-submits it as the user's next message); tests/test-cursor-lifecycle.sh asserts the envelope of every entry against tests/fixtures/cursor/. Unwired with reasons in platforms/cursor/README.md: subagentStart, postToolUseFailure, MCP/read/after* events. Cloud agents run the guards, prompt hooks, stop, preCompact and subagentStop but not sessionStart/sessionEnd/workspaceOpen and load no user-level hooks. Status stays partial: no live run of the lifecycle port yet (fixtures built from the documented fields, desktop 3.24). 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/hooks (21 events; 'Plugin hooks run command hooks only'); Claude hooks load only from the three .claude/settings*.json files (https://docs.grok.com/build/agents-window/reference/third-party-hooks).",
               "fallback": "Treat guards as advisory; enforce the same rules in CI."
             },
             "mcp": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "bash scripts/check-manifest-declares.sh .mcp.json mcpServers"
+              "validation": "bash scripts/check-manifest-declares.sh .mcp.json mcpServers",
+              "notes": "2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/mcp (.cursor/mcp.json and ~/.cursor/mcp.json; stdio, SSE, HTTP)."
             },
             "statusline": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "No plugin-declared statusline.",
+              "notes": "No plugin-declared statusline. 2026-12-09 platform-sync re-check: the plugin component list in https://docs.grok.com/build/agents-window/plugins has no statusline.",
               "fallback": "Cosmetic only; omit."
             },
             "shell": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "command -v bash"
+              "validation": "command -v bash",
+              "notes": "2026-12-09 platform-sync re-check: `command -v bash` resolves; the hooks doc lists beforeShellExecution."
             },
             "git": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "git rev-parse --is-inside-work-tree"
+              "validation": "git rev-parse --is-inside-work-tree",
+              "notes": "2026-12-09 platform-sync re-check: `git rev-parse --is-inside-work-tree` prints true."
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "gh auth status",
-              "notes": "Optional host dependency."
+              "notes": "Optional host dependency. 2026-12-09 platform-sync re-check: `gh auth status` reports a logged-in account (host dependency)."
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Cloud Agent Builds run work remotely, which is not the same primitive; not measured.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "Cloud Agent Builds run work remotely, which is not the same primitive; not measured. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): subagents with is_background: true 'return immediately' and their status is readable under ~/.cursor/subagents/ (https://docs.grok.com/build/agents-window/subagents). Partial: that is a detached agent, not a detached shell command.",
               "fallback": "Foreground with a bounded timeout."
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
-              "status": "emulated",
-              "notes": "Done by the skill through shell and git; no hook automation.",
-              "fallback": "Explicit git worktree add/remove steps."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Done by the skill through shell and git; no hook automation. Re-classified 2026-12-09 from 'emulated' (doc-cited, not measured live by this repo): parallel subagents can get isolated git worktrees (https://docs.grok.com/build/agents-window/subagents); 3.31 adds automatic worktree cleanup (https://grok.com/product/build/changelog); the CLI has -w/--worktree and .cursor/worktrees.json (`cursor-agent --help`).",
+              "validation": "git worktree list"
             },
             "plugin_marketplace": {
               "last_verified": "2026-11-05",
@@ -717,41 +728,41 @@
               "fallback": "Use the plugin manifest install path."
             },
             "slash_commands": {
-              "last_verified": "2026-09-23",
+              "last_verified": "2026-12-09",
               "status": "partial",
               "since": "3.22.7",
               "validation": "bash scripts/check-manifest-declares.sh .cursor-plugin/plugin.json commands",
-              "notes": "Demoted from 'native' 2026-09-08 because the limit was on our side, not Cursor's: this repo shipped no commands/ directory and no commands key, so zero commands. RESOLVED 2026-09-23 (#179 E6): scripts/build-cursor-commands.sh generates .cursor/commands/ from skills/*/*/SKILL.md - 26 commands, one per user-invocable skill, with the three user-invocable:false skills deliberately excluded to match this repo's slash-surface tier - and .cursor-plugin/plugin.json now declares \"commands\": \"./.cursor/commands/\" explicitly rather than relying on default discovery, because an undeclared component binds to a default path instead of disabling itself (the trap that hit rules in 4.5.0 and hooks in #221). Format read from https://cursor.com/docs/reference/plugins: flat .md with optional YAML frontmatter, fields name (lowercase kebab-case) and description. No $ARGUMENTS line is emitted, unlike the OpenCode generator, because Cursor documents NO argument interpolation for commands and a literal placeholder would ship a promise the surface does not keep. Status is 'partial', not 'native': the generator, its both-directions drift check (verified to FAIL on a hand-edited command, not only to pass when in sync) and the 26 generated files are verified locally, but NO live Cursor run has confirmed the commands appear under / in the IDE, so the surface behaviour is generated-and-declared rather than observed. validated_against is unchanged for the same reason.",
+              "notes": "Demoted from 'native' 2026-09-08 because the limit was on our side, not Cursor's: this repo shipped no commands/ directory and no commands key, so zero commands. RESOLVED 2026-09-23 (#179 E6): scripts/build-cursor-commands.sh generates .cursor/commands/ from skills/*/*/SKILL.md - 26 commands, one per user-invocable skill, with the three user-invocable:false skills deliberately excluded to match this repo's slash-surface tier - and .cursor-plugin/plugin.json now declares \"commands\": \"./.cursor/commands/\" explicitly rather than relying on default discovery, because an undeclared component binds to a default path instead of disabling itself (the trap that hit rules in 4.5.0 and hooks in #221). Format read from https://cursor.com/docs/reference/plugins: flat .md with optional YAML frontmatter, fields name (lowercase kebab-case) and description. No $ARGUMENTS line is emitted, unlike the OpenCode generator, because Cursor documents NO argument interpolation for commands and a literal placeholder would ship a promise the surface does not keep. Status is 'partial', not 'native': the generator, its both-directions drift check (verified to FAIL on a hand-edited command, not only to pass when in sync) and the 26 generated files are verified locally, but NO live Cursor run has confirmed the commands appear under / in the IDE, so the surface behaviour is generated-and-declared rather than observed. validated_against is unchanged for the same reason. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/customize-cursor ('Reusable prompts you invoke with /'; plugins can bundle them); still not observed live.",
               "fallback": "Invoke by skill name; there is no repo-provided /command on this surface to fall back from."
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No structured-question primitive verified.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "No structured-question primitive verified. Re-classified 2026-12-09 from 'unknown': Cursor has a multiple-choice AskQuestion tool (3.31 changelog: 'Skip sends only answered questions', https://cursor.com/changelog), but it is model-dependent: a 3.11.6 report shows it unavailable on Grok 4.5 (https://forum.cursor.com/t/grok-4-5-cannot-use-askquestion-tool/165352).",
               "fallback": "Ask in prose."
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "No artifact publishing surface.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "No artifact publishing surface. Re-classified 2026-12-09 from 'unsupported': the changelog contradicts 'no artifact publishing surface' — Canvases (2026-10-16) and Live Apps (2026-11-05: cloud agents build, deploy and share web apps by link) (https://cursor.com/changelog). Cloud-agent only and not yet read in the docs or measured, so unknown rather than partial.",
               "fallback": "Write to a file in the repo."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Transcript format not documented for this repo's tooling.",
+              "notes": "Transcript format not documented for this repo's tooling. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/hooks exposes transcript_path and CURSOR_TRANSCRIPT_PATH but 'does not specify the transcript file format'.",
               "fallback": "Report analytics as unavailable."
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "The Workflow tool is Claude-specific; no declared Cursor equivalent.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "The Workflow tool is Claude-specific; no declared Cursor equivalent. Downgraded 2026-12-09 from 'unsupported': the Agents Window docs and the 3.31 changelog are silent, which is not proof of absence. The unverified cursor_cli surface (Grok Build 2.0.5) has .grok/workflows/*.js orchestrating parallel subagents (https://grok.com/product/build/changelog#terminal-ui).",
               "fallback": "Sequential subagent orchestration driven by the main session."
             },
             "mods": {
-              "last_verified": "2026-10-02",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Cursor loads platforms/cursor/hooks.json, never hooks/hooks.json, so it never sees the `modules` key. No equivalent in-process hook API.",
+              "notes": "Cursor loads platforms/cursor/hooks.json, never hooks/hooks.json, so it never sees the `modules` key. No equivalent in-process hook API. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/hooks: hooks are spawned stdio processes and plugin hooks are command-only; no in-process module API.",
               "fallback": "The Cursor hook bundle; skills."
             }
           }
@@ -804,37 +815,37 @@
           },
           "capabilities": {
             "skills": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "adapter",
               "since": "0.55.1",
               "validation": "make gemini-extension-check",
-              "notes": "Measured on 0.55.1: Gemini discovers skills exactly one level below a skills root, so the canonical two-level skills/<domain>/<name>/ tree resolves to ZERO skills. scripts/build-gemini-extension.sh generates a flat symlink mirror at .gemini/skills/ (one symlink per skill, so still exactly one copy in the repo), which Gemini then reads natively — in-workspace with no install at all, or via a single gemini skills install --path .gemini/skills. This row is about the generated mirror, not the canonical tree. NOTE: Gemini follows symlinks for skill discovery; OpenCode does not, at any level. Do not port one platform's mirror strategy to the other.",
+              "notes": "Measured on 0.55.1: Gemini discovers skills exactly one level below a skills root, so the canonical two-level skills/<domain>/<name>/ tree resolves to ZERO skills. scripts/build-gemini-extension.sh generates a flat symlink mirror at .gemini/skills/ (one symlink per skill, so still exactly one copy in the repo), which Gemini then reads natively — in-workspace with no install at all, or via a single gemini skills install --path .gemini/skills. This row is about the generated mirror, not the canonical tree. NOTE: Gemini follows symlinks for skill discovery; OpenCode does not, at any level. Do not port one platform's mirror strategy to the other. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md (.gemini/skills/ and extension skills/, one level deep, per https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md).",
               "fallback": "None needed — the mirror is committed, and scripts/check-gemini-adapter.sh fails rather than shipping an adapter that finds nothing. Regenerate with make gemini-extension; never hand-edit .gemini/skills/. One live failure mode: an untrusted workspace folder silently skips the mirror, and the only clue is Gemini logging 'Skipping project agents due to untrusted folder'."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Gemini follows the Agent Skills model, but its selection behaviour has not been measured.",
-              "fallback": "Document explicit invocation in docs/user/install/gemini.md."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Gemini follows the Agent Skills model, but its selection behaviour has not been measured. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): skill names and descriptions are injected at session start and the model calls activate_skill when a task matches (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md; https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/activate-skill.md: 'used exclusively by the Gemini agent'). Each activation asks the user for consent.",
+              "validation": "make gemini-extension-check"
             },
             "subagents": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "adapter",
               "since": "0.55.1",
               "validation": "make gemini-extension-check",
-              "notes": "The CANONICAL form does not load: agents/*.md are read from the extension root and rejected with 'tools.0: Invalid tool name', because Gemini wants tools as an array of its own tool names while this repo's agents declare Claude's (Read, Grep, Glob, Bash) as a string. A GENERATED form does: scripts/build-gemini-extension.sh emits .gemini/agents/*.md with tools as a YAML array of real Gemini names (read_file, search_file_content, glob, run_shell_command), verified against the loader rather than guessed, and omits model: entirely — a Claude alias like 'sonnet' passes validation and then fails at invocation. Verified on 0.55.1: all agents load with no errors.",
+              "notes": "The CANONICAL form does not load: agents/*.md are read from the extension root and rejected with 'tools.0: Invalid tool name', because Gemini wants tools as an array of its own tool names while this repo's agents declare Claude's (Read, Grep, Glob, Bash) as a string. A GENERATED form does: scripts/build-gemini-extension.sh emits .gemini/agents/*.md with tools as a YAML array of real Gemini names (read_file, search_file_content, glob, run_shell_command), verified against the loader rather than guessed, and omits model: entirely — a Claude alias like 'sonnet' passes validation and then fails at invocation. Verified on 0.55.1: all agents load with no errors. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/subagents.md (tools array, model defaults to inherit); agents/ at the extension root is still a preview feature.",
               "fallback": "Regenerate with make gemini-extension; never hand-edit .gemini/agents/. Installing the extension still emits a harmless load error for the canonical agents/ at the extension root — noisy, not fatal, and unfixable from this side (no subdirectory flag, no manifest field relocates it)."
             },
             "parallel_subagents": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Gemini subagents cannot themselves call subagents — documented recursion protection, not merely unmeasured. orchestrate-dev's fan-out pattern is structurally impossible on Gemini as a result.",
+              "notes": "Gemini subagents cannot themselves call subagents — documented recursion protection, not merely unmeasured. orchestrate-dev's fan-out pattern is structurally impossible on Gemini as a result. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/subagents.md 'Recursion protection': subagents cannot call other subagents.",
               "fallback": "Fan out sequentially."
             },
             "agent_teams": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "No evidence.",
+              "notes": "No evidence. 2026-12-09 platform-sync re-check: no team or peer-agent feature in the fetched docs; https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/remote-agents.md covers only A2A remote delegation.",
               "fallback": "Use session-files/ as the message bus."
             },
             "hooks": {
@@ -852,86 +863,88 @@
               "notes": "Measured on 0.55.1 and 0.64.0. The github server needs its token in the environment variable the official server reads. Since the V5 manifest, gemini-extension.json declares it under settings[] (the variable the official server reads, sensitive: true, stored in the keychain by gemini extensions config tamirs-superpowers <setting-name>); measured on 0.64.0 the value reaches MCP server transports only (getExtensionEnvironment), never hooks. Without --skip-settings the keychain prompt blocks a non-interactive install."
             },
             "statusline": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "Measured on 0.55.1: no extension-declared statusline.",
+              "notes": "Measured on 0.55.1: no extension-declared statusline. 2026-12-09 platform-sync re-check: no statusline field in the manifest (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md); ui.footer.items only picks built-in items.",
               "fallback": "Cosmetic only; omit."
             },
             "shell": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "command -v bash"
+              "validation": "command -v bash",
+              "notes": "2026-12-09 platform-sync re-check: run_shell_command in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md; `command -v bash` resolves."
             },
             "git": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "git rev-parse --is-inside-work-tree"
+              "validation": "git rev-parse --is-inside-work-tree",
+              "notes": "2026-12-09 platform-sync re-check: `git rev-parse --is-inside-work-tree` prints true; runs through run_shell_command."
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "gh auth status",
-              "notes": "Optional host dependency. Also required before the bundled github MCP server's first call."
+              "notes": "Optional host dependency. Also required before the bundled github MCP server's first call. 2026-12-09 platform-sync re-check: `gh auth status` reports a logged-in account; runs through run_shell_command."
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Not measured.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "Not measured. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): run_shell_command takes is_background and returns background PIDs (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/shell.md). Shell processes only; no background agent tasks are documented.",
               "fallback": "Foreground with a bounded timeout."
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "emulated",
-              "notes": "Shell plus git, driven by the skill.",
+              "notes": "Shell plus git, driven by the skill. 2026-12-09 platform-sync re-check: skill-driven git worktrees still work. Gemini now ships an experimental session-level --worktree/-w behind experimental.worktrees (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/git-worktrees.md); session-level, not per-subagent, so emulated stays.",
               "fallback": "Explicit git worktree add/remove steps."
             },
             "plugin_marketplace": {
-              "last_verified": "2026-09-17",
-              "status": "partial",
-              "notes": "Gemini auto-indexes a gallery of extensions from public repos that declare a root manifest and carry the `gemini-cli-extension` GitHub topic — no separate publish step beyond that. This repo is NOT currently listed: its GitHub topics include `gemini-cli` but not `gemini-cli-extension`. Otherwise-qualifying, but the topic gap keeps it out of the gallery today.",
-              "fallback": "Use extension_install, or add the `gemini-cli-extension` topic to appear in the auto-indexed gallery."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Gemini auto-indexes a gallery of extensions from public repos that declare a root manifest and carry the `gemini-cli-extension` GitHub topic — no separate publish step beyond that. This repo is NOT currently listed: its GitHub topics include `gemini-cli` but not `gemini-cli-extension`. Otherwise-qualifying, but the topic gap keeps it out of the gallery today. Re-classified 2026-12-09 from 'partial': the topic gap is closed. The repo's GitHub topics now include gemini-cli-extension, and https://geminicli.com/extensions lists tamirs-superpowers. Gemini auto-indexes public repos with a root manifest and that topic (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/releasing.md). The validation fails if the topic is removed.",
+              "validation": "gh api repos/Tamircohen28/tamirs-superpowers/topics --jq '.names[]' | grep -qx gemini-cli-extension"
             },
             "extension_install": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "since": "0.55.1",
               "validation": "bash scripts/check-gemini-adapter.sh",
-              "notes": "Primary install path, measured on 0.55.1: gemini extensions install <git-url>, or gemini extensions link . for local development. Note that gemini extensions validate only parses the manifest — it reports success on an extension whose context file does not exist — so it is not sufficient evidence for any row here."
+              "notes": "Primary install path, measured on 0.55.1: gemini extensions install <git-url>, or gemini extensions link . for local development. Note that gemini extensions validate only parses the manifest — it reports success on an extension whose context file does not exist — so it is not sufficient evidence for any row here. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md 'Install an extension'; 0.73.0 adds an update-consent prompt (https://github.com/google-gemini/gemini-cli/pull/30441)."
             },
             "slash_commands": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Mechanism confirmed on 0.60.0: custom commands are TOML, discovered from ~/.gemini/commands/ (user), <project>/.gemini/commands/ (project) AND active extensions, so this extension could ship them directly; managed with /commands list and /commands reload. Status stays unknown because this repo ships no commands and the per-field TOML schema has not been read - a mechanism existing is not the same as these commands being discovered.",
-              "fallback": "Users invoke skills by describing them in prose."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Mechanism confirmed on 0.60.0: custom commands are TOML, discovered from ~/.gemini/commands/ (user), <project>/.gemini/commands/ (project) AND active extensions, so this extension could ship them directly; managed with /commands list and /commands reload. Status stays unknown because this repo ships no commands and the per-field TOML schema has not been read - a mechanism existing is not the same as these commands being discovered. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): TOML custom commands (required prompt, optional description, {{args}}, !{...}; https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/custom-commands.md), and an extension's commands/ maps deploy.toml to /deploy and gcs/sync.toml to /gcs:sync (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md). This repo ships no Gemini commands today.",
+              "validation": "make gemini-extension-check"
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No structured-question primitive documented.",
-              "fallback": "Ask in prose."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "No structured-question primitive documented. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): the ask_user tool takes 1-4 questions of type choice (multi-select), text or yesno (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/ask-user.md; listed as a Communicate tool in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md).",
+              "validation": "make gemini-extension-check"
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "No artifact publishing surface.",
+              "notes": "No artifact publishing surface. 2026-12-09 platform-sync re-check: no publishing tool in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md or the extension format.",
               "fallback": "Write to a file in the repo."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Transcript format not documented for this repo's tooling.",
+              "notes": "Transcript format not documented for this repo's tooling. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md documents the location ~/.gemini/tmp/<project_hash>/chats/ but not the file format.",
               "fallback": "Report analytics as unavailable."
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "The Workflow tool is Claude-specific; no declared Gemini equivalent.",
+              "notes": "The Workflow tool is Claude-specific; no declared Gemini equivalent. 2026-12-09 platform-sync re-check: no workflow-script tool in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md; the experimental tracker_* tools do not run scripts.",
               "fallback": "Sequential subagent orchestration driven by the main session."
             },
             "mods": {
-              "last_verified": "2026-10-02",
+              "last_verified": "2026-12-09",
               "status": "unsupported",
-              "notes": "No equivalent; the Gemini extension reads no hooks file from this repo.",
+              "notes": "No equivalent; the Gemini extension reads no hooks file from this repo. 2026-12-09 platform-sync re-check: the extension format (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md) covers commands, hooks, skills, sub-agents, policies, themes and MCP; no UI mod surface.",
               "fallback": "Skills."
             }
           }
@@ -1010,10 +1023,10 @@
               "notes": "Documented OpenCode 2 feature (opencode.ai/docs/skills). 2.2.5 (2026-10-31): `opencode --standalone debug config` loads this repo's opencode.json skills key and .opencode/, but per-skill discovery is NOT verifiable from the CLI: `api skill.list` returns only the three built-ins even for a control project with a skills path, warm or cold. OpenCode recognises a smaller frontmatter set and ignores unknown fields. Symlink following is unconfirmed on OpenCode 2; install with absolute paths in the `skills` array, never a symlink."
             },
             "skill_auto_invocation": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Discovery is verified; automatic selection is not. Since 2.0.23 (changelog only, anomalyco/opencode#52747) skill frontmatter accepts disable-model-invocation to keep a skill out of model selection; not exercised here, and no shipped skill sets it.",
-              "fallback": "Name the skill explicitly."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Discovery is verified; automatic selection is not. Since 2.0.23 (changelog only, anomalyco/opencode#52747) skill frontmatter accepts disable-model-invocation to keep a skill out of model selection; not exercised here, and no shipped skill sets it. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): 'OpenCode advertises this skill when it is relevant' and the model loads it through the skill tool; disable-model-invocation and opencode/autoinvoke are documented (https://opencode.ai/docs/skills/). Selection not exercised live.",
+              "validation": "opencode debug config"
             },
             "subagents": {
               "last_verified": "2026-10-31",
@@ -1028,9 +1041,9 @@
               "fallback": "Fan out sequentially."
             },
             "agent_teams": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "No evidence of inter-agent messaging.",
+              "notes": "No evidence of inter-agent messaging. 2026-12-09 platform-sync re-check: no agent-to-agent messaging is documented; only the subagent tool reporting to its parent (https://opencode.ai/docs/agents/, https://opencode.ai/docs/tools/).",
               "fallback": "Use session-files/ as the message bus."
             },
             "hooks": {
@@ -1052,31 +1065,33 @@
               "fallback": "Cosmetic only; omit."
             },
             "shell": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "command -v bash"
+              "validation": "command -v bash",
+              "notes": "2026-12-09 platform-sync re-check: shell is a built-in tool (https://opencode.ai/docs/tools/); `command -v bash` resolves."
             },
             "git": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
-              "validation": "git rev-parse --is-inside-work-tree"
+              "validation": "git rev-parse --is-inside-work-tree",
+              "notes": "2026-12-09 platform-sync re-check: `git rev-parse --is-inside-work-tree` prints true; the worktree_* tools rely on git (https://opencode.ai/docs/tools/)."
             },
             "github_cli": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "native",
               "validation": "gh auth status",
-              "notes": "Optional host dependency."
+              "notes": "Optional host dependency. 2026-12-09 platform-sync re-check: `gh auth status` reports a logged-in account (host dependency through shell)."
             },
             "background_tasks": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "Not measured.",
-              "fallback": "Foreground with a bounded timeout."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "Not measured. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): the shell tool takes background: true and such calls 'return immediately and notify the session when they finish'; subagents 'always run in the background' (https://opencode.ai/docs/tools/, https://opencode.ai/docs/agents/).",
+              "validation": "opencode debug config"
             },
             "worktree_isolation": {
-              "last_verified": "2026-09-17",
-              "status": "emulated",
-              "notes": "Shell plus git, driven by the skill.",
+              "last_verified": "2026-12-09",
+              "status": "partial",
+              "notes": "Shell plus git, driven by the skill. Re-classified 2026-12-09 from 'emulated' (doc-cited, not measured live by this repo): built-in worktree_create, worktree_list and worktree_remove tools (https://opencode.ai/docs/tools/; 2.4.5 fixed refresh and rollback, https://github.com/anomalyco/opencode/releases). Nothing places a subagent in a worktree automatically, so the skill-driven fallback stays.",
               "fallback": "Explicit git worktree add/remove steps."
             },
             "plugin_marketplace": {
@@ -1086,39 +1101,39 @@
               "fallback": "Document the absolute `skills` array install in docs/user/install/opencode.md."
             },
             "extension_install": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "No git-URL extension install.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "No git-URL extension install. Re-classified 2026-12-09 from 'unsupported': `opencode plugin add` accepts git specs (github:acme/opencode-plugin, git+ssh://...) (https://opencode.ai/docs/plugins/; local 2.2.5 lists `add`). Plugins can add commands and agents; skills are not mentioned, and this repo has no root package.json, so it cannot be installed this way today.",
               "fallback": "Use the path install."
             },
             "slash_commands": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "27 commands are generated into .opencode/commands/ from the user-invocable skills as of 5.0.0 (26 as of 4.5.0), matching the documented format at opencode.ai/docs/commands. Status stays unknown because DISCOVERY is unproven, not because nothing ships: an api GET /api/command returns an empty data array from a directory holding all 26 - but it returns empty for a config-defined command block too, so that endpoint does not reflect project commands in standalone mode and cannot answer the question either way. A second, schema-documented mechanism also exists (a command object in opencode.json with template required); which is canonical on v2 is unresolved.",
-              "fallback": "Invoke skills in prose."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "27 commands are generated into .opencode/commands/ from the user-invocable skills as of 5.0.0 (26 as of 4.5.0), matching the documented format at opencode.ai/docs/commands. Status stays unknown because DISCOVERY is unproven, not because nothing ships: an api GET /api/command returns an empty data array from a directory holding all 26 - but it returns empty for a config-defined command block too, so that endpoint does not reflect project commands in standalone mode and cannot answer the question either way. A second, schema-documented mechanism also exists (a command object in opencode.json with template required); which is canonical on v2 is unresolved. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): .opencode/commands/*.md (the preferred location; the commands config key is current) are invoked as /name with $ARGUMENTS (https://opencode.ai/docs/commands/); 2.4.6 fixed duplicate autocomplete entries. Live discovery not measured.",
+              "validation": "opencode debug config"
             },
             "ask_user_question": {
-              "last_verified": "2026-09-17",
-              "status": "unknown",
-              "notes": "No structured-question primitive verified.",
-              "fallback": "Ask in prose."
+              "last_verified": "2026-12-09",
+              "status": "native",
+              "notes": "No structured-question primitive verified. Re-classified 2026-12-09 from 'unknown' (doc-cited, not measured live by this repo): the question tool 'pauses execution and presents one or more questions to the user' and has its own permission action (https://opencode.ai/docs/tools/, https://opencode.ai/docs/permissions/).",
+              "validation": "opencode debug config"
             },
             "artifacts": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "No artifact publishing surface.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "No artifact publishing surface. Re-classified 2026-12-09 from 'unsupported': an artifact_publish tool (Cloudflare, Vercel and console providers) ships behind experimental.artifacts in 2.5.0 (https://github.com/anomalyco/opencode/pull/69153). Absent from the tools and permissions docs and not exercised.",
               "fallback": "Write to a file in the repo."
             },
             "session_transcripts": {
-              "last_verified": "2026-09-17",
+              "last_verified": "2026-12-09",
               "status": "unknown",
-              "notes": "Transcript format not documented for this repo's tooling.",
+              "notes": "Transcript format not documented for this repo's tooling. 2026-12-09 platform-sync re-check: `opencode session export` emits JSON (with --sanitize) but its shape is undocumented, and storage is a database (https://opencode.ai/docs/cli/).",
               "fallback": "Report analytics as unavailable."
             },
             "dynamic_workflows": {
-              "last_verified": "2026-09-17",
-              "status": "unsupported",
-              "notes": "The Workflow tool is Claude-specific; no declared OpenCode equivalent.",
+              "last_verified": "2026-12-09",
+              "status": "unknown",
+              "notes": "The Workflow tool is Claude-specific; no declared OpenCode equivalent. Re-classified 2026-12-09 from 'unsupported': Code Mode agent() and llm() with JSON Schema output exist behind the codemode_agents flag (2.4.3, https://github.com/anomalyco/opencode/releases) and may orchestrate subagents from a script. Undocumented and not exercised.",
               "fallback": "Sequential subagent orchestration driven by the main session."
             },
             "mods": {

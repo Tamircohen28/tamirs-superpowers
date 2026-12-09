@@ -72,7 +72,7 @@ done < <(grep -rn '"extraKnownMarketplaces"[[:space:]]*:[[:space:]]*\[' "$ROOT" 
 
 if (( FAILED > 0 )); then
   echo "Marketplace schema check failed ($FAILED error(s))" >&2
-  echo "Reference: https://code.claude.com/docs/en/plugin-marketplaces" >&2
+  echo "Reference: https://code.claude.com/docs/en/plugins/create-marketplace" >&2
   exit 1
 fi
 

@@ -54,7 +54,7 @@
       "validated_against": "0.40.0",
       "latest_known": "0.40.0",
       "doc_urls": [
-        "https://developers.openai.com/codex/guides/agents-md"
+        "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
       ],
       "features_adopted": [
         "agents-md"
