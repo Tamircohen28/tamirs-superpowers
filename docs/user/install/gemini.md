@@ -231,6 +231,9 @@ Extension:
 gemini extensions update tamirs-superpowers
 ```
 
+From Gemini CLI 0.73.0 an update can stop to ask for consent before it applies
+([google-gemini/gemini-cli#30441](https://github.com/google-gemini/gemini-cli/pull/30441)).
+
 Skills do not update in place — reinstall from the mirror:
 
 ```bash

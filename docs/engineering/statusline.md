@@ -11,7 +11,7 @@
 
 **The host may not apply that key.** Here is the evidence, and what it does not settle:
 
-- **Documented: dropped.** The [plugin manifest reference](https://code.claude.com/docs/en/plugins-reference#settings) says of plugin `settings`: "Only `agent` and `subagentStatusLine` take effect; other keys are dropped at load." Its standard-layout table describes a root `settings.json` the same way. `statusLine` is not on that list. Read 2026-11-04.
+- **Documented: dropped.** The [plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference#settings) says of plugin `settings`: "Only `agent` and `subagentStatusLine` take effect; other keys are dropped at load." Its standard-layout table describes a root `settings.json` the same way. `statusLine` is not on that list. Read 2026-11-04.
 - **The validator does not flag it.** `claude plugin validate .claude-plugin/plugin.json` on Claude Code 2.1.318 reports one warning, the root `CLAUDE.md`, and nothing about `settings.statusLine`. So the validator neither confirms nor denies the documented drop.
 - **Unverified live.** No session has checked whether an installed copy of the plugin renders this statusline when the user's own settings have no `statusLine`. A user-level `statusLine` in `~/.claude/settings.json` would hide the drop, and the maintainer's machine has one.
 

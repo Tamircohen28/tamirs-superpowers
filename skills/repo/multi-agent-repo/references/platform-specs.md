@@ -7,12 +7,12 @@ This file is loaded when the skill needs schema details. Always fetch fresh docs
 | Platform / surface | URL |
 |---|---|
 | Claude Code — plugins overview | https://code.claude.com/docs/en/plugins |
-| Claude Code — plugins reference | https://code.claude.com/docs/en/plugins-reference |
-| Claude Code — marketplace | https://code.claude.com/docs/en/plugin-marketplaces |
+| Claude Code — plugins reference | https://code.claude.com/docs/en/plugins/manifest-reference |
+| Claude Code — marketplace | https://code.claude.com/docs/en/plugins/create-marketplace |
 | Claude Code — skills | https://code.claude.com/docs/en/skills |
 | Cursor — rules | https://cursor.com/docs/rules |
-| Codex — AGENTS.md | https://developers.openai.com/codex/guides/agents-md |
-| Codex — config basics | https://developers.openai.com/codex/config-basic |
+| Codex — AGENTS.md | https://learn.chatgpt.com/docs/agent-configuration/agents-md |
+| Codex — config basics | https://learn.chatgpt.com/docs/config-file/config-basic |
 | Codex — advanced config | https://developers.openai.com/codex/config-advanced |
 | Gemini CLI — extensions | https://google-gemini.github.io/gemini-cli/docs/extensions/ |
 | OpenCode — skills | https://opencode.ai/v2/docs/skills/ |

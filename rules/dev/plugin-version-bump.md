@@ -38,7 +38,7 @@ PY
 
 ## Why the version matters
 
-Claude Code uses the manifest `version` string as the **cache key** for updates ([plugins reference — Version management](https://code.claude.com/docs/en/plugins-reference#version-management)):
+Claude Code uses the manifest `version` string as the **cache key** for updates ([plugins reference — Version management](https://code.claude.com/docs/en/plugins/manifest-reference#version-management)):
 
 - Pushing commits **without** bumping `version` does **not** deliver changes to installed users.
 - `/plugin update` reports **"already at the latest version"** and keeps the cached copy.

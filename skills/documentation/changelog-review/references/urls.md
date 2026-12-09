@@ -59,7 +59,7 @@ exclusively in content fetched from these URLs. No hallucination. No prior knowl
 | P1 | Hooks Reference (21 events) | https://code.claude.com/docs/en/hooks |
 | P1 | Hooks Guide | https://code.claude.com/docs/en/hooks-guide |
 | P1 | Create Plugins | https://code.claude.com/docs/en/plugins |
-| P1 | Plugins Reference | https://code.claude.com/docs/en/plugins-reference |
+| P1 | Plugins Reference | https://code.claude.com/docs/en/plugins/manifest-reference |
 | P1 | MCP (Model Context Protocol) | https://code.claude.com/docs/en/mcp |
 | P1 | Best Practices | https://code.claude.com/docs/en/best-practices |
 | P2 | Common Workflows | https://code.claude.com/docs/en/common-workflows |

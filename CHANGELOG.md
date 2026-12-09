@@ -4,6 +4,24 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+- **`/platform-sync` pass, 2026-12-09: 111 capability rows re-checked across all five platforms.** Every row dated before 2026-10-10 was re-read against fetched vendor docs or a local command, and its notes now end with the dated evidence. `last_reviewed` moves to 2026-12-09.
+  - **Native upgrades.** Status changes where vendor docs now describe the capability explicitly are tagged "doc-cited, not measured live":
+    - Claude Code `extension_install` (`/plugin install <git address>`, 2.1.337).
+    - Claude Desktop Code tab: subagents, parallel subagents, background tasks, worktrees, AskUserQuestion, dynamic workflows, hooks, shell, git, `gh`, transcripts.
+    - Gemini: skill auto-invocation, slash commands, `ask_user`, and the extension gallery (the `gemini-cli-extension` topic is now set and the listing is live).
+    - OpenCode: skill auto-invocation, background shell, commands, the `question` tool.
+    - Cursor: skill auto-invocation, parallel subagents, worktrees.
+  - **Partial and unsupported changes:**
+    - Downgraded to partial: Codex statusline, slash commands and `request_user_input`; Cursor background agents and AskQuestion; Gemini background shell; OpenCode worktree tools.
+    - Desktop agent teams are documented as CLI-only, so that row is now `unsupported`.
+  - **Downgraded to `unknown` where only absence was evidence:** Desktop statusline; Codex, Cursor and OpenCode dynamic workflows; Cursor and OpenCode artifacts; OpenCode git-spec `plugin add`.
+  - **Left `unknown` despite new evidence.** Codex skill selection, parallel subagents and background commands have only source or PR evidence, so they stay `unknown` until a live run.
+  - **Doc URLs.** Redirected doc URLs were replaced in live files, templates and fixtures (`plugins-reference` → `plugins/manifest-reference`, `plugin-marketplaces` → `plugins/create-marketplace`, the two Codex `developers.openai.com` pages → `learn.chatgpt.com`). The Cursor and Codex `/platform-sync` sources lost a dead changelog URL and a dead `AGENTS.md` URL.
+  - **Other updates:**
+    - The `docs/user/platform-differences.md` matrix was regenerated from the registry (it had drifted, and it lacked `dynamic_workflows`).
+    - Cursor `changelog_feature` is now 3.31.
+    - The Gemini install guide notes the 0.73.0 update-consent prompt.
+  - Data and docs only; no version bump.
 - **Two 90-day freshness dates expired on 2026-12-07 and failed every PR:** the Codex `subagents` registry row (`last_verified` 2026-09-08) failed `check-capability-registry`, which failed "Static repo + docs tests" and two `test-hooks` shards. The four gold fixtures' `platform-targets.json` (`last_reviewed` 2026-09-06) scored V1-05 and failed `test-repo-contract`. The registry row was re-checked on 2026-12-09, and its notes record what was checked: openai/codex#18988 is still open, `codex features list` on 0.156.0, and `make codex-agents-check`. Live agent loading was not measured, so the status stays `unknown`. The copies regenerate with `sync-contract-scripts.sh`. The fixtures' `last_reviewed` moves to 2026-12-09. Data and fixtures only; no version bump. Ten more registry rows dated 2026-09-17 expire on 2026-12-16 and need a real `/platform-sync` pass before then.
 - **Claude Code 2.1.332 (#441):** advance `validated_against`/`reviewed_through`/`latest_known` **2.1.327 → 2.1.332** (live run of `claude` 2.1.332: both manifests validate, with the same single `ICON_MISSING` advisory). Host notes for 2.1.328–2.1.332 record each changelog item as not applicable, host-side only, or a future opportunity: `optionalDependencies` and `engines["claude-code"]` in plugin manifests (#449), MCP servers that provide skills (#450), and the `PreSkillShellCommand` hook (#451). Nothing is adopted and nothing is breaking. The README badge and table row and `.claude-code-version` follow. Docs and version pins only; no shipped content changes, so no version bump.
 - **A merged version bump releases itself:** `release.yml` now also runs on a push to master that changes `plugin-version.json`, and releases that version when it has no tag yet (a push whose version is already tagged stops quietly; a dispatch for an existing tag still fails). Versions 5.6.8 through 6.1.2 merged without a release for three weeks because cutting one was a manual `gh workflow run` and the only reminder was a `::warning::` on a green check; 6.1.2 was cut by hand on 2026-11-26. A new `resolve` job validates the version and passes it to the three release jobs. CI and docs only; no version bump.

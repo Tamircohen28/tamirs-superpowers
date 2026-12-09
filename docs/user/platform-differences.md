@@ -129,25 +129,26 @@ them.
 | Capability | Claude Code | Claude Desktop | Codex CLI | Cursor IDE | Gemini CLI | OpenCode CLI |
 | --- | --- | --- | --- | --- | --- | --- |
 | `skills` | native | native | native | native | adapter | native |
-| `skill_auto_invocation` | native | native | unknown | partial | unknown | unknown |
-| `subagents` | native | unknown | native | native | adapter | adapter |
-| `parallel_subagents` | native | unknown | unknown | partial | unsupported | unknown |
-| `agent_teams` | native (experimental) | unknown | unknown | unknown | unknown | unknown |
-| `hooks` | native | unknown | native | partial | unknown | adapter |
+| `skill_auto_invocation` | native | native | unknown | native | native | native |
+| `subagents` | native | native | unknown | native | adapter | adapter |
+| `parallel_subagents` | native | native | unknown | native | unsupported | unknown |
+| `agent_teams` | native (experimental) | unsupported | unknown | unknown | unknown | unknown |
+| `hooks` | native | native | native | partial | unknown | adapter |
 | `mcp` | native | native | native | native | native | native |
-| `statusline` | native | unsupported | unsupported | unsupported | unsupported | adapter |
+| `statusline` | native | unknown | partial | unsupported | unsupported | adapter |
+| `shell` | native | native | native | native | native | native |
+| `git` | native | native | native | native | native | native |
+| `github_cli` | native | native | native | native | native | native |
+| `background_tasks` | native | native | unknown | partial | partial | native |
+| `worktree_isolation` | native | native | emulated | native | emulated | partial |
+| `plugin_marketplace` | native | native | native | native | native | unsupported |
+| `extension_install` | native | unsupported | unsupported | unknown | native | unknown |
+| `slash_commands` | native | native | partial | partial | native | native |
+| `ask_user_question` | native | native | partial | partial | native | native |
+| `artifacts` | partial | partial | unsupported | unknown | unsupported | unknown |
+| `session_transcripts` | native | native | unknown | unknown | unknown | unknown |
+| `dynamic_workflows` | native | native | unknown | unknown | unsupported | unknown |
 | `mods` | native | native | unsupported | unsupported | unsupported | adapter |
-| `shell` | native | partial | native | native | native | native |
-| `git` | native | partial | native | native | native | native |
-| `github_cli` | native | unknown | native | native | native | native |
-| `background_tasks` | native | unknown | unknown | unknown | unknown | unknown |
-| `worktree_isolation` | native | unknown | emulated | emulated | emulated | emulated |
-| `plugin_marketplace` | native | native | native | native | unsupported | unsupported |
-| `extension_install` | unsupported | unsupported | unsupported | unsupported | native | unsupported |
-| `slash_commands` | native | native | unknown | native | unknown | unknown |
-| `ask_user_question` | native | unknown | unknown | unknown | unknown | unknown |
-| `artifacts` | partial | partial | unsupported | unsupported | unsupported | unsupported |
-| `session_transcripts` | native | unknown | unknown | unknown | unknown | unknown |
 
 Regenerate this table from the registry:
 
@@ -362,9 +363,9 @@ is listed with each of them [above](#unverified-surfaces).
 
 | Platform | Surface | Authoritative documentation |
 |---|---|---|
-| Claude | Claude Code (`claude_code`) | [plugins-reference](https://code.claude.com/docs/en/plugins-reference) · [plugin-marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) · [skills](https://code.claude.com/docs/en/skills) |
-| Claude | Claude Desktop (`claude_desktop`) | [plugins-reference](https://code.claude.com/docs/en/plugins-reference) · [skills](https://code.claude.com/docs/en/skills) |
-| Codex | Codex CLI (`codex`) | [agents-md](https://developers.openai.com/codex/guides/agents-md) · [config-basic](https://developers.openai.com/codex/config-basic) |
+| Claude | Claude Code (`claude_code`) | [plugins-reference](https://code.claude.com/docs/en/plugins/manifest-reference) · [plugin-marketplaces](https://code.claude.com/docs/en/plugins/create-marketplace) · [skills](https://code.claude.com/docs/en/skills) |
+| Claude | Claude Desktop (`claude_desktop`) | [plugins-reference](https://code.claude.com/docs/en/plugins/manifest-reference) · [skills](https://code.claude.com/docs/en/skills) |
+| Codex | Codex CLI (`codex`) | [agents-md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [config-basic](https://learn.chatgpt.com/docs/config-file/config-basic) |
 | Cursor | Cursor IDE (`cursor`) | [plugins](https://cursor.com/docs/plugins) · [rules](https://cursor.com/docs/context/rules) · [hooks](https://cursor.com/docs/hooks) · [third-party-hooks](https://cursor.com/docs/reference/third-party-hooks) |
 | Gemini | Gemini CLI (`gemini_cli`) | [reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md) · [skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) · [subagents](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md) |
 | OpenCode | OpenCode CLI (`opencode`) | [skills](https://opencode.ai/docs/skills/) · [agents](https://opencode.ai/docs/agents/) · [plugins](https://opencode.ai/docs/plugins/) · [config.json](https://opencode.ai/config.json) |
