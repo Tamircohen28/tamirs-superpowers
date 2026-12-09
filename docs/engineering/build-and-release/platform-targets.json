@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_reviewed": "2026-12-05",
+  "last_reviewed": "2026-12-06",
   "reviewed_by_skill": "tamirs-superpowers@6.2.1",
   "supported_targets": [
     "claude_code",
@@ -174,12 +174,12 @@
       "supported_min": "3.22.7",
       "supported_min_source": "Cursor documents no minimum version for plugins; the floor is set to the version actually validated rather than guessed",
       "validated_against": "3.28.7",
-      "reviewed_through": "3.32.10",
-      "latest_known": "3.32.10",
+      "reviewed_through": "3.33.23",
+      "latest_known": "3.33.23",
       "changelog_feature": "3.31",
       "changelog_date": "2026-11-20",
       "verified_on": "2026-11-04",
-      "verification_method": "Documentary review 2026-11-29: official Cursor download API stable desktop **3.32.10**; cursor.com/changelog still through date-only **2026-11-06** (Voice Chat) / **2026-11-05** (Live Apps); IDE + Agents Window release notes publish through **3.31** (no 3.32 section yet); CLI changelog through **2026-11-19** (Linux keyring login; update SHA-256 checks; rules YAML comments; self-hosted worker hooks get run details). **validated_against stays 3.28.7** (last live desktop run 2026-11-04); latest_known/reviewed_through advance on documentary + download-API + CLI review alone. Hooks already adopt 3.24 tool_use_id; parent_agent_name (3.29) still not adopted; Session Start hook argv fix (3.31) benefits imported Claude Code hooks. Prior: 3.31.15 (2026-11-22).",
+      "verification_method": "Documentary review 2026-12-06: official Cursor download API stable desktop **3.33.23**; cursor.com/changelog still through date-only **2026-11-06** (Voice Chat); IDE + Agents Window notes through **3.31** (no 3.32/3.33 sections yet); CLI changelog through **2026-11-19**. Staff-confirmed 3.33 chat-import skips timed-out chats. validated_against remains **3.28.7** (last live run).",
       "install_doc": "docs/user/install/cursor.md",
       "doc_urls": [
         "https://cursor.com/docs/plugins",
@@ -282,7 +282,12 @@
         "agents-window-notes-through-3.31",
         "ide-session-start-hooks-argv-3.31",
         "cli-rules-yaml-comments-2026-11-19",
-        "cli-keyring-linux-2026-11-19"
+        "cli-keyring-linux-2026-11-19",
+        "desktop-cli-observed-3.33.23",
+        "agents-window-chat-import-skip-timeouts-3.33",
+        "env-per-environment-mcp-allowlists-2026-11-09",
+        "cloud-agents-always-create-prs-2026-11-09",
+        "cloud-mcp-network-info-tool-2026-11-09"
       ],
       "capabilities": [
         "ask_user_question",

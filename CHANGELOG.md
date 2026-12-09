@@ -4,6 +4,7 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+- **Cursor desktop 3.33.23:** advance `latest_known`/`reviewed_through` **3.32.10 → 3.33.23**. Feature pin stays **3.31** / **2026-11-20** (set by the 6.2.1 pass); `cli_changelog_date` still **2026-11-19**. `validated_against` stays **3.28.7**. Document **3.33** chat-import skip-on-timeout and Cloud Agent week-of-2026-11-09 controls (per-env MCP allowlists, Always create PRs, `network-info`). Cursor-only.
 
 ## [6.2.1] — 2026-12-09
 - **`/platform-sync` pass, 2026-12-09: 111 capability rows re-checked across all five platforms.** Every row dated before 2026-10-10 was re-read against fetched vendor docs or a local command, and its notes now end with the dated evidence. `last_reviewed` moves to 2026-12-09.
