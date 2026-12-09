@@ -406,7 +406,7 @@ Reviewed 2026-12-05 from the changelog and a live run of `claude` CLI 2.1.337, a
 
 ## 2.1.339, 2.1.340
 
-Reviewed 2026-12-09 from the changelog only. There was no live run, so `platform-targets.json` `targets.claude_code` is not advanced by this entry. The official changelog has no 2.1.338.
+Reviewed 2026-12-09 from the changelog; live run 2026-12-10 (#477) against `claude` 2.1.340 from a throwaway npm prefix advances `platform-targets.json` `targets.claude_code` to 2.1.340: both manifests validate (the one root-`CLAUDE.md` advisory master carries, no unknown-hook-event warning for `Interrupt`), and `make test-mods` passes (mod 55/0, guard 19/0). The official changelog has no 2.1.338.
 
 - **Mods — `messages`, `tools` and `from` on `$.model.complete` and `$.model.stream` (2.1.339); `from` continues a conversation from its cached prefix.** *Reviewed, not adopted (decided 2026-12-09, #471):* the skill-suggestion path keeps `$.model.classify(text.slice(0, 2000), SKILL_LABELS)` in `mod/register.tsx`. A 2,000-character slice sent to a purpose-built classifier is small. Continuing from the session's full cached prefix would send far more context on every prompt, and it would add a version-gated branch to the hottest path in the mod. The same release runs a mod's own code without a JIT, which is one more reason to keep that path light.
 - **Remote and headless — accept-edits mode asks before every `mv` (2.1.340).** Headless, background and scheduled runs in that mode need an allow rule such as `Bash(mv *)`. *Adopted, docs and settings (#472):*
