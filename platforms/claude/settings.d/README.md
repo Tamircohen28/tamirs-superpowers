@@ -39,7 +39,7 @@ jq -s 'map(with_entries(select(.key|startswith("_")|not)))
 | File | Owns | Notes |
 |---|---|---|
 | `defaults.json` | `$schema`, `model`, `effortLevel`, `theme`, `tui`, `permissions.defaultMode`, 11 UX booleans | `model` is `opus[1m]` (the 1M-context variant), `effortLevel` is `medium` |
-| `permissions-allow.json` | `permissions.allow` — 50 entries | 14 general + 36 docker read-only |
+| `permissions-allow.json` | `permissions.allow` — 51 entries | 17 general + 34 docker (the count read "14 + 36" before; recounted 2026-12-09). `Bash(mv *)` was added 2026-12-09 (#472): since Claude Code 2.1.340 accept-edits mode asks before every `mv`, which stalls headless, background and scheduled runs |
 | `permissions-ask.json` | `permissions.ask` — empty | since 6.0.0 the plugin installs no ask rule (ADR 006); `hooks/docker-guard.py` denies durable Docker state instead |
 | `auto-mode.json` | `autoMode.soft_deny` | `$defaults` plus the docker-containers prose rule |
 | `misc.json` | `skillOverrides`, `disableClaudeAiConnectors`, `disabledMcpjsonServers`, `env` | |
