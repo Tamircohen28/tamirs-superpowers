@@ -10,7 +10,7 @@ Use this reference when implementing phases 0–1 in **dev** mode (or quick file
 |----------|--------------------------|------|
 | Claude | Claude Code (Claude Desktop consumes the same plugin) | `https://code.claude.com/docs/en/plugins`, `https://code.claude.com/docs/en/skills` |
 | Cursor | Cursor IDE | `https://cursor.com/docs/rules` |
-| Codex | Codex CLI | `https://developers.openai.com/codex/guides/agents-md`, `https://developers.openai.com/codex/config-basic` |
+| Codex | Codex CLI | `https://learn.chatgpt.com/docs/agent-configuration/agents-md`, `https://learn.chatgpt.com/docs/config-file/config-basic` |
 | Gemini | Gemini CLI | `https://google-gemini.github.io/gemini-cli/docs/extensions/` |
 | OpenCode | OpenCode CLI | `https://opencode.ai/docs/skills/`, `https://opencode.ai/docs/agents/`, `https://opencode.ai/config.json` |
 

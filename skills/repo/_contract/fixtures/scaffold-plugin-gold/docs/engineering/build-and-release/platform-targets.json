@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_reviewed": "2026-09-06",
+  "last_reviewed": "2026-12-09",
   "reviewed_by_skill": "tamirs-superpowers@1.6.0",
   "capability_source": "core/capabilities/platforms.json",
   "capability_source_note": "targets.<key>.capabilities and capability_gaps are DERIVED from the capability registry. Regenerate with `bash scripts/check-platform-targets.sh . --sync-capabilities`.",
@@ -18,7 +18,7 @@
       "validated_against": "2.0.0",
       "latest_known": "2.0.0",
       "doc_urls": [
-        "https://code.claude.com/docs/en/plugins-reference"
+        "https://code.claude.com/docs/en/plugins/manifest-reference"
       ],
       "features_adopted": [
         "agent-kit-build",
@@ -30,6 +30,7 @@
         "ask_user_question",
         "background_tasks",
         "dynamic_workflows",
+        "extension_install",
         "git",
         "github_cli",
         "hooks",
@@ -45,10 +46,7 @@
         "statusline",
         "subagents",
         "worktree_isolation"
-      ],
-      "capability_gaps": {
-        "extension_install": "Claude installs plugins, not git-URL extensions."
-      }
+      ]
     },
     "codex": {
       "platform": "codex",
@@ -56,12 +54,13 @@
       "validated_against": "0.40.0",
       "latest_known": "0.40.0",
       "doc_urls": [
-        "https://developers.openai.com/codex/guides/agents-md"
+        "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
       ],
       "features_adopted": [
         "dist-codex-agents-md"
       ],
       "capabilities": [
+        "ask_user_question",
         "git",
         "github_cli",
         "hooks",
@@ -69,15 +68,14 @@
         "plugin_marketplace",
         "shell",
         "skills",
+        "slash_commands",
+        "statusline",
         "worktree_isolation"
       ],
       "capability_gaps": {
-        "artifacts": "No artifact publishing surface.",
-        "dynamic_workflows": "The Workflow tool is Claude-specific; no declared Codex equivalent.",
-        "extension_install": "Codex installs plugins, not git-URL extensions.",
-        "mods": "Claude Code function hooks have no Codex equivalent. Codex never sees the `modules` key: since 5.0.0 its manifest points `hooks` at the generated Codex hooks file, and since 5.0.2 the key lives in the mod's own hooks file, which only the Claude manifest's `hooks` field names, so the settings hooks file carries no mod reference on any host.",
-        "slash_commands": "No plugin-shippable command mechanism found. All 9 plugins bundled with codex 0.156.0 (browser, chrome, codex-app-tools, computer-use, latex, messages, record-and-replay, unified-computer-use, visualize) were checked: 0 declare a commands manifest field and 0 ship a commands/ directory. Codex publishes no manifest reference to cite, so this is the strongest available evidence rather than a documented absence - it means a plugin cannot CONTRIBUTE commands, not that Codex has no built-in ones. The adjacent surface Codex does offer is interface.defaultPrompt, which this plugin ships with 6 entries as of 4.5.0.",
-        "statusline": "Not a declared Codex capability."
+        "artifacts": "No artifact publishing surface. 2026-12-09 platform-sync re-check: artifact feature is UnderDevelopment, default off (https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/features/src/lib.rs).",
+        "extension_install": "Codex installs plugins, not git-URL extensions. 2026-12-09 platform-sync re-check: `codex plugin --help` lists add, list, marketplace, remove; `marketplace add` takes a git URL as a marketplace source, not an extension.",
+        "mods": "Claude Code function hooks have no Codex equivalent. Codex never sees the `modules` key: since 5.0.0 its manifest points `hooks` at the generated Codex hooks file, and since 5.0.2 the key lives in the mod's own hooks file, which only the Claude manifest's `hooks` field names, so the settings hooks file carries no mod reference on any host. 2026-12-09 platform-sync re-check: HooksFile is deny_unknown_fields with only {description, hooks}, so a modules key is rejected (https://raw.githubusercontent.com/openai/codex/main/codex-rs/config/src/hook_config.rs)."
       }
     },
     "cursor": {
@@ -105,6 +103,8 @@
         "desktop-cli-patch-3.21.13"
       ],
       "capabilities": [
+        "ask_user_question",
+        "background_tasks",
         "git",
         "github_cli",
         "hooks",
@@ -119,10 +119,8 @@
         "worktree_isolation"
       ],
       "capability_gaps": {
-        "artifacts": "No artifact publishing surface.",
-        "dynamic_workflows": "The Workflow tool is Claude-specific; no declared Cursor equivalent.",
-        "mods": "Cursor loads platforms/cursor/hooks.json, never hooks/hooks.json, so it never sees the `modules` key. No equivalent in-process hook API.",
-        "statusline": "No plugin-declared statusline."
+        "mods": "Cursor loads platforms/cursor/hooks.json, never hooks/hooks.json, so it never sees the `modules` key. No equivalent in-process hook API. 2026-12-09 platform-sync re-check: https://docs.grok.com/build/agents-window/hooks: hooks are spawned stdio processes and plugin hooks are command-only; no in-process module API.",
+        "statusline": "No plugin-declared statusline. 2026-12-09 platform-sync re-check: the plugin component list in https://docs.grok.com/build/agents-window/plugins has no statusline."
       },
       "verification_method": "latest desktop build from official Cursor download links (3.21.13, 2026-09-13 stable) cross-checked against cursor.com/changelog (feature 3.11; date-only entries through 2026-09-10 Projects; prior 2026-09-02 Self-Hosted Machines / Team Pools / partner sandboxes / computer use; prior Start-from-scratch 2026-08-27); Cursor CLI changelog Aug 11 2026 documented; Builds now default (2026-08-17); Origin early-beta docs; cloud-agent subscriptions / custom modes / isolated subagent VMs /goal / steering (2026-08-19); CLI changelog through 2026-08-26 (agent persist / hibernated worker wake)",
       "changelog_feature": "3.11",
@@ -141,22 +139,26 @@
         "dist-gemini-extension"
       ],
       "capabilities": [
+        "ask_user_question",
+        "background_tasks",
         "extension_install",
         "git",
         "github_cli",
         "mcp",
         "plugin_marketplace",
         "shell",
+        "skill_auto_invocation",
         "skills",
+        "slash_commands",
         "subagents",
         "worktree_isolation"
       ],
       "capability_gaps": {
-        "artifacts": "No artifact publishing surface.",
-        "dynamic_workflows": "The Workflow tool is Claude-specific; no declared Gemini equivalent.",
-        "mods": "No equivalent; the Gemini extension reads no hooks file from this repo.",
-        "parallel_subagents": "Gemini subagents cannot themselves call subagents — documented recursion protection, not merely unmeasured. orchestrate-dev's fan-out pattern is structurally impossible on Gemini as a result.",
-        "statusline": "Measured on 0.55.1: no extension-declared statusline."
+        "artifacts": "No artifact publishing surface. 2026-12-09 platform-sync re-check: no publishing tool in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md or the extension format.",
+        "dynamic_workflows": "The Workflow tool is Claude-specific; no declared Gemini equivalent. 2026-12-09 platform-sync re-check: no workflow-script tool in https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/tools.md; the experimental tracker_* tools do not run scripts.",
+        "mods": "No equivalent; the Gemini extension reads no hooks file from this repo. 2026-12-09 platform-sync re-check: the extension format (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md) covers commands, hooks, skills, sub-agents, policies, themes and MCP; no UI mod surface.",
+        "parallel_subagents": "Gemini subagents cannot themselves call subagents — documented recursion protection, not merely unmeasured. orchestrate-dev's fan-out pattern is structurally impossible on Gemini as a result. 2026-12-09 platform-sync re-check: https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/subagents.md 'Recursion protection': subagents cannot call other subagents.",
+        "statusline": "Measured on 0.55.1: no extension-declared statusline. 2026-12-09 platform-sync re-check: no statusline field in the manifest (https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md); ui.footer.items only picks built-in items."
       }
     },
     "opencode": {
@@ -172,21 +174,22 @@
         "dist-opencode-config"
       ],
       "capabilities": [
+        "ask_user_question",
+        "background_tasks",
         "git",
         "github_cli",
         "hooks",
         "mcp",
         "mods",
         "shell",
+        "skill_auto_invocation",
         "skills",
+        "slash_commands",
         "statusline",
         "subagents",
         "worktree_isolation"
       ],
       "capability_gaps": {
-        "artifacts": "No artifact publishing surface.",
-        "dynamic_workflows": "The Workflow tool is Claude-specific; no declared OpenCode equivalent.",
-        "extension_install": "No git-URL extension install.",
         "plugin_marketplace": "No plugin marketplace, re-confirmed 2026-11-05 (doc-cited https://opencode.ai/docs/plugins/, recorded in docs/engineering/research/marketplace-standards.md): a plugin is a JS/TS module in .opencode/plugins/ or ~/.config/opencode/plugins/, or an npm package named in opencode.json's `plugin` array and installed by Bun at startup; the page defines no catalog manifest, no add/install command and no validator. repo-scaffold --type marketplace therefore writes NO OpenCode manifest and makes the generated README say so. This plugin's own install is by absolute paths in the `skills` array — not by symlink: OpenCode does not follow them for skill discovery (see the skills row)."
       }
     }
