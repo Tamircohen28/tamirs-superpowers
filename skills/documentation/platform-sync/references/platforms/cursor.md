@@ -18,21 +18,22 @@ Data consumed by the `platform-sync` engine (`references/analysis-protocol.md`).
 
 | Topic | URL |
 |---|---|
-| Cursor changelog | https://docs.cursor.com/changelog |
+| Cursor changelog (docs.cursor.com/changelog now redirects to a page with no changelog) | https://cursor.com/changelog |
+| Agents Window / Grok Build release notes | https://grok.com/product/build/changelog |
 
 ## Sources — P1
 
 | Fetch when local config contains / lacks | URL |
 |---|---|
-| `.cursorrules` or any rules config | https://docs.cursor.com/context/rules |
-| MCP servers | https://docs.cursor.com/tools/mcp |
-| General orientation | https://docs.cursor.com/ |
+| `.cursorrules` or any rules config | https://docs.grok.com/build/agents-window/customize-cursor |
+| MCP servers | https://docs.grok.com/build/agents-window/mcp |
+| General orientation | https://docs.grok.com/build/agents-window/ |
 
 ## Sources — P2
 
 | Topic | URL |
 |---|---|
-| Extensions | https://docs.cursor.com/extensions |
+| Plugins / extensions | https://docs.grok.com/build/agents-window/plugins |
 | Model configuration | https://docs.cursor.com/ai/models |
 | Codebase indexing | https://docs.cursor.com/context/codebase-indexing |
 | Context files | https://docs.cursor.com/context/context-files |
