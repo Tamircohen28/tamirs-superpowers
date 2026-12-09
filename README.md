@@ -14,7 +14,7 @@
   <a href="docs/engineering/build-and-release/platform-targets.json"><img src="https://img.shields.io/badge/Cursor-3.28.7-000000" alt="Cursor" /></a>
   <a href="docs/engineering/build-and-release/platform-targets.json"><img src="https://img.shields.io/badge/Codex-0.172.0-412991" alt="Codex" /></a>
   <a href="docs/engineering/build-and-release/platform-targets.json"><img src="https://img.shields.io/badge/Gemini%20CLI-0.71.1-4285F4" alt="Gemini CLI" /></a>
-  <a href="docs/engineering/build-and-release/platform-targets.json"><img src="https://img.shields.io/badge/OpenCode-2.4.1-fab283" alt="OpenCode" /></a>
+  <a href="docs/engineering/build-and-release/platform-targets.json"><img src="https://img.shields.io/badge/OpenCode-2.5.1-fab283" alt="OpenCode" /></a>
 </p>
 
 # tamirs-superpowers
@@ -89,7 +89,7 @@ Installed by path — `opencode.json`'s `skills` array pointed at this checkout 
 
 | Surface | Registry id | Kind | Status | Install |
 |---|---|---|---|---|
-| OpenCode CLI | `opencode` | CLI | ✅ supported — validated 2.4.1 (v2; `@opencode/cli`; floor 2.2.5). Config and all 10 agent adapters confirmed live; per-skill discovery unverified — V2 has no CLI skill listing | [guide](docs/user/install/opencode.md) | [guide](docs/user/install/opencode.md) |
+| OpenCode CLI | `opencode` | CLI | ✅ supported — validated 2.5.1 (v2; `@opencode/cli`; floor 2.2.5). Config and all 10 agent adapters confirmed live; per-skill discovery unverified — V2 has no CLI skill listing | [guide](docs/user/install/opencode.md) | [guide](docs/user/install/opencode.md) |
 | OpenCode desktop app | `opencode_desktop` | desktop | ⚠️ unverified — whether it reads the same `skills` array this repo installs into has not been checked | — |
 
 `⚠️ unverified` is not a negative result. Those surfaces carry no capability claims at all;
