@@ -47,6 +47,20 @@ restating from a different angle.
 - **Next:** `/switch-dev handoff objective=<id> <task>` — the record's own `resume` field says
   the same. Then resume or re-run from the handoff that produces.
 
+### `system-interrupt-death` — high
+
+- **Rule:** as for `rate-limit-death`, but the matching record's `trigger.event` is
+  `"Interrupt"`: `hooks/interrupt-handoff.sh` wrote it because the system (not a person or
+  another session) stopped the turn mid-objective (Claude Code 2.1.335+). The record shares
+  the `rate-limit-*.json` name and `kind` so existing readers find it; `trigger` tells them
+  apart. A rate-limit record for the same branch wins.
+- **Evidence must show:** the record's `written_at`, `branch`, `trigger.reason` (e.g.
+  `permission_denied`) and `uncommitted`; the task file.
+- **Usual cause:** the host stopped the turn — a permission denial, a rewind, or another
+  system reason. Never report it as rate-limit exhaustion.
+- **Next:** `/switch-dev handoff objective=<id> <task>`, then resume or re-run. If the reason
+  is `permission_denied`, fix the permission before re-running or it stops again.
+
 ### `completed-without-validation` — high
 
 - **Rule:** handoff `status: completed` with `validation[]` empty.
