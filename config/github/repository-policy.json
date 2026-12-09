@@ -214,6 +214,18 @@
         ]
       }
     },
+    "Tamircohen28/linkedin-ego-graph": {
+      "_comment": "CI job display names from .github/workflows/ci.yml, as reported on main on 2026-12-09. `CI` runs `make agent:check` plus the demo export smoke test; test-matrix covers Python 3.10 and 3.13. `release` is tag-only and must never be required.",
+      "required_checks": {
+        "contexts": [
+          "CI",
+          "test-matrix (3.10)",
+          "test-matrix (3.13)",
+          "secret-scan",
+          "action-pinning"
+        ]
+      }
+    },
     "Tamircohen28/iBrain": {
       "_comment": "Required contexts are the CI job names of this repository's own workflows; they exist nowhere else, which is why they live here and not in the account default. Adding a CI job does NOT make it blocking: add its `name:` here and apply. Strict stays off (see required_checks). A context is the check DISPLAY name (the job's `name:` if set, else its id): `Manifest/tag version alignment` is the display name of job manifest-version-alignment; the bare job id would never report and would block every merge.",
       "required_checks": {
