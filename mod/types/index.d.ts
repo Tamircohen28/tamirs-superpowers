@@ -3,11 +3,16 @@
 // $.state key mod/register.tsx names to what is declared here.
 //
 // Every value here is session state the host keeps across a hot reload of the
-// module, and nothing more: /clear, /resume and /branch reset it, and the
-// mod's `classic.SessionStart` hook reloads it then. Two values are also
-// written through to `$.store`, which outlives the session (see
-// mod/register.tsx: `rate-limit.dismissed`, `skill-suggest.seen`); the rest is
-// re-read from disk or re-pushed by `session.measure`.
+// module: /clear, /resume and /branch reset it, and the mod's
+// `classic.SessionStart` hook reloads it then. On Claude Code 2.1.333+ two
+// values, `limitWarning` and `dismissed`, are written with
+// `lasts: "transcript"` and so are also kept with the conversation: a resume
+// or a fork brings them back, a rewind puts back what stood, a compaction
+// carries them, and `/clear` starts without them (the hook seeds them then).
+// Two values are also written through to `$.store`, which outlives the
+// session (see mod/register.tsx: `rate-limit.dismissed`, `skill-suggest.seen`,
+// by compare-and-set on 2.1.333+); the rest is re-read from disk or re-pushed
+// by `session.measure`.
 
 /** One task of the active objective, as the pane draws it. */
 export type ModsObjectiveTask = {
@@ -57,11 +62,13 @@ declare module 'claude-code' {
     'tamirs-superpowers': {
       objective: ModsObjective | null
       usage: ModsUsage | null
+      /** The band's warning, while one stands; on 2.1.333+ kept with the transcript. */
       limitWarning: ModsLimitWarning | null
       /**
        * The person pressed Dismiss on the warning band at this percentage, per
        * window kind (`five_hour`, `seven_day`, `spend_limit`). The session's
-       * cache of the `rate-limit.dismissed` store value.
+       * cache of the `rate-limit.dismissed` store value; on 2.1.333+ kept with
+       * the transcript (`lasts: "transcript"`), so it is per transcript.
        */
       dismissed: Record<string, number>
       /** Subagents spawned and not yet completed, for the spinner suffix. */

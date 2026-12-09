@@ -10,10 +10,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { atLeast, hasBarToast, hasPaneScroll, hasToolTraits, hasTypography, strongText } from './compat'
+import { atLeast, hasBarToast, hasPaneScroll, hasStateLasts, hasStoreCas, hasToolTraits, hasTypography, strongText } from './compat'
 import { agentsByTask, objectiveSummaryJson, openTaskCount } from './objective'
 import { PUBLIC_SKILLS, SKILL_DESCRIPTIONS } from './skills'
-import { cacheFigure } from './usage'
+import { cacheFigure, mergeDismissals } from './usage'
 
 const PLUGIN = 'tamirs-superpowers'
 const SURFACES = ['terminal', 'desktop', 'vscode'] as const
@@ -34,7 +34,11 @@ type Calls = {
   commands: string[]
   tools: { name: string; isDeferred?: boolean }[]
   state: Map<string, unknown>
+  /** Every $.state.set as asked for: the key and its `lasts`, in order. */
+  stateWrites: { key: string; lasts?: string }[]
   store: Map<string, unknown>
+  /** Every $.store call on the mod's two keys, with its condition, in order. */
+  storeCalls: { op: 'get' | 'set' | 'delete'; key: string; isVersioned?: boolean; ifVersion?: number; landed?: boolean }[]
   compactInstructions: string[]
 }
 
@@ -48,6 +52,13 @@ type World = {
   agents?: Agent[]
   /** What $.store holds at the start. */
   store?: Record<string, unknown>
+  /**
+   * Another session's write to `key` landing between the mod's versioned read
+   * and its first conditional write (2.1.333 compare-and-set): that write lands
+   * `value` at the version the mod read, and the mod's own write is answered
+   * as the miss it then is.
+   */
+  concurrent?: { key: string; value: unknown }
 }
 
 // A fake repo under /repo: a CLAUDE.md with the trailer policy, and one active
@@ -72,18 +83,39 @@ function fakeDisk(): Record<string, string> {
 // AND for every linked worktree of it, which is how the mod finds the shared
 // objective state. An empty `repoRoot` means no repository (repo() answers null).
 function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Calls {
-  const { env = {}, sessionRoot = '/repo', repoRoot = '/repo', version = '2.1.302', agents = [], store = {} } = world
-  const calls: Calls = { fetch: [], prompts: [], toasts: [], toastCalls: [], toolSpecs: [], notifies: [], views: [], commands: [], tools: [], state: new Map(), store: new Map(), compactInstructions: [] }
+  const { env = {}, sessionRoot = '/repo', repoRoot = '/repo', version = '2.1.302', agents = [], store = {}, concurrent } = world
+  const calls: Calls = { fetch: [], prompts: [], toasts: [], toastCalls: [], toolSpecs: [], notifies: [], views: [], commands: [], tools: [], state: new Map(), stateWrites: [], store: new Map(), storeCalls: [], compactInstructions: [] }
   // The store recorder sits above the kit's in-memory store (registered first),
-  // keyed on the mod's two keys, so a write-through shows up here.
+  // keyed on the mod's two keys, so a write-through shows up here. A
+  // conditional write (`ifVersion`, 2.1.333) is recorded as landed only when
+  // the store below answered `isSet`/`isDeleted`.
   for (const key of ['rate-limit.dismissed', 'skill-suggest.seen']) {
-    on('store.set', { key }, ($, e, next) => {
-      calls.store.set(e.key, e.value)
+    on('store.get', { key }, ($, e, next) => {
+      calls.storeCalls.push({ op: 'get', key: e.key, isVersioned: e.isVersioned })
       return next(e)
     })
-    on('store.delete', { key }, ($, e, next) => {
-      calls.store.delete(e.key)
-      return next(e)
+    on('store.set', { key }, async ($, e, next) => {
+      const ran = await next(e)
+      const landed = e.ifVersion === undefined || (ran.value as { isSet?: boolean } | undefined)?.isSet === true
+      calls.storeCalls.push({ op: 'set', key: e.key, ifVersion: e.ifVersion, landed })
+      if (landed) calls.store.set(e.key, e.value)
+      return ran
+    })
+    on('store.delete', { key }, async ($, e, next) => {
+      const ran = await next(e)
+      const landed = e.ifVersion === undefined || (ran.value as { isDeleted?: boolean } | undefined)?.isDeleted === true
+      calls.storeCalls.push({ op: 'delete', key: e.key, ifVersion: e.ifVersion, landed })
+      if (landed) calls.store.delete(e.key)
+      return ran
+    })
+  }
+  if (concurrent) {
+    let fired = false
+    on('store.set', { key: concurrent.key }, async ($, e, next) => {
+      if (fired || e.ifVersion === undefined) return next(e)
+      fired = true
+      const theirs = await next({ ...e, value: concurrent.value })
+      return { value: { isSet: false, version: (theirs.value as { version: number }).version } }
     })
   }
   mock.store(on, store)
@@ -112,6 +144,7 @@ function stubEngine(on: On, disk: Record<string, string>, world: World = {}): Ca
   })
   on('state.set', ($, e, next) => {
     calls.state.set(e.key, e.value)
+    calls.stateWrites.push({ key: e.key, lasts: e.lasts })
     return next(e)
   })
   on('session.root', () => ({ value: sessionRoot }))
@@ -899,4 +932,140 @@ test('the prompt-cache figure reads warm with minutes left, cold with the rebuil
   expect(cacheFigure({ isWarm: true }, 0)).toBe('cache warm')
   expect(cacheFigure({ isWarm: false, recacheTokens: 45000 }, 0)).toBe('cache cold, 45000 tok to rebuild')
   expect(cacheFigure({ isWarm: false }, 0)).toBe('cache cold')
+})
+
+// ------------------------------- 2.1.333 $.store compare-and-set, lasts
+
+const LONG_PROMPT = 'please open a pull request for this branch and drive it through review and ci until it merges cleanly'
+
+
+test('the 2.1.333 store and state gates read the host version and treat an unknown one as older', () => {
+  expect(hasStoreCas('2.1.333')).toBe(true)
+  expect(hasStoreCas('2.1.332')).toBe(false)
+  expect(hasStoreCas(undefined)).toBe(false)
+  expect(hasStateLasts('2.1.340')).toBe(true)
+  expect(hasStateLasts('2.1.332')).toBe(false)
+  expect(mergeDismissals({ five_hour: 90, seven_day: 85 }, { five_hour: 95, spend_limit: 88 })).toEqual({ five_hour: 95, seven_day: 85, spend_limit: 88 })
+  expect(mergeDismissals(null, { five_hour: 'x' })).toEqual({})
+})
+
+test('on 2.1.333+ Dismiss writes the store by compare-and-set, and on a miss re-reads, merges and retries once', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', concurrent: { key: 'rate-limit.dismissed', value: { seven_day: 88 } } })
+  mock.clock(on)
+  await start($)
+  await measure($, 90)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...BAND })
+  await ui.press({ key: 'dismiss' })
+  await ui.unmount()
+  const sets = calls.storeCalls.filter(c => c.op === 'set')
+  // The mod's conditional write misses (the other session's landed first); its one retry lands.
+  expect(sets.map(c => [c.ifVersion === undefined ? 'plain' : 'cas', c.landed])).toEqual([['cas', false], ['cas', true]])
+  expect(sets[1]!.ifVersion).not.toBe(sets[0]!.ifVersion)
+  expect(calls.storeCalls.filter(c => c.op === 'get' && c.isVersioned)).toHaveLength(2)
+  // Neither session's dismissal is lost.
+  expect(calls.store.get('rate-limit.dismissed')).toEqual({ seven_day: 88, five_hour: 90 })
+  expect(calls.state.get('dismissed')).toEqual({ five_hour: 90 })
+})
+
+test('on 2.1.333+ the skill-suggest record is a compare-and-set that merges another session\'s labels on a miss', { options: { semantic_skill_suggest: true } }, async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', concurrent: { key: 'skill-suggest.seen', value: ['plan-dev'] } })
+  mock.clock(on)
+  await start($)
+  const first = await $.prompt.submit({ text: LONG_PROMPT, wait: false, origin: { kind: 'composer' } })
+  expect(first.context?.[0]).toMatch(/`pr-dev` covers/)
+  const sets = calls.storeCalls.filter(c => c.op === 'set' && c.ifVersion !== undefined)
+  expect(sets.map(c => c.landed)).toEqual([false, true])
+  expect(calls.store.get('skill-suggest.seen')).toEqual(['plan-dev', 'pr-dev'])
+})
+
+test('on 2.1.333+ a recovered window deletes the stored dismissal by compare-and-set, and an unset key costs no write', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', store: { 'rate-limit.dismissed': { five_hour: 90 } } })
+  mock.clock(on)
+  await start($)
+  await measure($, 20)
+  const deletes = calls.storeCalls.filter(c => c.op === 'delete')
+  expect(deletes).toHaveLength(1)
+  expect(deletes[0]!.ifVersion).toBeDefined()
+  expect(deletes[0]!.landed).toBe(true)
+  expect(calls.store.has('rate-limit.dismissed')).toBe(false)
+  // Still under the threshold next turn: the key stands unset, so nothing is deleted again.
+  await measure($, 20)
+  expect(calls.storeCalls.filter(c => c.op === 'delete')).toHaveLength(1)
+})
+
+test('before 2.1.333 the store path is unchanged: plain reads, a re-read before each write, no ifVersion', { options: { semantic_skill_suggest: true } }, async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.332', concurrent: { key: 'rate-limit.dismissed', value: { seven_day: 88 } } })
+  mock.clock(on)
+  await start($)
+  await measure($, 90)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...BAND })
+  await ui.press({ key: 'dismiss' })
+  await ui.unmount()
+  await $.prompt.submit({ text: LONG_PROMPT, wait: false, origin: { kind: 'composer' } })
+  await measure($, 20)
+  expect(calls.storeCalls.length).toBeGreaterThan(0)
+  for (const c of calls.storeCalls) {
+    expect(c.isVersioned).toBeUndefined()
+    expect(c.ifVersion).toBeUndefined()
+  }
+  // One plain write per key, and the unconditional delete on recovery.
+  expect(calls.storeCalls.filter(c => c.op === 'set').map(c => c.key)).toEqual(['rate-limit.dismissed', 'skill-suggest.seen'])
+  expect(calls.storeCalls.filter(c => c.op === 'delete')).toHaveLength(1)
+  expect(calls.store.get('skill-suggest.seen')).toEqual(['pr-dev'])
+  // No state write is kept with the transcript on an older host.
+  expect(calls.stateWrites.filter(w => w.lasts !== undefined)).toEqual([])
+})
+
+test('on 2.1.333+ every write of dismissed and limitWarning is kept with the transcript, and nothing else is', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', store: { 'rate-limit.dismissed': { seven_day: 85 } } })
+  mock.clock(on)
+  await start($)
+  await measure($, 91)
+  const ui = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', ...BAND })
+  await ui.press({ key: 'dismiss' })
+  await ui.unmount()
+  await measure($, 20)
+  await $.classic.SessionStart({ source: 'clear' })
+  const kept = calls.stateWrites.filter(w => w.key === 'dismissed' || w.key === 'limitWarning')
+  expect(kept.length).toBeGreaterThanOrEqual(6)
+  for (const w of kept) expect(w.lasts).toBe('transcript')
+  for (const w of calls.stateWrites.filter(w => w.key !== 'dismissed' && w.key !== 'limitWarning')) expect(w.lasts).toBeUndefined()
+  // The session start folded the store's dismissal in; /clear seeds it again from the store.
+  expect(calls.state.get('dismissed')).toEqual({})
+  expect(calls.store.has('rate-limit.dismissed')).toBe(false)
+})
+
+test('on 2.1.333+ /resume and /branch leave the kept band values to the engine; /clear still seeds them from the store', async ($, on) => {
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', store: { 'rate-limit.dismissed': { five_hour: 90 } } })
+  mock.clock(on)
+  await start($)
+  expect(calls.state.get('dismissed')).toEqual({ five_hour: 90 })
+  for (const source of ['resume', 'fork'] as const) {
+    calls.stateWrites.length = 0
+    await $.classic.SessionStart({ source })
+    // The objective is still re-read; the kept values are not overwritten.
+    expect(calls.stateWrites.map(w => w.key)).toContain('objective')
+    expect(calls.stateWrites.filter(w => w.key === 'dismissed' || w.key === 'limitWarning')).toEqual([])
+  }
+  calls.stateWrites.length = 0
+  await $.classic.SessionStart({ source: 'clear' })
+  expect(calls.stateWrites.filter(w => w.key === 'dismissed')).toEqual([{ key: 'dismissed', lasts: 'transcript' }])
+  expect(calls.stateWrites.filter(w => w.key === 'limitWarning')).toEqual([{ key: 'limitWarning', lasts: 'transcript' }])
+  expect(calls.state.get('dismissed')).toEqual({ five_hour: 90 })
+})
+
+test('on 2.1.333+ a session start folds the store\'s dismissals into the ones a resumed transcript brought back', async ($, on) => {
+  // What a resume put back ahead of session.start: this transcript's own
+  // dismissal, read until the mod's first write of the value lands.
+  let restored = true
+  on('state.get', { plugin: PLUGIN, key: 'dismissed' }, ($, e, next) => (restored ? { value: { value: { seven_day: 92 }, version: 0 } } : next(e)))
+  on('state.set', { plugin: PLUGIN, key: 'dismissed' }, async ($, e, next) => {
+    const ran = await next(e)
+    restored = false
+    return ran
+  })
+  const calls = stubEngine(on, fakeDisk(), { version: '2.1.337', store: { 'rate-limit.dismissed': { five_hour: 90, seven_day: 80 } } })
+  mock.clock(on)
+  await start($)
+  expect(calls.state.get('dismissed')).toEqual({ seven_day: 92, five_hour: 90 })
 })

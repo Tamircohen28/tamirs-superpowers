@@ -23,6 +23,9 @@
 #                                    early, or a session that died without a rate-limit record
 #   rate-limit-death                 the same, with a .dev-files/handoffs/rate-limit-*.json record
 #                                    (written by hooks/rate-limit-handoff.sh) naming this objective
+#   system-interrupt-death           the same, but the record's trigger.event is "Interrupt"
+#                                    (hooks/interrupt-handoff.sh: the system stopped the turn,
+#                                    e.g. permission_denied) — not a rate limit
 #   completed-without-validation     handoff says completed with an empty validation[]
 #   completed-with-failing-validation handoff says completed but a validation entry failed
 #   integrated-around-partial        a partial/failed/blocked handoff was treated as done
@@ -242,7 +245,11 @@ JQ_PROGRAM="$(cat <<'JQ'
                   or (.doc.objective == null and .doc.branch != null
                       and (.doc.branch as $b | [$obj.integration_branch] + ($T | map(.branch) | map(select(. != null))) | index($b) != null))))
      | map({path: .path, at: (.doc.written_at // .mtime), branch: (.doc.branch // null),
-            uncommitted: (.doc.uncommitted // 0), resume: (.doc.resume // null)})
+            uncommitted: (.doc.uncommitted // 0), resume: (.doc.resume // null),
+            # Both handoff hooks write this record kind; `trigger` (additive) says which.
+            # An Interrupt record is a system interrupt, never proof of a rate limit.
+            interrupt: ((.doc.trigger.event // "") == "Interrupt"),
+            reason: (.doc.trigger.reason // null)})
      | sort_by(.at)) as $RL
 
   | ([ {at: ($obj.created // $objmtime), order: 0, event: "objective-created", task: null,
@@ -251,8 +258,13 @@ JQ_PROGRAM="$(cat <<'JQ'
                   detail: "status=\(.status) branch=\(.branch // "-") worktree=\(.worktree // "-") attempts=\(.attempts) (last change of \(.file))"}))
      + ($T | map(select(.handoff.present) | {at: .handoff.at, order: 2, event: "handoff", task: .id,
                   detail: "status=\(.handoff.status) validation=\(.handoff.validation.total) (pass \(.handoff.validation.pass), fail \(.handoff.validation.fail), skipped \(.handoff.validation.skipped)) commits=\(.handoff.commits)"}))
-     + ($RL | map({at: .at, order: 3, event: "rate-limit", task: null,
-                  detail: "rate limit ended a session on \(.branch // "?") with \(.uncommitted) uncommitted file(s) — \(.path)"}))
+     + ($RL | map(if .interrupt then
+                  {at: .at, order: 3, event: "interrupt", task: null,
+                   detail: "the system interrupted a session\(if .reason then " (\(.reason))" else "" end) on \(.branch // "?") with \(.uncommitted) uncommitted file(s) — \(.path)"}
+                else
+                  {at: .at, order: 3, event: "rate-limit", task: null,
+                   detail: "rate limit ended a session on \(.branch // "?") with \(.uncommitted) uncommitted file(s) — \(.path)"}
+                end))
      + (if $snap != null then [{at: $snap.when, order: 3, event: "compaction-snapshot", task: null,
                   detail: "context compacted on \($snap.branch // "?")\(if $snap.objective then ", open objective \($snap.objective)" else "" end) — \($snap.path)"}] else [] end)
      + (if $obj.updated then [{at: $obj.updated, order: 4, event: "objective-updated", task: null,
@@ -270,11 +282,17 @@ JQ_PROGRAM="$(cat <<'JQ'
         # Only a record that names THIS task's branch (or names no branch at all, which
         # cannot be attributed) explains this task; one worker's rate-limit death is not
         # every running worker's.
-        | ($RL | map(select(.branch == null or ($tb != null and .branch == $tb)))) as $rl
+        | ($RL | map(select(.branch == null or ($tb != null and .branch == $tb)))) as $matched
+        | ($matched | map(select(.interrupt | not))) as $rl
+        | ($matched | map(select(.interrupt))) as $ri
         | if ($rl | length) > 0 then
             {class: "rate-limit-death", severity: "high", task: $id, at: .file_mtime,
              detail: "\($id) is still running and has no handoff, and rate-limit-handoff.sh recorded a rate-limit death for this objective at \($rl | map(.at) | join(", ")) (branch \($rl[0].branch // "?")). The session ended before the worker could write its handoff; the work on disk is whatever was committed or left in the worktree.\($dirty_note)",
              evidence: ([.file] + ($rl | map(.path)) + (if .worktree then [.worktree] else [] end))}
+          elif ($ri | length) > 0 then
+            {class: "system-interrupt-death", severity: "high", task: $id, at: .file_mtime,
+             detail: "\($id) is still running and has no handoff, and interrupt-handoff.sh recorded that the system interrupted the session\(if $ri[0].reason then " (\($ri[0].reason))" else "" end) at \($ri | map(.at) | join(", ")) (branch \($ri[0].branch // "?")). Not a rate limit: the turn was stopped before the worker could write its handoff; the work on disk is whatever was committed or left in the worktree.\($dirty_note)",
+             evidence: ([.file] + ($ri | map(.path)) + (if .worktree then [.worktree] else [] end))}
           else
             {class: "worker-stopped-without-handoff", severity: "high", task: $id, at: .file_mtime,
              detail: "\($id) is still running and has no handoff. Either the worker returned without writing one, or the session died mid-task with no rate-limit record under .dev-files/handoffs/, so the missing final handoff is the only signal.\($dirty_note)",
@@ -350,7 +368,7 @@ JQ_PROGRAM="$(cat <<'JQ'
         else "/orchestrate-dev \($obj.id)   # no failure class detected; resume dispatch from the state files" end)
      else
        (.class = $first.class | .task = $first.task
-        | if .class == "rate-limit-death" then
+        | if .class == "rate-limit-death" or .class == "system-interrupt-death" then
             "/switch-dev handoff objective=\($obj.id) \($first.task)   # write the handoff the dead session could not, then resume or re-run"
           elif .class == "worker-stopped-without-handoff" or .class == "stuck-running" then
             (if ($git.dirty_worktrees // []) | index($first.task) then "/switch-dev handoff objective=\($obj.id) \($first.task)   # write the handoff for the uncommitted work first"

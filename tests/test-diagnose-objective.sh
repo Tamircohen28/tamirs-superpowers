@@ -155,6 +155,22 @@ jq '.objective = "other" | .branch = "worker/other/001"' "$R2/.dev-files/handoff
 out="$(run "$OBJECTIVES_ROOT/nohandoff" "$R2")"
 judge "another objective's rate-limit record is ignored" no "$(has "$(classes <<<"$out")" rate-limit-death)"
 
+# A system interrupt record (hooks/interrupt-handoff.sh) shares the file name and kind but
+# carries trigger.event "Interrupt": it must not be reported as a rate-limit death.
+cat > "$R2/.dev-files/handoffs/rate-limit-20261017T010600Z.json" <<'EOF'
+{"kind":"rate-limit-handoff","schema_version":1,"written_at":"2026-10-17T01:06:00Z","session_id":null,
+ "cwd":"/repo","branch":"worker/nohandoff/002","objective":"nohandoff","uncommitted":1,
+ "resume":"/switch-dev handoff objective=nohandoff","message":"m","messaging":{"socket":null,"posted":false,"reason":"none"},
+ "trigger":{"event":"Interrupt","source":"system","reason":"permission_denied"}}
+EOF
+out="$(run "$OBJECTIVES_ROOT/nohandoff" "$R2")"
+judge "an Interrupt record is a system-interrupt death" system-interrupt-death "$(jq -r '.first_cause.class' <<<"$out")"
+judge "an Interrupt record never reads as a rate-limit death" no "$(has "$(classes <<<"$out")" rate-limit-death)"
+judge "the finding names the interrupt reason" yes "$(has "$(jq -r '.first_cause.detail' <<<"$out")" permission_denied)"
+judge "next command is switch-dev handoff after an interrupt" yes "$(has "$(jq -r .next_command <<<"$out")" '/switch-dev handoff objective=nohandoff task-002')"
+judge "timeline carries an interrupt event, not a rate-limit one" "1 0" "$(jq -r '"\([.timeline[] | select(.event == "interrupt")] | length) \([.timeline[] | select(.event == "rate-limit")] | length)"' <<<"$out")"
+rm -f "$R2/.dev-files/handoffs/rate-limit-20261017T010600Z.json"
+
 # A compaction snapshot naming the objective lands on the timeline.
 mkdir -p "$R2/.dev-files/compaction"
 printf '# Pre-compaction snapshot\n\n- when: 2026-10-17T01:04:00Z\n- trigger: auto\n- repo: /repo\n- branch: worker/nohandoff/002\n- open objective: nohandoff\n' \

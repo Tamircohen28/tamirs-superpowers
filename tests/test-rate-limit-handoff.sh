@@ -31,6 +31,9 @@ command -v jq >/dev/null 2>&1 || { echo "FATAL: jq is required"; exit 1; }
 TMPROOT="$(mktemp -d)"
 cleanup() { [ -n "${TMPROOT:-}" ] && rm -rf "$TMPROOT"; }
 trap cleanup EXIT
+# The dedupe marker (lib/handoff-note.sh) lives under plugin state: keep it in the
+# test root, never the real ~/.claude.
+export CLAUDE_PLUGIN_DATA="$TMPROOT/plugin-data"
 
 ok()  { PASS=$((PASS+1)); echo "  ok   $1"; }
 bad() { FAIL=$((FAIL+1)); FAILED_NAMES+=("$1"); echo "  FAIL $1 — $2"; }
@@ -111,6 +114,7 @@ echo hello > "$REC/a.txt"; echo world > "$REC/b.txt"
 run_rec() {  # <cwd> [env...] — passes session_id, strips the messaging vars unless given
   local d="$1"; shift
   rm -f "$d"/.dev-files/handoffs/rate-limit-*.json 2>/dev/null   # one record per case
+  rm -rf "$CLAUDE_PLUGIN_DATA/handoff-notes" 2>/dev/null           # each case is a new turn
   printf '{"cwd":"%s","session_id":"sess-42","hook_event_name":"StopFailure","error":"rate_limit"}' "$d" \
     | env -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN "$@" bash "$H" 2>/dev/null
 }

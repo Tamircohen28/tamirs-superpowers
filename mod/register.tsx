@@ -35,7 +35,12 @@
 //      Dismiss withdraws). (A native notification on `$.ui.notify`,
 //      2.1.295, was withdrawn: the plugin directory does not know the call.)
 //      rate-limit-handoff.sh fires AFTER the turn died; this fires BEFORE. The
-//      dismissal is kept per window kind in $.store (`rate-limit.dismissed`).
+//      dismissal is kept per window kind in $.store (`rate-limit.dismissed`),
+//      written by compare-and-set on 2.1.333+. On 2.1.333+ the band's two
+//      values (`dismissed`, `limitWarning`) are also kept with the transcript
+//      (`lasts: "transcript"`): a resume or a fork brings them back, a rewind
+//      puts back what stood, a compaction carries them, so the dismissal is
+//      per transcript, seeded from the store when a session starts or clears.
 //   3. Usage line on Desktop and VS Code — the figures scripts/statusline.sh
 //      draws on the CLI, where those surfaces have no status line to draw into,
 //      including its prompt-cache figure once the host pushes one (2.1.333+).
@@ -81,7 +86,9 @@
 //   prompt (the band tells the person what to type) and makes no network call.
 //   Newer drawing props are used only behind a version gate (compat.ts) against
 //   `$.session.version()`, the 2.1.287 tree being the fallback: a tree with a
-//   prop the host does not read is not drawn at all.
+//   prop the host does not read is not drawn at all. The same gates hold the
+//   2.1.333 `$.store` compare-and-set and `lasts: "transcript"`: an older host
+//   keeps the re-read-then-write store path and the classic.SessionStart reload.
 //
 // BUDGET
 //   Every hook has 10 s of its own time per dispatch; `next` and `$` calls do
@@ -90,7 +97,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import { hasBarToast, hasPaneScroll, hasToolTraits, strongText } from './compat'
+import { hasBarToast, hasPaneScroll, hasStateLasts, hasStoreCas, hasToolTraits, strongText } from './compat'
 import {
   STATUS_COLOR,
   agentsByTask,
@@ -117,6 +124,7 @@ import {
   limitAlert,
   limitHeadline,
   limitInstruction,
+  mergeDismissals,
   usageLine,
   worstWindow,
 } from './usage'
@@ -129,11 +137,16 @@ const STATUS_TOOL_FULL = 'mcp__tamirs-superpowers__objective_status'
 // The one notification-bar line the rate-limit alert keeps (2.1.333+).
 const TOAST_KEY = 'rate-limit'
 
-// $.store keys: values that outlive the session. Re-read before every write.
+// $.store keys: values that outlive the session, shared by every session.
+// On 2.1.333+ each write is a compare-and-set: read the key with its version,
+// write with `ifVersion`, and on a miss (another session wrote in between)
+// re-read, merge, and try once more. An older host re-reads before writing.
 const STORE_DISMISSED = 'rate-limit.dismissed'
 const STORE_SEEN = 'skill-suggest.seen'
 
 // $.state references: literal plugin/key pairs, declared in types/index.d.ts.
+// `limitWarning` and `dismissed` are written with `lasts: "transcript"` on
+// 2.1.333+ (every write: the last write decides whether a value is kept).
 const objective = atom({ plugin: 'tamirs-superpowers', key: 'objective' } as const, null)
 const usage = atom({ plugin: 'tamirs-superpowers', key: 'usage' } as const, null)
 const limitWarning = atom({ plugin: 'tamirs-superpowers', key: 'limitWarning' } as const, null)
@@ -212,7 +225,11 @@ export const register: Register = (on, options) => {
     try {
       suggested = new Set(seenLabels(await $.store.get(STORE_SEEN)))
       const held = dismissedMap(await $.store.get(STORE_DISMISSED))
-      await update($, dismissed, () => held)
+      // 2.1.333+: a resumed or forked transcript brought its own dismissals
+      // back ahead of this hook; the store's are folded in, the higher
+      // percentage winning per window. An older host takes the store's.
+      if (hasStateLasts(hostVersion)) await update($, dismissed, map => mergeDismissals(map, held), { lasts: 'transcript' })
+      else await update($, dismissed, () => held)
     } catch {
       // A store the host cannot read starts the session empty: nothing is lost
       // but a repeated suggestion.
@@ -300,15 +317,25 @@ export const register: Register = (on, options) => {
   // objective is re-read and the dismissals come back from the store; the
   // usage figures return with the next `session.measure`, which re-derives the
   // band from them. Informational only: the event goes on as it came.
+  //
+  // 2.1.333+: `dismissed` and `limitWarning` are kept with the transcript, so
+  // the engine itself brings them back on /resume and /branch, and writing them
+  // here would overwrite what it restored. Only /clear, which starts without
+  // kept values, still seeds them; the objective is re-read on every source.
   on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
     if (refreshObjective) await refreshObjective()
-    try {
-      const held = dismissedMap(await $.store.get(STORE_DISMISSED))
-      await update($, dismissed, () => held)
-    } catch {
-      // Unreadable store: the band starts over, as a fresh session would.
+    const keep = hasStateLasts(hostVersion)
+    if (!keep || e.source === 'clear') {
+      try {
+        const held = dismissedMap(await $.store.get(STORE_DISMISSED))
+        if (keep) await update($, dismissed, () => held, { lasts: 'transcript' })
+        else await update($, dismissed, () => held)
+      } catch {
+        // Unreadable store: the band starts over, as a fresh session would.
+      }
+      if (keep) await update($, limitWarning, () => null, { lasts: 'transcript' })
+      else await update($, limitWarning, () => null)
     }
-    await update($, limitWarning, () => null)
     lastToastedKey = ''
     $.ui.invalidate('ui.render')
     return next(e)
@@ -437,7 +464,8 @@ export const register: Register = (on, options) => {
     const dismissedAt = worst ? ((await read($, dismissed))[worst.kind] ?? 0) : 0
     if (worst && worst.percentUsed >= warnAt && worst.percentUsed > dismissedAt) {
       const w: ModsLimitWarning = { kind: worst.kind, percentUsed: worst.percentUsed, resetsAt: worst.resetsAt }
-      await update($, limitWarning, () => w)
+      if (hasStateLasts(hostVersion)) await update($, limitWarning, () => w, { lasts: 'transcript' })
+      else await update($, limitWarning, () => w)
       const key = crossingKey(w)
       if (key !== lastToastedKey) {
         lastToastedKey = key
@@ -448,10 +476,27 @@ export const register: Register = (on, options) => {
         else $.ui.toast(limitAlert(w, now), { timeoutMs: 8000 })
       }
     } else if (!worst || worst.percentUsed < warnAt - 10) {
-      await update($, limitWarning, () => null)
-      await update($, dismissed, () => ({}))
+      if (hasStateLasts(hostVersion)) {
+        await update($, limitWarning, () => null, { lasts: 'transcript' })
+        await update($, dismissed, () => ({}), { lasts: 'transcript' })
+      } else {
+        await update($, limitWarning, () => null)
+        await update($, dismissed, () => ({}))
+      }
       try {
-        await $.store.delete(STORE_DISMISSED)
+        if (hasStoreCas(hostVersion)) {
+          // Every window is back under the threshold, so every stored
+          // dismissal is stale: the merge of anything another session wrote
+          // meanwhile is still nothing. A key already unset (version 0) costs
+          // no write; a miss retries once at the version it answered.
+          const held = await $.store.get(STORE_DISMISSED, { isVersioned: true })
+          if (held.version !== 0) {
+            const gone = await $.store.delete(STORE_DISMISSED, { ifVersion: held.version })
+            if (!gone.isDeleted && gone.version !== 0) await $.store.delete(STORE_DISMISSED, { ifVersion: gone.version })
+          }
+        } else {
+          await $.store.delete(STORE_DISMISSED)
+        }
       } catch {
         // The stale dismissal stays in the store until the next write.
       }
@@ -487,14 +532,31 @@ export const register: Register = (on, options) => {
               label="Dismiss"
               role="dismiss"
               onPress={async () => {
-                await update($, dismissed, map => ({ ...(map ?? {}), [warning.kind]: warning.percentUsed }))
-                await update($, limitWarning, () => null)
+                const mine = { [warning.kind]: warning.percentUsed }
+                if (hasStateLasts(hostVersion)) {
+                  await update($, dismissed, map => ({ ...(map ?? {}), ...mine }), { lasts: 'transcript' })
+                  await update($, limitWarning, () => null, { lasts: 'transcript' })
+                } else {
+                  await update($, dismissed, map => ({ ...(map ?? {}), ...mine }))
+                  await update($, limitWarning, () => null)
+                }
                 if (hasBarToast(hostVersion)) $.ui.toast(undefined, { place: 'bar', key: TOAST_KEY })
-                // Write-through to the store, re-read first: another session
-                // may have dismissed a different window meanwhile.
+                // Write-through to the store: another session may have
+                // dismissed a different window meanwhile. 2.1.333+: a
+                // compare-and-set, re-read and merged once on a miss; older
+                // hosts re-read first and write.
                 try {
-                  const held = dismissedMap(await $.store.get(STORE_DISMISSED))
-                  await $.store.set(STORE_DISMISSED, { ...held, [warning.kind]: warning.percentUsed })
+                  if (hasStoreCas(hostVersion)) {
+                    const held = await $.store.get(STORE_DISMISSED, { isVersioned: true })
+                    const wrote = await $.store.set(STORE_DISMISSED, mergeDismissals(held.value, mine), { ifVersion: held.version })
+                    if (!wrote.isSet) {
+                      const again = await $.store.get(STORE_DISMISSED, { isVersioned: true })
+                      await $.store.set(STORE_DISMISSED, mergeDismissals(again.value, mine), { ifVersion: again.version })
+                    }
+                  } else {
+                    const held = dismissedMap(await $.store.get(STORE_DISMISSED))
+                    await $.store.set(STORE_DISMISSED, { ...held, [warning.kind]: warning.percentUsed })
+                  }
                 } catch {
                   // The session cache still holds the dismissal.
                 }
@@ -556,11 +618,22 @@ export const register: Register = (on, options) => {
     }
     if (!label || label === 'none' || !SKILL_LABELS.includes(label as (typeof SKILL_LABELS)[number]) || suggested.has(label)) return next(e)
     suggested.add(label)
-    // Once per skill across sessions: write-through to the store, re-read first.
+    // Once per skill across sessions: write-through to the store. 2.1.333+: a
+    // compare-and-set, re-read and merged (union) once on a miss; older hosts
+    // re-read first and write.
     try {
-      const seen = new Set(seenLabels(await $.store.get(STORE_SEEN)))
-      seen.add(label)
-      await $.store.set(STORE_SEEN, [...seen])
+      if (hasStoreCas(hostVersion)) {
+        const held = await $.store.get(STORE_SEEN, { isVersioned: true })
+        const wrote = await $.store.set(STORE_SEEN, [...new Set([...seenLabels(held.value), label])], { ifVersion: held.version })
+        if (!wrote.isSet) {
+          const again = await $.store.get(STORE_SEEN, { isVersioned: true })
+          await $.store.set(STORE_SEEN, [...new Set([...seenLabels(again.value), label])], { ifVersion: again.version })
+        }
+      } else {
+        const seen = new Set(seenLabels(await $.store.get(STORE_SEEN)))
+        seen.add(label)
+        await $.store.set(STORE_SEEN, [...seen])
+      }
     } catch {
       // The session set still holds it: at worst the same skill is named again next session.
     }

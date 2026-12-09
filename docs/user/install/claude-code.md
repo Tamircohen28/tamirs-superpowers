@@ -259,6 +259,16 @@ Cross-platform comparison: [platform differences](../platform-differences.md).
 Statusline missing, hooks not firing, skills not appearing after an update — see
 [troubleshooting](../troubleshooting.md).
 
+**A headless, background or scheduled run stalls on a file move.** Since Claude Code 2.1.340,
+accept-edits mode asks before every `mv`, and a run nobody is watching has nobody to answer.
+Add the allow rule `Bash(mv *)` (the machine-level setup above ships it in
+`platforms/claude/settings.d/permissions-allow.json`). The rule skips the permission prompt only:
+the plugin's `PreToolUse` guards still run on every `mv`. `guard-sensitive-files.sh` judges both
+the source and the destination of a move and denies one that touches host settings or the
+installed plugin's files. `protect-other-branches.sh` does not inspect a plain `mv`, because it
+only gates PR, issue and branch operations. The moves that the plugin's own hooks and scripts make
+run inside those processes and never reach the permission system.
+
 ---
 
 <p align="center"><a href="https://github.com/Tamircohen28">Have a Question?</a>&nbsp;·&nbsp;<a href="https://github.com/Tamircohen28/tamirs-superpowers/issues/new/choose">Open an Issue</a></p>

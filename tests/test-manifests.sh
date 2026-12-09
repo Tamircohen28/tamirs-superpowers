@@ -27,6 +27,10 @@ done
 
 CODEX_EVENTS="SessionStart SessionEnd SubagentStart UserPromptSubmit PreToolUse PermissionRequest PostToolUse PreCompact PostCompact SubagentStop Stop Interrupt"
 DROPPED_EVENTS="Notification DirectoryAdded WorktreeCreate WorktreeRemove StopFailure"
+# Events Codex names but means differently, dropped on purpose by build-codex-hooks.sh
+# (CLAUDE_MEANING_ONLY there): Codex's Interrupt carries no `source`, and
+# hooks/interrupt-handoff.sh acts only on Claude Code's source "system".
+CLAUDE_MEANING_ONLY="Interrupt"
 
 echo "--- the tree is in step with its sources ---"
 [ -x "$BM" ] && ok "build-manifests.sh is executable" || bad "build-manifests.sh is executable" "chmod +x it"
@@ -120,12 +124,15 @@ jq -e '.description | type == "string" and length > 0 and test("generated|Genera
 for ev in $(jq -r '.hooks | keys[]' "$H"); do
   case " $CODEX_EVENTS " in *" $ev "*) ok "event $ev is one Codex supports" ;; *) bad "event $ev" "Codex has no such event" ;; esac
 done
-for ev in $DROPPED_EVENTS; do
+for ev in $DROPPED_EVENTS $CLAUDE_MEANING_ONLY; do
   jq -e --arg e "$ev" '.hooks | has($e) | not' "$H" >/dev/null 2>&1 && ok "dropped event $ev is absent" || bad "dropped event $ev present" ""
 done
 # What Codex supports and the canonical file wires must all be present: dropping a
-# supported event would be a silent loss, adding one a hook with no handler.
-expected="$(jq -r '.hooks | keys[]' "$ROOT/hooks/hooks.json" | while read -r e; do case " $CODEX_EVENTS " in *" $e "*) echo "$e";; esac; done | sort)"
+# supported event would be a silent loss, adding one a hook with no handler. The one
+# deliberate exception is CLAUDE_MEANING_ONLY, named above and in the generator.
+expected="$(jq -r '.hooks | keys[]' "$ROOT/hooks/hooks.json" | while read -r e; do
+  case " $CLAUDE_MEANING_ONLY " in *" $e "*) continue;; esac
+  case " $CODEX_EVENTS " in *" $e "*) echo "$e";; esac; done | sort)"
 actual="$(jq -r '.hooks | keys[]' "$H" | sort)"
 [ "$expected" = "$actual" ] && ok "the kept events are exactly the Codex-supported events hooks/hooks.json wires" || bad "kept events differ from the canonical supported set" "expected [$(echo "$expected" | tr '\n' ' ')] got [$(echo "$actual" | tr '\n' ' ')]"
 missing=""
