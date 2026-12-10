@@ -93,7 +93,7 @@ case "$TARGET" in
     has hooks/hooks.json && bad "hooks/hooks.json is shipped" "Codex's HooksFile rejects its modules key; only the generated file ships" || ok "the Claude hooks file is not shipped"
     has mod && bad "mod/ is shipped" "Codex runs no mod" || ok "no mod"
     if has platforms/codex/hooks.json; then
-      python3 - "$DIST/platforms/codex/hooks.json" "$DIST" <<'PY' && ok "Codex hooks file: no modules, no onFailure, Codex events only, every script present" || bad "Codex hooks file breaks a Codex rule" "see above"
+      python3 - "$DIST/platforms/codex/hooks.json" "$DIST" <<'PY' && ok "Codex hooks file: no modules, onFailure only where Codex honours it, Codex events only, every script present" || bad "Codex hooks file breaks a Codex rule" "see above"
 import json, os, re, sys
 d = json.load(open(sys.argv[1])); dist = sys.argv[2]
 allowed = {"SessionStart","SessionEnd","SubagentStart","UserPromptSubmit","PreToolUse","PermissionRequest","PostToolUse","PreCompact","PostCompact","SubagentStop","Stop","Interrupt"}
@@ -103,7 +103,13 @@ for ev, groups in d.get("hooks", {}).items():
     if ev not in allowed: bad.append("event Codex lacks: " + ev)
     for g in groups:
         for h in g.get("hooks", []):
-            if "onFailure" in h: bad.append("onFailure on " + h.get("command",""))
+            # Codex 0.173.0+ (openai/codex#62831): any onFailure value but continue|block fails to
+            # deserialize and drops the whole file; block on SessionEnd or an async command makes
+            # discovery skip that hook.
+            if "onFailure" in h:
+                of = h["onFailure"]
+                if of not in ("continue", "block"): bad.append("onFailure %r (Codex accepts continue|block) on %s" % (of, h.get("command","")))
+                elif of == "block" and (ev == "SessionEnd" or h.get("async") is True): bad.append("onFailure: block on %s %s, where Codex skips the hook" % (ev, h.get("command","")))
             m = re.search(r'\$\{CLAUDE_PLUGIN_ROOT\}"?/([^ "]+)', h.get("command",""))
             if m and not os.path.exists(os.path.join(dist, m.group(1))): bad.append("missing script " + m.group(1))
 for b in bad: print("    " + b)

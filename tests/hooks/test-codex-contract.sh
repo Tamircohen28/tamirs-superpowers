@@ -9,9 +9,13 @@
 #   - a PreToolUse hook may not answer `permissionDecision: "ask"`, legacy
 #     `decision: "approve"`, `continue: false`, `stopReason` or
 #     `suppressOutput`; `permissionDecision: "allow"` without `updatedInput`
-#     and `deny` without a non-empty `permissionDecisionReason` fail too. A
-#     failed PreToolUse hook is reported and the tool call CONTINUES, so a
-#     guard that answers in a rejected shape is a guard that does not guard.
+#     and `deny` without a non-empty `permissionDecisionReason` fail too, and
+#     so does any key the output struct does not declare (deny_unknown_fields,
+#     codex-rs/hooks/src/schema.rs). A failed PreToolUse hook is reported and,
+#     by default, the tool call CONTINUES. The guards carry `onFailure: block`,
+#     which Codex 0.173.0+ honours: there a guard that answers in a rejected
+#     shape BLOCKS every call it matches, ordinary ones included, so the
+#     ordinary-call assertions below are what keeps that from shipping.
 #   - a PostToolUse hook may not answer `suppressOutput`; a legacy
 #     `decision: "block"` needs a non-empty `reason`.
 #   - the hooks file has exactly two top-level keys, `description` and
@@ -89,8 +93,20 @@ for ev in $(jq -r '.hooks | keys[]' "$CODEX_HOOKS"); do
   case " $CODEX_EVENTS " in *" $ev "*) ;; *) bad_events="$bad_events $ev" ;; esac
 done
 judge "every wired event is one of Codex's twelve" "" "$bad_events"
-judge "onFailure appears on no hook entry (Codex's command hook has no such field)" 0 \
-  "$(jq '[.hooks[][].hooks[] | select(has("onFailure"))] | length' "$CODEX_HOOKS")"
+# Codex 0.173.0+ honours onFailure on synchronous command hooks (openai/codex#62831,
+# codex-rs/protocol/src/hooks.rs HookFailurePolicy: "continue" | "block"); 0.172.0 and
+# older ignore the key (HookHandlerConfig has no deny_unknown_fields).
+GUARD_RE='protect-other-branches\.sh|enforce-worktree-edits\.sh|guard-sensitive-files\.sh|docker-guard\.py'
+judge "every core-safety guard wiring keeps onFailure: block (Codex 0.173.0+ blocks the tool when the guard fails)" 0 \
+  "$(jq --arg re "$GUARD_RE" '[.hooks[][].hooks[] | select((.command | test($re)) and .onFailure != "block")] | length' "$CODEX_HOOKS")"
+judge "the guards are wired at all (the check above is not vacuous)" yes \
+  "$(if [ "$(jq --arg re "$GUARD_RE" '[.hooks.PreToolUse[].hooks[] | select(.command | test($re))] | length' "$CODEX_HOOKS")" -ge 4 ]; then echo yes; else echo no; fi)"
+judge "no advisory hook carries onFailure" 0 \
+  "$(jq --arg re "$GUARD_RE" '[.hooks[][].hooks[] | select(has("onFailure") and (.command | test($re) | not))] | length' "$CODEX_HOOKS")"
+judge "every onFailure value is one Codex deserializes (continue|block; anything else drops the whole file)" 0 \
+  "$(jq '[.hooks[][].hooks[] | select(has("onFailure") and (.onFailure | IN("continue","block") | not))] | length' "$CODEX_HOOKS")"
+judge "no onFailure: block on SessionEnd or an async hook (Codex discovery skips that hook)" 0 \
+  "$(jq '[(.hooks.SessionEnd // [])[].hooks[] | select(.onFailure == "block")] + [.hooks[][].hooks[] | select(.async == true and .onFailure == "block")] | length' "$CODEX_HOOKS")"
 judge "every entry is a command hook (Codex skips prompt/agent handlers)" 0 \
   "$(jq '[.hooks[][].hooks[] | select(.type != "command")] | length' "$CODEX_HOOKS")"
 judge "every command runs a script that exists under the plugin root" 0 \
@@ -155,7 +171,9 @@ stdout_shape() {
 pre_tool_use_violation() {
   printf '%s' "$1" | jq -r '
     def hs: .hookSpecificOutput // {};
-    if (hs | .permissionDecision) == "ask" then "permissionDecision:ask"
+    if (keys - ["continue","stopReason","suppressOutput","systemMessage","decision","reason","hookSpecificOutput"]) != [] then "unknown top-level key (deny_unknown_fields): \(keys - ["continue","stopReason","suppressOutput","systemMessage","decision","reason","hookSpecificOutput"])"
+    elif (hs | keys - ["hookEventName","permissionDecision","permissionDecisionReason","updatedInput","additionalContext"]) != [] then "unknown hookSpecificOutput key (deny_unknown_fields)"
+    elif (hs | .permissionDecision) == "ask" then "permissionDecision:ask"
     elif (hs | .permissionDecision) == "allow" and ((hs | .updatedInput) == null) then "permissionDecision:allow without updatedInput"
     elif (hs | .permissionDecision) == "deny" and (((hs | .permissionDecisionReason) // "" | gsub("^\\s+|\\s+$";"")) == "") then "deny without a non-empty permissionDecisionReason"
     elif .decision == "approve" then "decision:approve"

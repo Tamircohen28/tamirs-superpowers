@@ -194,14 +194,19 @@ default discovery rather than adding to it. Three things are removed on the way:
 |---|---|
 | the `modules` key | Codex rejects it and runs no mod |
 | `Notification`, `DirectoryAdded`, `WorktreeCreate`, `WorktreeRemove`, `StopFailure` | no Codex equivalent — the file declares only hooks that can fire, so a `/hooks` review shows only real ones |
-| `onFailure` on every hook | Claude's key; Codex's command hook has no such field |
+| `onFailure` on `SessionEnd` and async hooks, or with a value other than `continue`/`block` | Codex 0.173.0+ skips a `SessionEnd`/async hook that carries `block` and fails to parse the whole file on any other value; no hook here is in either case today, so nothing is removed in practice |
 
-**The guards are fail-open on Codex.** On Claude Code, `onFailure: "block"` makes
-`enforce-worktree-edits.sh`, `guard-sensitive-files.sh`, `protect-other-branches.sh`
+**The guards fail closed on Codex 0.173.0 and later.** On Claude Code, `onFailure: "block"`
+makes `enforce-worktree-edits.sh`, `guard-sensitive-files.sh`, `protect-other-branches.sh`
 and `docker-guard.py` deny the action when the guard itself crashes or times out. Codex
-cannot express that, so on Codex a guard that fails lets the action through. A guard
-that *runs* still blocks with exit 2 exactly as on Claude; what you lose is the
-failure-of-the-guard case. The same rules are enforced again in CI.
+0.173.0 added the same field ([openai/codex#62831](https://github.com/openai/codex/pull/62831)),
+so the generated file keeps it on those guards: a guard that cannot start, times out, exits
+with anything but 0 or 2, or prints an answer Codex's parser rejects **blocks the tool call**
+("PreToolUse hook failed. This hook is configured to block continuation on failure.").
+**On Codex 0.172.0 and older the guards are fail-open:** those versions ignore the key (the
+hook-handler struct never rejected unknown fields), so the file loads and a guard that fails
+lets the action through. A guard that *runs* blocks with a deny on every version. The same
+rules are enforced again in CI.
 
 **Re-trust after every update.** Codex records hook trust against each hook's content
 hash and skips any hook whose definition changed until a human trusts it again. Every
@@ -231,15 +236,23 @@ The generated file wires `PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEn
 `PermissionRequest`, `PostCompact` and `Interrupt` exist on Codex but this plugin has no hook
 for them, so the generator adds nothing there.
 
-**Guards fail open.** There is no `onFailure` on Codex, so a guard that crashes or times out
-lets the action through. A guard that *runs* still blocks: Codex honours
+**Guards fail closed on 0.173.0+, open before.** The guards carry `onFailure: "block"`, which
+Codex 0.173.0+ honours: a guard that crashes, times out, exits with an unexpected code or answers
+in a shape Codex rejects blocks the tool call. Older Codex ignores the key and lets the call
+through. **Measured on codex-cli 0.175.0 (2026-12-10)** against a local mock model endpoint (no
+credential): with this plugin installed, an ordinary `exec_command` ran and a `docker run` call
+came back `Command blocked by PreToolUse hook: BLOCKED by docker-guard: …`; a probe `PreToolUse`
+hook naming a missing binary blocked the call with `onFailure: "block"` and let it run without.
+A guard that *runs* still blocks: Codex honours
 `hookSpecificOutput.permissionDecision: "deny"` with a non-empty `permissionDecisionReason`,
 which is what `enforce-worktree-edits.sh`, `guard-sensitive-files.sh`,
 `protect-other-branches.sh` and `docker-guard.py` emit, and `exit 2` with the reason on stderr.
 Codex *rejects* a `PreToolUse` answer of `permissionDecision: "ask"`, legacy
 `decision: "approve"`, `continue: false`, `stopReason`, `suppressOutput`, or `allow` without
-`updatedInput` — a rejected answer is reported as a hook failure and **the tool call proceeds**,
-so a guard answering in one of those shapes would look installed and guard nothing. The test
+`updatedInput`, or any key its output struct does not declare — a rejected answer is reported as
+a hook failure. Without `onFailure` **the tool call proceeds**, so a guard answering in one of
+those shapes would look installed and guard nothing; with the guards' `onFailure: "block"` on
+0.173.0+ it blocks every call the guard matches, ordinary ones included. The test
 asserts that no wired guard answers in any of them, and that the guards still deny an
 `apply_patch` write to a lockfile while allowing an ordinary one. `apply_patch` is Codex's edit
 tool; it matches the `Edit|Write|…` groups by Codex's own alias rule and its payload is
@@ -374,7 +387,7 @@ never adopt anything silently. `apply` shows a diff and asks per change, default
 |---|---|---|
 | skills | native | since 0.40.0 |
 | subagents | unknown | Codex has a native subagents feature, but it is standalone `.toml` files under `$CODEX_HOME/agents/` or `.codex/agents/`, deliberately outside the plugin manifest (bundling one is an open upstream feature request); this repo ships no Codex agent mirror. Demoted from "native" 2026-09-08 — see registry |
-| hooks | native | via the **manifest `hooks` field** — `.codex-plugin/plugin.json` `hooks` points at the generated `platforms/codex/hooks.json`: the Claude file minus its `modules` key, five events and `onFailure` (see note below). Guards fail-open; re-trust in `/hooks` after every update |
+| hooks | native | via the **manifest `hooks` field** — `.codex-plugin/plugin.json` `hooks` points at the generated `platforms/codex/hooks.json`: the Claude file minus its `modules` key and five events (see note below). Guards keep `onFailure: "block"`: fail-closed on Codex 0.173.0+, fail-open on older Codex; re-trust in `/hooks` after every update |
 | MCP | native | via the manifest: `.codex-plugin/plugin.json` `mcpServers` → `./.mcp.json` — not `.codex/config.toml`, which is Codex runtime settings only. Neither file can carry the github token; see [the github MCP server on Codex](#the-github-mcp-server-on-codex) |
 | plugin marketplace | native | |
 | shell · git · GitHub CLI | native | |
@@ -393,9 +406,9 @@ top-level parser is strict and the Claude file's `modules` key fails it. So both
 manifests point `hooks` at `platforms/codex/hooks.json`, generated by
 `scripts/build-codex-hooks.sh` with that key removed. Coverage is partial: `WorktreeCreate`,
 `WorktreeRemove`, `DirectoryAdded`, `Notification` and `StopFailure` — five of this repo's
-wired events — have no Codex equivalent and are left out of the generated file; and with
-`onFailure` gone, the guards are fail-open. (Source-derived from `openai/codex` main — not
-verified against a live `codex` run.)
+wired events — have no Codex equivalent and are left out of the generated file. The guards
+keep `onFailure: "block"`, honoured from Codex 0.173.0 (measured on 0.175.0, see the hook
+contract above) and ignored by older versions, where the guards are fail-open.
 
 Source of truth: [`core/capabilities/platforms.json`](../../../core/capabilities/platforms.json).
 Comparison: [platform differences](../platform-differences.md).
