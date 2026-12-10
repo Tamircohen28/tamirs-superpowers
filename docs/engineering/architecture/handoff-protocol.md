@@ -56,6 +56,7 @@ A minimal valid handoff is `{"task_id":"task-001","status":"failed","summary":"�
 ├── objectives/adhoc-<branch-slug>/ # a switch-dev handoff with no objective: same shape, task-001
 │   └── handoffs/task-001.json
 └── handoffs/rate-limit-<ts>.json   # §5 — the record the StopFailure hook drops; not a task handoff
+    handoffs/interrupt-<ts>.json    # §5 — the same record from the Interrupt hook
 ```
 
 `.dev-files/` is gitignored by default (`rules/dev/dev-files-workspace.md`); a consuming repository that wants objective state reviewable in PRs un-ignores `objectives/` itself. The GitHub-issue **Resume** block ([cross-platform-workflow.md](../../user/cross-platform-workflow.md#resume-block)) is the optional remote mirror of the same facts, for a switch to another machine or for work other people need to see; neither requires the other.
@@ -74,7 +75,7 @@ A task's handoff is read with `handoff.sh show <objective> <task>` and listed wi
 | **`task-handoff-check.sh`** (TaskCompleted, Claude Code agent teams) | nothing | the handoff for the completing task | Advisory, §7: missing handoff, status outside the vocabulary, unevidenced `completed`. |
 | **`teammate-idle-check.sh`** (TeammateIdle, Claude Code agent teams) | nothing | `tasks/*.json` + `handoffs/` | Advisory, §7: a `running` task with no handoff when a teammate goes idle. |
 | **`rate-limit-handoff.sh`** (StopFailure `rate_limit`, Claude Code) | `.dev-files/handoffs/rate-limit-<ts>.json` | nothing | §5. Message to the user; record to disk. |
-| **`interrupt-handoff.sh`** (Interrupt, `source: "system"`, active objective, Claude Code ≥ 2.1.335) | `.dev-files/handoffs/rate-limit-<ts>.json`, in the main checkout | nothing | §5. The same record; the host ignores this event's output, so the record is the note. |
+| **`interrupt-handoff.sh`** (Interrupt, `source: "system"`, active objective, Claude Code ≥ 2.1.335) | `.dev-files/handoffs/interrupt-<ts>.json`, in the main checkout | nothing | §5. The same record shape, named for its event; the host ignores this event's output, so the record is the note. |
 | **`handoff-reminder.sh`** (SessionEnd) | nothing | nothing | Reminds the user to run `/switch-dev handoff` from an active worktree. |
 | **`diagnose-objective`** (skill, V5) | nothing | every handoff, `tasks/*.json`, the rate-limit records, and session transcripts | Explains a failed objective from the files; the protocol is what makes that possible without the sessions that produced them. |
 | **the mod** (`mod/register.tsx`, Claude Code ≥ 2.1.287) | nothing | objective and task state for the `/objective` pane | Display only. |
@@ -110,12 +111,12 @@ Nothing but the worker (or `switch-dev` standing in for one) ever writes a task 
 
 | Field | Meaning |
 |---|---|
-| `kind` | Discriminator; always `rate-limit-handoff`. Distinguishes this from a task handoff, which has `task_id` and `status` instead. |
+| `kind` | Discriminator: `rate-limit-handoff` from `rate-limit-handoff.sh` (file `rate-limit-<ts>.json`), `interrupt-handoff` from `interrupt-handoff.sh` (file `interrupt-<ts>.json`, since 6.3.1). Distinguishes this from a task handoff, which has `task_id` and `status` instead. |
 | `objective` | The open objective, or `null` when only uncommitted work was found. |
 | `uncommitted` | `git status --porcelain` line count at the moment of failure. |
 | `resume` | The command that resumes the work: `/switch-dev handoff objective=<id>` with an objective, `/switch-dev handoff` without one (a plain branch handoff, §6). |
 | `message` | The exact `systemMessage` text the user saw. |
-| `trigger` | Which event wrote the record: `{event: "StopFailure", error}` from `rate-limit-handoff.sh`, or `{event: "Interrupt", source: "system", reason, via}` from `interrupt-handoff.sh` (a turn the system stopped while an objective was active). Additive: a reader that ignores it reads the record as before, and the file keeps the `rate-limit-` name every reader globs. Older records carry no `trigger`. |
+| `trigger` | Which event wrote the record: `{event: "StopFailure", error}` from `rate-limit-handoff.sh`, or `{event: "Interrupt", source: "system", reason, via}` from `interrupt-handoff.sh` (a turn the system stopped while an objective was active). A record written by 6.3.0 is always `rate-limit-<ts>.json` with kind `rate-limit-handoff`, whichever event wrote it, so `trigger.event` is what tells an old Interrupt record apart. Records before 6.3.0 carry no `trigger`. |
 | `messaging.socket` | The session's inbox socket path when Claude Code exported one, else `null`. Not a secret; the token is **never** written. |
 | `messaging.posted` | Whether a structured message was also delivered over the socket. Today always `false`; see below. |
 
@@ -127,7 +128,7 @@ The hook writes nothing when `.dev-files/` does not exist: creating a workspace 
 
 **What a reader does with it.**
 
-- *The next session on the same checkout*: `switch-dev resume`, `orchestrate-dev`'s resume step and `diagnose-objective` list `.dev-files/handoffs/rate-limit-*.json`, read the newest by `written_at`, and run or propose its `resume` command. A record whose `objective` has since reached `completed` or `abandoned` is stale and is ignored.
+- *The next session on the same checkout*: `switch-dev resume`, `orchestrate-dev`'s resume step and `diagnose-objective` list `.dev-files/handoffs/rate-limit-*.json` and `.dev-files/handoffs/interrupt-*.json`, read the newest by `written_at`, and run or propose its `resume` command. A record whose `objective` has since reached `completed` or `abandoned` is stale and is ignored.
 - *A sibling session or an orchestrator with `SendMessage`*: `ListAgents` finds the session named in `session_id` only while it is still alive; after a rate-limit failure it usually is, idle. A `SendMessage` to it with the `resume` command is a wake-up; the record stays the durable copy. Since Claude Code 2.1.271 a `SendMessage` result does not imply the message was read, and a held message produces a delivery notice rather than silence — treat "sent" as "sent", and the file as the truth.
 - *Another platform*: the record is a file; `switch-dev handoff` turns it into a task handoff plus, optionally, the issue Resume block, which is what crosses machines.
 
@@ -205,7 +206,7 @@ A plugin implements this protocol when it can share a `.dev-files/` workspace wi
 - [ ] SHOULD read the handoffs of a task's `depends_on` before starting it.
 
 **Rate-limit record**
-- [ ] SHOULD write `.dev-files/handoffs/rate-limit-<ts>.json` with `kind: "rate-limit-handoff"`, `schema_version: 1`, `objective`, `uncommitted`, `resume`, when the host offers a failure hook and the workspace exists.
+- [ ] SHOULD write `.dev-files/handoffs/rate-limit-<ts>.json` with `kind: "rate-limit-handoff"` (or, for a system interrupt, `interrupt-<ts>.json` with `kind: "interrupt-handoff"`), `schema_version: 1`, `objective`, `uncommitted`, `resume`, when the host offers a failure hook and the workspace exists.
 - [ ] MUST NOT create `.dev-files/` in a repository that does not have it.
 - [ ] MUST NOT write any credential (the messaging token included) into the record.
 - [ ] SHOULD, on resume, read the newest record by `written_at` and ignore one whose objective is closed.

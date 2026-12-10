@@ -103,7 +103,7 @@ Evidence rather than silently reporting "not behind".
 ## Step 3 — read the evidence the findings name
 
 Every finding carries `evidence[]`: paths relative to the objective directory (or to the repo
-root for `.dev-files/compaction/latest.md` and `.dev-files/handoffs/rate-limit-*.json`).
+root for `.dev-files/compaction/latest.md` and `.dev-files/handoffs/{rate-limit,interrupt}-*.json`).
 Read those files — all of them, nothing else — and confirm or refute each finding against
 [`references/failure-classes.md`](references/failure-classes.md), which gives per class what
 the files must show, the usual real-world cause, and the next command.

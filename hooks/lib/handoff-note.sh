@@ -6,12 +6,14 @@
 #
 # Both hooks fire at the same kind of moment: the turn is over, nobody asked for it to
 # end, and work may be in flight. Both leave the same two things: a sentence for the
-# person (systemMessage) and a record for the next session (.dev-files/handoffs/
-# rate-limit-<ts>.json, shape and readers in docs/engineering/architecture/
-# handoff-protocol.md §5). The record keeps its `rate-limit-` name and `kind` for both
-# triggers because every reader (switch-dev resume, orchestrate-dev, diagnose-objective's
-# objective-timeline.sh) globs that name; the additive `trigger` field says which event
-# wrote it.
+# person (systemMessage) and a record for the next session, shape and readers in
+# docs/engineering/architecture/handoff-protocol.md §5. The record is named for the event
+# that wrote it: .dev-files/handoffs/rate-limit-<ts>.json (`kind: "rate-limit-handoff"`)
+# for a rate limit, .dev-files/handoffs/interrupt-<ts>.json (`kind: "interrupt-handoff"`)
+# for a system interrupt. The shape is otherwise identical, and the `trigger` field still
+# carries the event. Readers list both names (handoff-protocol.md §5); a record written
+# before 6.3.1 is always `rate-limit-`, whichever event wrote it, and `trigger.event`
+# tells the two apart.
 #
 # DEDUPE
 #   One dead turn must leave one record. If a host fires both events for the same turn,
@@ -106,7 +108,8 @@ handoff_mark_noted() {
 
 # handoff_write_record <repo_root> <hook-input-json> <cwd> <branch> <objective>
 #                      <uncommitted> <message> <trigger-json>
-# Writes .dev-files/handoffs/rate-limit-<ts>.json when <repo_root>/.dev-files exists.
+# Writes .dev-files/handoffs/<name>-<ts>.json when <repo_root>/.dev-files exists, where
+# <name> is `interrupt` when <trigger-json>'s event is Interrupt and `rate-limit` otherwise.
 # Never creates the workspace: a repository that never opted in gets the message only.
 # Returns 0 only when a record is on disk, so the caller marks the turn noted only then.
 #
@@ -124,14 +127,19 @@ handoff_mark_noted() {
 handoff_write_record() {
   local repo_root="$1" input="$2" cwd="$3" branch="$4" objective="$5" uncommitted="$6"
   local msg="$7" trigger="$8"
-  local ws="${repo_root}/.dev-files" dir f ts session_id resume socket reason
+  local ws="${repo_root}/.dev-files" dir f ts session_id resume socket reason name kind
   [ -d "$ws" ] || return 1
   dir="${ws}/handoffs"
   mkdir -p "$dir" 2>/dev/null || return 1
+  printf '%s' "$trigger" | jq -e 'type == "object"' >/dev/null 2>&1 || trigger='{}'
+  name="rate-limit"; kind="rate-limit-handoff"
+  if [ "$(printf '%s' "$trigger" | jq -r '.event // empty' 2>/dev/null)" = "Interrupt" ]; then
+    name="interrupt"; kind="interrupt-handoff"
+  fi
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
-  f="${dir}/rate-limit-${ts}.json"
+  f="${dir}/${name}-${ts}.json"
   # Second record in the same second: a suffix that still sorts after the first.
-  [ -e "$f" ] && f="${dir}/rate-limit-${ts}_$$.json"
+  [ -e "$f" ] && f="${dir}/${name}-${ts}_$$.json"
   session_id="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null || true)"
   if [ -n "$objective" ]; then
     resume="/switch-dev handoff objective=${objective}"
@@ -148,8 +156,8 @@ handoff_write_record() {
   else
     reason="no messaging socket exported to this hook"
   fi
-  printf '%s' "$trigger" | jq -e 'type == "object"' >/dev/null 2>&1 || trigger='{}'
   jq -n \
+    --arg kind "$kind" \
     --arg written_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --arg session_id "$session_id" \
     --arg cwd "$cwd" \
@@ -162,7 +170,7 @@ handoff_write_record() {
     --arg reason "$reason" \
     --argjson trigger "$trigger" \
     '{
-      kind: "rate-limit-handoff",
+      kind: $kind,
       schema_version: 1,
       written_at: $written_at,
       session_id: (if $session_id == "" then null else $session_id end),
