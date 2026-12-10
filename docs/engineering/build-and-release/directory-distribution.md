@@ -59,7 +59,16 @@ had passed the build. An unverified organization may ship:
 - frontmatter keys from an allowed list, and no `${CLAUDE_...}` name in a skill, agent or
   output style;
 - a manifest whose every `skills` path ships. A missing one is a load failure, which the portal
-  reports as "part of this plugin couldn't be read".
+  reports as "part of this plugin couldn't be read";
+- a manifest with no field outside the directory's allowed list (refused 2026-12-10, "Config
+  file fields outside the allowed list accepted only from Verified organizations"): the fields
+  Claude Code reads, plus `categories`, `tags`, `contributors`, `_comment` and `$comment`. The
+  portal reported the listing links (`documentationUrl`, `supportUrl`, `privacyPolicyUrl`) as
+  unrecognized and `displayName` and `engines` as fields from another tool's manifest, so the
+  build keeps only `name`, `version`, `description`, `author`, `homepage`, `repository`,
+  `license`, `keywords`, `icon` and the component paths (`MANIFEST_KEEP` in
+  `scripts/build-dist.sh`), and moves the icon to `.claude-plugin/icon.png`. The source
+  manifest keeps every field for the marketplace.
 
 Most skills run scripts, so the Claude target now ships:
 
@@ -130,7 +139,7 @@ loaded as plugin context), `tests/`, `evals/`, `docs/engineering/`, `.github/`, 
 
 [`scripts/check-claude-dist.sh`](../../../scripts/check-claude-dist.sh) holds a built tree to
 the directory's rules before anything is pushed: file count, symlinks, file sizes and types,
-the manifest's listing fields and a square PNG icon, every credential-shaped `userConfig`
+a manifest holding only fields on the directory's allowed list and a square PNG icon at `.claude-plugin/icon.png`, every credential-shaped `userConfig`
 option marked `sensitive`, every MCP credential a `${user_config.KEY}` reference and every
 local MCP server started by running a plugin file directly (no shell in front of it), no shipped script or mod
 reading a credential from the environment or a file, no download-and-run and no package
@@ -156,7 +165,7 @@ caught here rather than a release later.
 
 | The scanner's reading | What it looked like here | What the tree does now |
 |---|---|---|
-| Any script that can "reach" an image is held as running unread code (`UNREAD_ASSET_REFERENCED`), and what counts as reaching widens per validation: on 4.11.1 naming the manifest's folder, on 4.11.3 fourteen scripts of which several name no folder at all | 15 holds on 4.11.1, 0 on 4.11.2 with the icon in `listing/`, 14 on 4.11.3 with nothing changed around it | the distribution ships exactly one image, `listing/icon.png` (a folder nothing else names), because the pre-submission checklist requires an icon in `plugin.json`; no other image or font ships. If the scanner widens again and holds scripts for it, the trade is one warning (`ICON_MISSING`) against that hold |
+| Any script that can "reach" an image is held as running unread code (`UNREAD_ASSET_REFERENCED`), and what counts as reaching widens per validation: on 4.11.1 naming the manifest's folder, on 4.11.3 fourteen scripts of which several name no folder at all | 15 holds on 4.11.1, 0 on 4.11.2 with the icon in `listing/`, 14 on 4.11.3 with nothing changed around it | the distribution ships exactly one image, `.claude-plugin/icon.png`, where the directory asks for it ("Icon isn't at .claude-plugin/icon.png", 2026-12-10). Through 6.3.1 it shipped alone in `listing/`, a folder no script named, because the edition still shipped scripts that could reach it; the edition ships no script now. No other image or font ships |
 | A URL host and a credential-looking identifier in the same file is a credential sent to that host (`MCP_FORWARDS_CREDENTIAL_ENV`); `$PWD`, `TARGET_KEYS`, `*_AUTH`, a shell variable named `key` or `pat`, the literal path of the host's own credential store (`~/.claude/.credentials.json`), a camel-case `getToken`, the user config file `~/.claude.json`, the words `printenv` / `export -p`, and a `$schema` URL all count, and the reading widens on every validation | 24 files on 4.11.1, 7 on 4.11.2, 3 on 4.11.3 (`getToken` in the scaffold, `~/.claude.json` in an `mcp-builder` table, an env-dump reading of `platform-specs.md`) | no shipped file pairs a host with any of those; the manifest has no `$schema`; example env vars in `mcp-builder` are `*_ACCESS`; the credential store is described, not named by path; the two files whose vendor credential sits beside the vendor's own host (`notify-pushover.sh`, `github-mcp.sh`) are the only allowed pair |
 | `eval` of a program's output, and a here-document, are code the validator cannot follow (`COMMAND_SCRIPT_NOT_FOLLOWED`) | `notify-pushover.sh` evaluated the formatter's output | the formatter prints base64 lines read back as data; no shipped shell script uses `eval`; the here-documents in hooks stay, as a reviewer hold |
 | A launcher or a download-and-run command in a string or a comment is one the plugin runs (`RUNTIME_FETCH_EXEC`) | an `npx shadcn` hint in a deny message, a `curl -o` in a comment | strings and comments in what the plugin runs name no launcher; a skill that teaches `npx tsc --noEmit` is content and only warns |

@@ -31,8 +31,13 @@ n="$(find "$T/dist" -type f | wc -l | tr -d ' ')"
 for absent in CHANGELOG.md docs/engineering docs/changelog AGENTS.md CLAUDE.md Makefile tests .cursor-plugin .gemini opencode.json; do
   [ ! -e "$T/dist/$absent" ] && ok "$absent is not shipped" || bad "$absent is shipped" "it belongs to the source repository"
 done
-[ -z "$(find "$T/dist" -type f \( -iname '*.png' -o -iname '*.svg' \) ! -path "$T/dist/listing/icon.png" | head -1)" ] && ok "no image ships besides the listing icon" || bad "an extra image ships" "the scanner holds every script that can reach it"
-[ -f "$T/dist/listing/icon.png" ] && ok "listing/icon.png ships" || bad "listing/icon.png missing" "the checklist requires an icon"
+[ -z "$(find "$T/dist" -type f \( -iname '*.png' -o -iname '*.svg' \) ! -path "$T/dist/.claude-plugin/icon.png" | head -1)" ] && ok "no image ships besides the listing icon" || bad "an extra image ships" "the scanner holds every script that can reach it"
+[ -f "$T/dist/.claude-plugin/icon.png" ] && ok ".claude-plugin/icon.png ships" || bad ".claude-plugin/icon.png missing" "the directory reads the icon there"
+[ ! -e "$T/dist/listing" ] && ok "no listing/ folder ships (the icon moved)" || bad "listing/ ships" "the icon belongs at .claude-plugin/icon.png"
+[ "$(jq -r '.icon' "$T/dist/.claude-plugin/plugin.json")" = "./.claude-plugin/icon.png" ] && ok "the manifest names ./.claude-plugin/icon.png" || bad "manifest icon path" "$(jq -r '.icon' "$T/dist/.claude-plugin/plugin.json")"
+for k in documentationUrl supportUrl privacyPolicyUrl displayName engines defaultEnabled; do
+  jq -e --arg k "$k" 'has($k) | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null && ok "the built manifest carries no $k" || bad "the built manifest carries $k" "outside the directory's allowed list"
+done
 [ ! -e "$T/dist/scripts" ] && ok "no scripts/ folder ships (the prose-only edition)" || bad "scripts/ ships" "an unverified organization may ship no script"
 [ ! -e "$T/dist/skills/repo" ] && ok "no script-backed skill ships" || bad "skills/repo ships" "its skills run scripts"
 
@@ -116,10 +121,20 @@ open(p,"w").write(s)
 PY'
 probe "a second image file in the tree (UNREAD_ASSET_REFERENCED)" "image or font file" \
   'mkdir -p assets && printf "\x89PNG\r\n" > assets/extra.png'
-probe "an icon the manifest names but that is not listing/icon.png" "manifest must name" \
+probe "an icon the manifest names but that is not .claude-plugin/icon.png" "manifest must name" \
   'python3 - <<'"'"'PY'"'"'
 import json
 p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["icon"]="./assets/other.png"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe "a listing link back in the manifest (refused from an unverified organization)" "outside the allowed list" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["privacyPolicyUrl"]="https://example.com/p"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe "displayName back in the manifest (a field from another tool's manifest)" "outside the allowed list" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["displayName"]="X"; json.dump(d,open(p,"w"),indent=2)
 PY'
 probe "a \$schema URL in the manifest" "schema" \
   'python3 - <<'"'"'PY'"'"'
