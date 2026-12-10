@@ -165,7 +165,7 @@ live; either way no plugin hook runs on Codex from that file.
 |---|---|
 | `modules` dropped | the mod loader; Codex rejects the key and runs no mod |
 | `Notification`, `DirectoryAdded`, `WorktreeCreate`, `WorktreeRemove`, `StopFailure` dropped | no Codex equivalent; the file declares only what can fire, so a `/hooks` review reviews only real hooks |
-| `onFailure` dropped from every entry | Claude's key; Codex's command-hook struct has no such field, so **every guard is fail-open on Codex** — a guard that crashes or times out lets the action through |
+| `onFailure` kept where Codex honours it | Codex 0.173.0+ reads `onFailure` (`continue`/`block`) on synchronous command hooks, so the guards keep `block` and fail closed there; it is dropped on `SessionEnd`, async hooks and unknown values, where Codex would skip the hook or reject the file. Codex 0.172.0 and older ignore the key, so the guards are fail-open on those versions |
 | `${CLAUDE_PLUGIN_ROOT}`, `timeout`, `statusMessage` kept | Codex exports the variable and accepts both fields under those names |
 | `description` added | says the file is generated and why |
 

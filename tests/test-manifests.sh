@@ -120,7 +120,14 @@ jq -e 'has("modules") | not' "$H" >/dev/null 2>&1 && ok "no modules key (Codex's
 unknown="$(jq -r 'keys[] | select(. != "description" and . != "hooks")' "$H")"
 [ -z "$unknown" ] && ok "only description and hooks at the top level" || bad "top-level key Codex rejects" "$unknown"
 jq -e '.description | type == "string" and length > 0 and test("generated|Generated")' "$H" >/dev/null 2>&1 && ok "description says the file is generated" || bad "description" "missing or does not say generated"
-[ "$(jq '[.hooks[][].hooks[] | select(has("onFailure"))] | length' "$H")" = "0" ] && ok "no hook entry carries onFailure" || bad "onFailure present" "Codex has no such field"
+# Codex 0.173.0+ honours onFailure on synchronous command hooks (openai/codex#62831); the
+# guards keep "block" so a guard that fails stops the tool, and nothing else fails closed.
+GUARD_RE='protect-other-branches\.sh|enforce-worktree-edits\.sh|guard-sensitive-files\.sh|docker-guard\.py'
+n_guards="$(jq --arg re "$GUARD_RE" '[.hooks[][].hooks[] | select(.command | test($re))] | length' "$H")"
+n_guards_block="$(jq --arg re "$GUARD_RE" '[.hooks[][].hooks[] | select((.command | test($re)) and .onFailure == "block")] | length' "$H")"
+[ "$n_guards" -gt 0 ] && [ "$n_guards" = "$n_guards_block" ] && ok "every guard wiring keeps onFailure: block ($n_guards_block of $n_guards)" || bad "a guard wiring lost onFailure: block" "$n_guards_block of $n_guards"
+[ "$(jq --arg re "$GUARD_RE" '[.hooks[][].hooks[] | select(has("onFailure") and (.command | test($re) | not))] | length' "$H")" = "0" ] && ok "no advisory hook carries onFailure" || bad "onFailure on an advisory hook" "only the guards fail closed"
+[ "$(jq '[(.hooks.SessionEnd // [])[].hooks[] | select(has("onFailure"))] + [.hooks[][].hooks[] | select(.async == true and has("onFailure"))] | length' "$H")" = "0" ] && ok "no onFailure on SessionEnd or an async hook (Codex would skip that hook)" || bad "onFailure where Codex skips the hook" "SessionEnd or async"
 for ev in $(jq -r '.hooks | keys[]' "$H"); do
   case " $CODEX_EVENTS " in *" $ev "*) ok "event $ev is one Codex supports" ;; *) bad "event $ev" "Codex has no such event" ;; esac
 done
@@ -208,7 +215,8 @@ m_root_command_placeholder() { jedit platforms/manifests.source.json 'import jso
 m_codex_hooks_path_missing() { jedit platforms/manifests.source.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["codex"]["manifest"]["hooks"]="./platforms/codex/nope.json"; json.dump(d,open(p,"w"),indent=2)'; }
 m_ext_overlay_disagree() { jedit platforms/manifests.source.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["agent_plugins"]["emit_codex_extension"]=True; d["codex"]["manifest"]["interface"]["displayName"]="Other"; json.dump(d,open(p,"w"),indent=2)'; }
 m_hooks_modules() { jedit platforms/codex/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["modules"]=["../mod/register.tsx"]; json.dump(d,open(p,"w"),indent=2)'; }
-m_hooks_onfailure() { jedit platforms/codex/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["hooks"]["PreToolUse"][0]["hooks"][0]["onFailure"]="block"; json.dump(d,open(p,"w"),indent=2)'; }
+m_hooks_onfailure() { jedit platforms/codex/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["hooks"]["SessionEnd"][0]["hooks"][0]["onFailure"]="block"; json.dump(d,open(p,"w"),indent=2)'; }
+m_hooks_guard_open() { jedit platforms/codex/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); h=[h for g in d["hooks"]["PreToolUse"] for h in g["hooks"] if "onFailure" in h]; h[0].pop("onFailure"); json.dump(d,open(p,"w"),indent=2)'; }
 m_hooks_notification() { jedit platforms/codex/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["hooks"]["Notification"]=[{"hooks":[{"type":"command","command":"bash \"${CLAUDE_PLUGIN_ROOT}\"/hooks/notify.sh"}]}]; json.dump(d,open(p,"w"),indent=2)'; }
 m_hooks_missing_script() { jedit hooks/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["hooks"]["Stop"][0]["hooks"][0]["command"]="bash \"${CLAUDE_PLUGIN_ROOT}\"/hooks/does-not-exist.sh"; json.dump(d,open(p,"w"),indent=2)'; }
 m_hooks_unknown_event() { jedit hooks/hooks.json 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["hooks"]["PreModelSwitch"]=[{"hooks":[{"type":"command","command":"bash \"${CLAUDE_PLUGIN_ROOT}\"/hooks/notify.sh"}]}]; json.dump(d,open(p,"w"),indent=2)'; }
@@ -220,7 +228,8 @@ probe_check ".codex-plugin/plugin.json pointed back at the Claude hooks file" "$
 probe_check "root mcp.json deleted" "$BM" "DRIFT: platforms/agent-plugins/mcp.json is missing" m_missing_mcp
 probe_check "plugin-version.json bumped without regenerating" "$BM" "DRIFT: platforms/agent-plugins/plugin.json" m_version_bump_unsynced
 probe_check "a modules key planted in the Codex hooks file" "$BC" "DRIFT: platforms/codex/hooks.json" m_hooks_modules
-probe_check "onFailure planted in the Codex hooks file" "$BC" "DRIFT: platforms/codex/hooks.json" m_hooks_onfailure
+probe_check "onFailure planted on SessionEnd in the Codex hooks file" "$BC" "DRIFT: platforms/codex/hooks.json" m_hooks_onfailure
+probe_check "onFailure removed from a guard in the Codex hooks file" "$BC" "DRIFT: platforms/codex/hooks.json" m_hooks_guard_open
 probe_check "a Notification event planted in the Codex hooks file" "$BC" "DRIFT: platforms/codex/hooks.json" m_hooks_notification
 
 echo "--- a bad source is refused, not rendered ---"

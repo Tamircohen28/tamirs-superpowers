@@ -73,7 +73,8 @@ Everything above is one protocol, written down once: the status vocabulary
 writes and the integrator reads, where those files live, and the record the
 `StopFailure` hook drops when a rate limit ends a Claude Code turn
 (`.dev-files/handoffs/rate-limit-<ts>.json`, carrying the `/switch-dev` command
-that resumes the work). Agent-teams sessions (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`)
+that resumes the work), and the `Interrupt` hook drops the same record as
+`interrupt-<ts>.json` when the system stops a turn mid-objective. Agent-teams sessions (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`)
 get the same checks on `TaskCompleted` and `TeammateIdle` that subagents get on
 `SubagentStop`. The full contract, including a conformance checklist another
 plugin can implement, is

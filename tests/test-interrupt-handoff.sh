@@ -46,7 +46,8 @@ mkrepo() {  # <dir> [objective-status]
   printf '{"id":"auth-system","status":"%s"}\n' "$status" > "$d/.dev-files/objectives/auth-system/objective.json"
   echo hello > "$d/a.txt"
 }
-records() { find "$1/.dev-files/handoffs" -name 'rate-limit-*.json' 2>/dev/null | sort; }
+# Both handoff hooks' records: a dedupe case must see either name.
+records() { find "$1/.dev-files/handoffs" \( -name 'rate-limit-*.json' -o -name 'interrupt-*.json' \) 2>/dev/null | sort; }
 nrec() { records "$1" | grep -c . || true; }
 reset() { rm -rf "$1/.dev-files/handoffs" "$CLAUDE_PLUGIN_DATA/handoff-notes"; }
 
@@ -71,8 +72,10 @@ printf '%s' "$out" | jq -e 'type == "object"' >/dev/null 2>&1 && ok "stdout is o
 [ "$(nrec "$REPO")" = 1 ] && ok "writes exactly one record" || bad "writes exactly one record" "found $(nrec "$REPO")"
 rec="$(records "$REPO" | tail -1)"
 if [ -n "$rec" ]; then
-  jq -e '.kind == "rate-limit-handoff" and .schema_version == 1' "$rec" >/dev/null 2>&1 \
-    && ok "record: the same kind and schema the StopFailure note uses" || bad "record: kind/schema" "$(cat "$rec")"
+  case "${rec##*/}" in interrupt-*.json) ok "record: named interrupt-<ts>.json, not rate-limit-" ;;
+    *) bad "record: named interrupt-<ts>.json, not rate-limit-" "got ${rec##*/}" ;; esac
+  jq -e '.kind == "interrupt-handoff" and .schema_version == 1' "$rec" >/dev/null 2>&1 \
+    && ok "record: kind interrupt-handoff, the StopFailure note's schema version" || bad "record: kind/schema" "$(cat "$rec")"
   jq -e '.objective == "auth-system" and .resume == "/switch-dev handoff objective=auth-system"' "$rec" >/dev/null 2>&1 \
     && ok "record: names the active objective and its resume command" || bad "record: objective/resume" "$(cat "$rec")"
   jq -e '.uncommitted == 1 and .session_id == "sess-7"' "$rec" >/dev/null 2>&1 \

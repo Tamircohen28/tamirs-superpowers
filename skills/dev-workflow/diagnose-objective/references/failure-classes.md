@@ -49,11 +49,12 @@ restating from a different angle.
 
 ### `system-interrupt-death` — high
 
-- **Rule:** as for `rate-limit-death`, but the matching record's `trigger.event` is
-  `"Interrupt"`: `hooks/interrupt-handoff.sh` wrote it because the system (not a person or
-  another session) stopped the turn mid-objective (Claude Code 2.1.335+). The record shares
-  the `rate-limit-*.json` name and `kind` so existing readers find it; `trigger` tells them
-  apart. A rate-limit record for the same branch wins.
+- **Rule:** as for `rate-limit-death`, but the matching record is
+  `.dev-files/handoffs/interrupt-*.json` (`kind: "interrupt-handoff"`):
+  `hooks/interrupt-handoff.sh` wrote it because the system (not a person or another session)
+  stopped the turn mid-objective (Claude Code 2.1.335+). A record written by 6.3.0 shared the
+  `rate-limit-*.json` name and `kind`; its `trigger.event` of `"Interrupt"` puts it in this
+  class too. A rate-limit record for the same branch wins.
 - **Evidence must show:** the record's `written_at`, `branch`, `trigger.reason` (e.g.
   `permission_denied`) and `uncommitted`; the task file.
 - **Usual cause:** the host stopped the turn — a permission denial, a rewind, or another

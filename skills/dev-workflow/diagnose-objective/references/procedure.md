@@ -18,7 +18,8 @@ map, and the `diagnosis.md` template with a worked example.
 ├── compaction/latest.md     hooks/precompact-snapshot.sh: when, trigger, branch, open
 │                            objective, uncommitted files, recent commits
 └── handoffs/rate-limit-<ts>.json  hooks/rate-limit-handoff.sh: written_at, branch,
-                             objective, uncommitted, resume, session_id
+    handoffs/interrupt-<ts>.json   objective, uncommitted, resume, session_id, trigger
+                             (interrupt-: hooks/interrupt-handoff.sh, same fields)
 ```
 
 Two things the schemas do **not** record, which shapes what the timeline can claim:

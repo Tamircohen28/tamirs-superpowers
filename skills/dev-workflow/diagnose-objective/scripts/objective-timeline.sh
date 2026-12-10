@@ -23,8 +23,9 @@
 #                                    early, or a session that died without a rate-limit record
 #   rate-limit-death                 the same, with a .dev-files/handoffs/rate-limit-*.json record
 #                                    (written by hooks/rate-limit-handoff.sh) naming this objective
-#   system-interrupt-death           the same, but the record's trigger.event is "Interrupt"
-#                                    (hooks/interrupt-handoff.sh: the system stopped the turn,
+#   system-interrupt-death           the same, with a .dev-files/handoffs/interrupt-*.json record
+#                                    (or an older rate-limit-* one whose trigger.event is "Interrupt";
+#                                    hooks/interrupt-handoff.sh: the system stopped the turn,
 #                                    e.g. permission_denied) — not a rate limit
 #   completed-without-validation     handoff says completed with an empty validation[]
 #   completed-with-failing-validation handoff says completed but a validation entry failed
@@ -40,7 +41,7 @@
 #   handoff-without-task             a handoff for a task id that has no task file
 #
 # Also read: .dev-files/compaction/latest.md (hooks/precompact-snapshot.sh) and
-# .dev-files/handoffs/rate-limit-*.json, both relative to the repo root (--repo, else git).
+# .dev-files/handoffs/{rate-limit,interrupt}-*.json, relative to the repo root (--repo, else git).
 #
 # Environment: none. Timestamps come from the files (created/updated/completed) and from
 # file mtimes where the schema records no time — a task file's mtime is its LAST change.
@@ -137,7 +138,7 @@ if [[ -f "$SNAP" ]]; then
     '{path: $p, when: $w, objective: ($o | select(. != "")), branch: ($b | select(. != ""))}')"
 fi
 
-# --- rate-limit records (written by hooks/rate-limit-handoff.sh) -------------
+# --- handoff records (hooks/rate-limit-handoff.sh, hooks/interrupt-handoff.sh) --
 
 RL_JSON='[]'
 if [[ -d "$REPO/.dev-files/handoffs" ]]; then
@@ -154,7 +155,7 @@ if [[ -d "$REPO/.dev-files/handoffs" ]]; then
       else
         jq -nc --arg p "$rel" --arg m "$(mtime_iso "$f")" '{path: $p, mtime: $m, doc: null}'
       fi
-    done < <(find "$REPO/.dev-files/handoffs" -maxdepth 1 -name 'rate-limit-*.json' -print 2>/dev/null | sort)
+    done < <(find "$REPO/.dev-files/handoffs" -maxdepth 1 \( -name 'rate-limit-*.json' -o -name 'interrupt-*.json' \) -print 2>/dev/null | sort)
     printf ']'
   )"
 fi
@@ -239,16 +240,17 @@ JQ_PROGRAM="$(cat <<'JQ'
           } end)
         })) as $T
 
-  # rate-limit records that name this objective, or name no objective but a branch of it
-  | ($ratelimits | map(select(.doc != null and (.doc.kind // "") == "rate-limit-handoff"))
+  # handoff records that name this objective, or name no objective but a branch of it
+  | ($ratelimits | map(select(.doc != null and ((.doc.kind // "") | IN("rate-limit-handoff", "interrupt-handoff"))))
      | map(select(.doc.objective == $obj.id
                   or (.doc.objective == null and .doc.branch != null
                       and (.doc.branch as $b | [$obj.integration_branch] + ($T | map(.branch) | map(select(. != null))) | index($b) != null))))
      | map({path: .path, at: (.doc.written_at // .mtime), branch: (.doc.branch // null),
             uncommitted: (.doc.uncommitted // 0), resume: (.doc.resume // null),
-            # Both handoff hooks write this record kind; `trigger` (additive) says which.
-            # An Interrupt record is a system interrupt, never proof of a rate limit.
-            interrupt: ((.doc.trigger.event // "") == "Interrupt"),
+            # An Interrupt record is a system interrupt, never proof of a rate limit. Since
+            # 6.3.1 it is interrupt-<ts>.json with kind interrupt-handoff; before, it shared
+            # the rate-limit name and kind and only `trigger` told them apart.
+            interrupt: ((.doc.kind // "") == "interrupt-handoff" or (.doc.trigger.event // "") == "Interrupt"),
             reason: (.doc.trigger.reason // null)})
      | sort_by(.at)) as $RL
 

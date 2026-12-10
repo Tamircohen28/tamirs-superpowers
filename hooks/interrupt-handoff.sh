@@ -29,9 +29,10 @@
 #     status "active"). Without one there is no resumable unit to name.
 #
 # WHAT IT LEAVES
-#   The handoff record, .dev-files/handoffs/rate-limit-<ts>.json, through
-#   lib/handoff-note.sh: the same record, message and dedupe rate-limit-handoff.sh
-#   uses, with trigger {event: "Interrupt", source, reason, via}. It lands in the
+#   The handoff record, .dev-files/handoffs/interrupt-<ts>.json (kind
+#   "interrupt-handoff"), through lib/handoff-note.sh: the same shape, message and
+#   dedupe rate-limit-handoff.sh uses, named for this event, with trigger
+#   {event: "Interrupt", source, reason, via}. It lands in the
 #   MAIN checkout's .dev-files/ (where the objective state lives) even when the
 #   turn ran in a worker worktree, and only when that workspace already exists.
 #   If StopFailure already wrote a record for this turn, none is written.

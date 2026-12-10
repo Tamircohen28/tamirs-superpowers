@@ -87,10 +87,15 @@ probe codex "an event Codex lacks in the Codex hooks file" "breaks a Codex rule"
 import json
 p="platforms/codex/hooks.json"; d=json.load(open(p)); d["hooks"]["Notification"]=[{"hooks":[{"type":"command","command":"bash \"${CLAUDE_PLUGIN_ROOT}\"/hooks/notify.sh"}]}]; json.dump(d,open(p,"w"),indent=2)
 PY'
-probe codex "onFailure (a Claude key) in the Codex hooks file" "breaks a Codex rule" \
+probe codex "onFailure: block on SessionEnd in the Codex hooks file (Codex skips that hook)" "breaks a Codex rule" \
   'python3 - <<'"'"'PY'"'"'
 import json
-p="platforms/codex/hooks.json"; d=json.load(open(p)); d["hooks"]["Stop"][0]["hooks"][0]["onFailure"]="block"; json.dump(d,open(p,"w"),indent=2)
+p="platforms/codex/hooks.json"; d=json.load(open(p)); d["hooks"]["SessionEnd"][0]["hooks"][0]["onFailure"]="block"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex "an onFailure value Codex cannot deserialize in the Codex hooks file" "breaks a Codex rule" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p="platforms/codex/hooks.json"; d=json.load(open(p)); d["hooks"]["Stop"][0]["hooks"][0]["onFailure"]="fail"; json.dump(d,open(p,"w"),indent=2)
 PY'
 probe codex "a hook naming a script the tree does not ship" "breaks a Codex rule" \
   'python3 - <<'"'"'PY'"'"'

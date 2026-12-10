@@ -42,6 +42,18 @@ mkdir -p "$HOME/.claude"
 # reach this tmpdir, but a live ownerless deletion in the middle of a suite is
 # misleading evidence when a case loses a directory.
 export SUPERPOWERS_WORKTREE_CLEANUP=0
+# The dependency install is detached too: it writes session-files/worktree-setup.log
+# after the hook has returned. A case that deleted the worktree straight away raced
+# it, and `rm -rf` failed with "Directory not empty" on session-files (CI, 2026-12-09).
+# Dependencies play no part here, so the install is off: the detached job then writes
+# one log line and exits, and settle waits for that line before a case removes anything.
+export SUPERPOWERS_WORKTREE_INSTALL_DEPS=0
+settle() {
+  local i=0
+  while [ ! -s "$1/session-files/worktree-setup.log" ] && [ "$i" -lt 100 ]; do
+    sleep 0.1; i=$((i + 1))
+  done
+}
 
 ok()  { PASS=$((PASS + 1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL + 1)); FAILED_NAMES+=("$1"); printf '  FAIL %s — %s\n' "$1" "$2"; }
@@ -122,6 +134,7 @@ judge "creation timestamp is not rewritten" "$created_at" "$(state_field sess-1 
 # ---------------------------------------------------------------------------
 echo "--- REMOVAL STICKS: the prompt hook does not rebuild ---"
 
+settle "$WT"
 git -C "$REPO" worktree remove --force "$WT"
 git -C "$REPO" branch -q -D wt/$SLUG
 judge "removal actually removed it" "no" "$(exists "$WT")"
@@ -179,6 +192,7 @@ SHELLY="$TMPROOT/shelly"
 new_repo "$SHELLY"
 out="$(run_capture "$SHELLY" "shell case" "sess-2")"
 SWT="$HOME/.session-worktrees/shelly/$(slug_for sess-2)"
+settle "$SWT"
 git -C "$SHELLY" worktree remove --force "$SWT"
 mkdir -p "$SWT/session-files"
 
@@ -194,6 +208,7 @@ SI="$TMPROOT/siproj"
 new_repo "$SI"
 run_capture "$SI" "session init case" "sess-3" >/dev/null
 SIWT="$HOME/.session-worktrees/siproj/$(slug_for sess-3)"
+settle "$SIWT"
 git -C "$SI" worktree remove --force "$SIWT"
 
 jq -n --arg cwd "$SI" --arg s "sess-3" \
@@ -235,6 +250,7 @@ else
   ok "the live worktree backfills the marker"
 fi
 
+settle "$UWT"
 git -C "$UPG" worktree remove --force "$UWT"
 out="$(run_capture "$UPG" "and again" "sess-u")"
 judge "an upgraded session's removal also sticks" "no" "$(exists "$UWT/.git")"
@@ -255,6 +271,7 @@ echo "work in progress" > "$KWT/wip.txt"
 git -C "$KWT" add wip.txt
 git -C "$KWT" -c user.email=t@e -c user.name=t commit -q -m "wip: do not lose me"
 TIP="$(git -C "$KEEP" rev-parse wt/$KSLUG)"
+settle "$KWT"
 git -C "$KEEP" worktree remove --force "$KWT"
 judge "the branch outlives its worktree" "$TIP" "$(git -C "$KEEP" rev-parse wt/$KSLUG)"
 judge "and the commit is not on the base branch" "no" \
@@ -276,6 +293,7 @@ PRN="$TMPROOT/prn"
 new_repo "$PRN"
 PWT="$HOME/.session-worktrees/prn/$(slug_for sess-p)"
 run_capture "$PRN" "fix the parser" "sess-p" >/dev/null
+settle "$PWT"
 rm -rf "$PWT"
 judge "git still registers the dead worktree" "yes" \
   "$(git -C "$PRN" worktree list --porcelain | grep -q "$PWT" && echo yes || echo no)"
@@ -293,6 +311,7 @@ SHL="$TMPROOT/shl"
 new_repo "$SHL"
 SWT="$HOME/.session-worktrees/shl/$(slug_for sess-s)"
 run_capture "$SHL" "write the plan" "sess-s" >/dev/null
+settle "$SWT"
 git -C "$SHL" worktree remove --force "$SWT"
 mkdir -p "$SWT/session-files"
 echo "my plan" > "$SWT/session-files/plan.md"
@@ -315,6 +334,7 @@ ENVFILE="$TMPROOT/claude-env"
 CLAUDE_ENV_FILE="$ENVFILE" run_capture "$ENVR" "tidy the exports" "sess-e" >/dev/null
 judge "the live worktree is exported" "yes" "$(has "$(cat "$ENVFILE")" "CLAUDE_WORKTREE_PATH=\"$EWT\"")"
 
+settle "$EWT"
 git -C "$ENVR" worktree remove --force "$EWT"
 CLAUDE_ENV_FILE="$ENVFILE" run_capture "$ENVR" "still here" "sess-e" >/dev/null
 judge "the stale export is overwritten with an empty one" "yes" \
