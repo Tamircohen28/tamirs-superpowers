@@ -25,3 +25,16 @@ Notification hook). `check-claude-dist.sh` fails a tree that carries any of them
 effort on hook/mod/MCP directory findings unless Verified status becomes available. After each
 release, read the portal's version status ([[feedback-session-wall-time]]). Supersedes the
 structural-hold notes in [[project-directory-submission-holds]].
+
+**2026-12-10 — manifest fields and icon (6.3.2).** The portal refused the edition on
+"Config file fields outside the allowed list accepted only from Verified organizations":
+for an unverified org, `plugin.json` may hold only fields Claude Code reads plus
+`categories`/`tags`/`contributors`/`_comment`/`$comment`. Warnings named 3 unrecognized
+fields (the listing links) and 2 "from another tool's manifest" (most likely `displayName`
+and `engines`; the portal's expanded list was not read). The earlier "listing fields, no
+action needed" verdict no longer holds. 6.3.2's build keeps `MANIFEST_KEEP` only and moves
+the icon to `.claude-plugin/icon.png`. A second blocking finding ("Scripts the validator
+couldn't follow") dates from the original submission, when the edition still had commands;
+the portal says a new commit may not clear it, and if refused again the fix is to **withdraw
+the submission under Settings and submit again** — a portal action only the user can take.
+

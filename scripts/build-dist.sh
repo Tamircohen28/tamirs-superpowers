@@ -213,21 +213,38 @@ done
 cp -L "$SRC/$README_SRC" "$OUT/README.md"
 
 # The directory's lite build: a manifest with no hooks, MCP server, settings command, mod
-# types or user options (each is refused from an unverified organization). Written with
-# ensure_ascii=False so the description's em dashes stay readable.
+# types or user options (each is refused from an unverified organization). Since 2026-12-10
+# the directory also refuses, from an unverified organization, every manifest field outside
+# its allowed list: so the copy keeps only MANIFEST_KEEP, in the source's order. That drops
+# the listing links (documentationUrl, supportUrl, privacyPolicyUrl, which Claude Code does
+# not read), displayName and engines (reported as fields from another tool's manifest), and
+# defaultEnabled (true is the default). The icon is the one listing field kept, at the place
+# the directory asks for: .claude-plugin/icon.png. Written with ensure_ascii=False so the
+# description's em dashes stay readable.
 if [[ "$TARGET" == "claude" && -f "$OUT/.claude-plugin/plugin.json" ]]; then
   python3 - "$OUT/.claude-plugin/plugin.json" <<'PY'
 import json, sys
 p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
-for k in ("hooks", "mcpServers", "settings", "types", "userConfig", "lspServers", "monitors"):
-    d.pop(k, None)
+MANIFEST_KEEP = ("name", "version", "description", "author", "homepage", "repository",
+                 "license", "keywords", "icon", "skills", "agents", "outputStyles")
+d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
 # Only the skill folders this edition ships: a named folder that is absent is a load
 # failure, which the directory reports as part of the plugin it could not read.
 import os
 root = os.path.dirname(os.path.dirname(p))
 if isinstance(d.get("skills"), list):
     d["skills"] = [s for s in d["skills"] if os.path.isdir(os.path.join(root, s))]
+# The source keeps its icon in listing/ (the marketplace copy names it there); the
+# directory reads it from .claude-plugin/icon.png.
+src_icon = os.path.join(root, "listing", "icon.png")
+if os.path.isfile(src_icon):
+    os.replace(src_icon, os.path.join(root, ".claude-plugin", "icon.png"))
+    try:
+        os.rmdir(os.path.join(root, "listing"))
+    except OSError:
+        pass
+    d["icon"] = "./.claude-plugin/icon.png"
 open(p, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 PY
   # Frontmatter, cut to what the directory accepts from an unverified organization: an

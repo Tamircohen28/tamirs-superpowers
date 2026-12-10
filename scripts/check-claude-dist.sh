@@ -66,9 +66,14 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
   for k in name version description author license; do
     jq -e --arg k "$k" '.[$k] != null and .[$k] != ""' "$M" >/dev/null 2>&1 && ok "plugin.json has $k" || bad "plugin.json lacks $k"
   done
-  for k in privacyPolicyUrl documentationUrl supportUrl; do
-    if jq -e --arg k "$k" '.[$k] | type == "string" and startswith("https://")' "$M" >/dev/null 2>&1; then ok "plugin.json $k is an https URL"; else bad "plugin.json $k missing or not https"; fi
-  done
+  # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
+  # field outside its allowed list ("Config file fields outside the allowed list accepted
+  # only from Verified organizations"): the fields Claude Code reads, plus categories, tags,
+  # contributors, _comment and $comment. The listing links (documentationUrl, supportUrl,
+  # privacyPolicyUrl) were reported as unrecognized, displayName and engines as fields from
+  # another tool's manifest. The build keeps this set and nothing else.
+  extra="$(jq -r 'keys[] | select(IN("name","version","description","author","homepage","repository","license","keywords","icon","skills","agents","outputStyles","categories","tags","contributors","_comment","$comment") | not)' "$M" 2>/dev/null | tr '\n' ' ')"
+  [[ -z "$extra" ]] && ok "plugin.json carries only fields on the directory's allowed list" || bad "plugin.json field(s) outside the allowed list (refused from an unverified organization)" "$extra"
   types="$(jq -r '.types // empty' "$M")"
   if [[ -n "$types" ]]; then
     [[ -f "$DIST/${types#./}" ]] && ok "types file $types exists" || bad "types file $types missing"
@@ -94,21 +99,22 @@ else
 fi
 [[ -f "$DIST/PRIVACY.md" ]] && ok "PRIVACY.md present" || bad "PRIVACY.md missing"
 # The scanner holds every script that can "reach" an image as running unread code
-# (UNREAD_ASSET_REFERENCED), and what counts as reaching has widened per validation (4.11.1:
-# every script naming the manifest's folder; 4.11.2: none, with the icon in a folder of its
-# own; 4.11.3: fourteen). The directory's pre-submission checklist requires an icon in
-# plugin.json, so the icon ships, alone, in listing/ (a folder nothing else names), and no
-# other image or font ships.
-imgs="$(find "$DIST" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.ico' -o -iname '*.bmp' -o -iname '*.svg' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.ttf' -o -iname '*.otf' \) ! -path "$DIST/listing/icon.png" | head -3)"
-[[ -z "$imgs" ]] && ok "no image or font ships besides listing/icon.png" || bad "image or font file beyond the listing icon" "$(echo "$imgs" | tr '\n' ' ')"
+# (UNREAD_ASSET_REFERENCED), and what counts as reaching widened per validation while the
+# edition shipped scripts (4.11.1: every script naming the manifest's folder). The edition
+# ships no script now, and the directory asks for the icon at .claude-plugin/icon.png
+# ("Icon isn't at .claude-plugin/icon.png", 2026-12-10), so it ships there, and no other
+# image or font ships.
+ICON_PATH=".claude-plugin/icon.png"
+imgs="$(find "$DIST" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.ico' -o -iname '*.bmp' -o -iname '*.svg' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.ttf' -o -iname '*.otf' \) ! -path "$DIST/$ICON_PATH" | head -3)"
+[[ -z "$imgs" ]] && ok "no image or font ships besides $ICON_PATH" || bad "image or font file beyond the listing icon" "$(echo "$imgs" | tr '\n' ' ')"
 ICON="$(jq -r '.icon // empty' "$M" 2>/dev/null)"
-if [[ "$ICON" == "./listing/icon.png" && -f "$DIST/listing/icon.png" ]]; then
-  dims="$(file "$DIST/listing/icon.png" | grep -oE '[0-9]+ x [0-9]+' | head -1)"
-  sz="$(wc -c < "$DIST/listing/icon.png")"
+if [[ "$ICON" == "./$ICON_PATH" && -f "$DIST/$ICON_PATH" ]]; then
+  dims="$(file "$DIST/$ICON_PATH" | grep -oE '[0-9]+ x [0-9]+' | head -1)"
+  sz="$(wc -c < "$DIST/$ICON_PATH")"
   w="${dims%% x *}"; h="${dims##* x }"
   if [[ "$w" == "$h" && "${w:-0}" -ge 512 && "${w:-0}" -le 2048 && "$sz" -lt 2097152 ]]; then ok "icon is a square PNG ($dims, $sz bytes)"; else bad "icon must be square, 512-2048 px, under 2 MB" "$dims, $sz bytes"; fi
 else
-  bad "manifest must name ./listing/icon.png and the file must ship" "icon=${ICON:-none}"
+  bad "manifest must name ./$ICON_PATH and the file must ship" "icon=${ICON:-none}"
 fi
 jq -e 'has("$schema") | not' "$M" >/dev/null 2>&1 && ok "plugin.json carries no \$schema URL (a URL beside a credential name reads as a send)" || bad "plugin.json has a \$schema URL; drop it"
 for gone in CHANGELOG.md docs/engineering docs/changelog AGENTS.md Makefile; do
