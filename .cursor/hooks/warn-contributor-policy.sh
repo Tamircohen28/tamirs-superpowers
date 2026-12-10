@@ -14,17 +14,17 @@ fi
 
 msg=""
 
-if printf '%s' "$command" | grep -qiE 'git[[:space:]]+push[[:space:]]+.*(--force|-f)([[:space:]]|$)|git[[:space:]]+push[[:space:]]+--force-with-lease'; then
-  if printf '%s' "$command" | grep -qiE 'master|main'; then
+if grep -qiE 'git[[:space:]]+push[[:space:]]+.*(--force|-f)([[:space:]]|$)|git[[:space:]]+push[[:space:]]+--force-with-lease' <<<"$command"; then
+  if grep -qiE 'master|main' <<<"$command"; then
     msg="Do not force-push to master/main in this repo — open a PR instead (AGENTS.md)."
   fi
 fi
 
-if [ -z "$msg" ] && printf '%s' "$command" | grep -qiE 'runs-on:[[:space:]]*(\[.*)?self-hosted|runs-on:[[:space:]]*\[self-hosted|self-hosted.*linux|\[self-hosted'; then
+if [ -z "$msg" ] && grep -qiE 'runs-on:[[:space:]]*(\[.*)?self-hosted|runs-on:[[:space:]]*\[self-hosted|self-hosted.*linux|\[self-hosted' <<<"$command"; then
   msg="Hard constraint: never add runs-on self-hosted — this public/plugin repo stays on ubuntu-latest."
 fi
 
-if [ -z "$msg" ] && printf '%s' "$command" | grep -qiE 'gh[[:space:]]+pr[[:space:]]+merge.*(--admin)?.*master|git[[:space:]]+push[[:space:]]+.*HEAD:master'; then
+if [ -z "$msg" ] && grep -qiE 'gh[[:space:]]+pr[[:space:]]+merge.*(--admin)?.*master|git[[:space:]]+push[[:space:]]+.*HEAD:master' <<<"$command"; then
   msg="Never commit or push directly to master — use a feature branch + PR."
 fi
 

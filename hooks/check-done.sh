@@ -91,7 +91,7 @@ repo="$(basename "$root")"
 # available here.
 ci_system=""
 if [ -d "$root/.github/workflows" ] \
-   && find "$root/.github/workflows" \( -name '*.yml' -o -name '*.yaml' \) 2>/dev/null | grep -q .; then
+   && grep -q . < <(find "$root/.github/workflows" \( -name '*.yml' -o -name '*.yaml' \) 2>/dev/null); then
   ci_system="GitHub Actions"
 elif [ -f "$root/.gitlab-ci.yml" ];        then ci_system="GitLab CI"
 elif [ -d "$root/.circleci" ];             then ci_system="CircleCI"

@@ -107,7 +107,7 @@ CURRENT_LABELS="$(gh issue view "$ISSUE" --json labels --jq '.labels[].name' | g
 for lbl in $CURRENT_LABELS; do
   gh issue edit "$ISSUE" --remove-label "$lbl" 2>/dev/null || true
 done
-if ! gh label list --json name --jq '.[].name' | grep -qx "$TARGET_LABEL"; then
+if ! grep -qx "$TARGET_LABEL" < <(gh label list --json name --jq '.[].name'); then
   gh label create "$TARGET_LABEL" --description "Agent platform ownership" --color "1D76DB" 2>/dev/null || true
 fi
 gh issue edit "$ISSUE" --add-label "$TARGET_LABEL"

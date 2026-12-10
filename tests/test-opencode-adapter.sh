@@ -117,7 +117,7 @@ leaked=()
 while IFS= read -r p; do
   [ -n "$p" ] || continue
   [ -d "$ROOT/$p" ] || continue
-  if find "$ROOT/$p" -path '*/_contract/*' -name SKILL.md -print -quit | grep -q .; then
+  if grep -q . < <(find "$ROOT/$p" -path '*/_contract/*' -name SKILL.md -print -quit); then
     leaked+=("$p")
   fi
 done < <(jq -r '.skills[]? | select(startswith("http") | not)' "$CONFIG")
@@ -198,7 +198,7 @@ for f in "$SRC"/*.md; do
   grep -qE '^    effect: deny$' "$DEST/$b" || nodeny+=("$b")
   rules="$(awk 'NR==1&&/^---/{fm=1;next} fm&&/^---/{exit} fm{print}' "$DEST/$b" | tr '\n' ' ')"
   for act in $UNGRANTABLE; do
-    printf '%s' "$rules" | grep -qE "action: $act +resource: \"\*\" +effect: deny" \
+    grep -qE "action: $act +resource: \"\*\" +effect: deny" <<<"$rules" \
       || nodeny_ungrantable+=("$b:$act")
   done
 done
@@ -404,7 +404,7 @@ if [ -n "$oc_ver" ] && [ -n "$oc_floor" ] && [ "$(printf '%s\n%s\n' "$oc_floor" 
     for f in "$DEST"/*.md; do
       [ -e "$f" ] || continue
       a="$(basename "${f%.md}")"
-      printf '%s\n' "$loaded" | grep -qx "$a" || loadfail+=("$a")
+      grep -qx "$a" <<<"$loaded" || loadfail+=("$a")
     done
     if [ "${#loadfail[@]}" -eq 0 ]; then
       ok "every generated adapter loads in OpenCode (debug agents)"

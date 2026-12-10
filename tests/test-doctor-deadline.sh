@@ -57,7 +57,7 @@ env -i PATH="$T/bin:$T/sys" HOME="$T/home" TMPDIR="$T/tmp" LANG=C DOCTOR_PROBE_S
 end=$(date +%s)
 elapsed=$((end - start))
 OUT="$(cat "$T/doctor.out")"
-has() { printf '%s\n' "$1" | grep -qF -- "$2" && echo yes || echo no; }
+has() { grep -qF -- "$2" <<<"$1" && echo yes || echo no; }
 
 judge "doctor finishes well before the hung CLIs would (elapsed ${elapsed}s < 30s)" yes \
   "$([ "$elapsed" -lt 30 ] && echo yes || echo no)"

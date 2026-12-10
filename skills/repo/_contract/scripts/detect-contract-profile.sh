@@ -76,7 +76,7 @@ HAS_CANONICAL_VERSION=0
 # --- CI: which system, if any ------------------------------------------------
 CI_SYSTEM=none
 if [[ -d "$ROOT/.github/workflows" ]] \
-   && find "$ROOT/.github/workflows" \( -name '*.yml' -o -name '*.yaml' \) 2>/dev/null | grep -q .; then
+   && grep -q . < <(find "$ROOT/.github/workflows" \( -name '*.yml' -o -name '*.yaml' \) 2>/dev/null); then
   CI_SYSTEM=github_actions
 elif [[ -f "$ROOT/.gitlab-ci.yml" ]];                then CI_SYSTEM=gitlab_ci
 elif [[ -d "$ROOT/.circleci" ]];                     then CI_SYSTEM=circleci
@@ -91,7 +91,7 @@ HAS_CI=0
 # --- release model -----------------------------------------------------------
 HAS_RELEASE_TAGS=0
 if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  git -C "$ROOT" tag -l 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null | grep -q . && HAS_RELEASE_TAGS=1
+  grep -q . < <(git -C "$ROOT" tag -l 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null) && HAS_RELEASE_TAGS=1
 fi
 HAS_RELEASE_MODEL=0
 (( HAS_RELEASE_TAGS == 1 || MANIFEST_COUNT > 0 )) && HAS_RELEASE_MODEL=1

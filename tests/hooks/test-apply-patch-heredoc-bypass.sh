@@ -157,7 +157,7 @@ two_heredoc_targets="$(raw_targets Bash "$(jq -n --arg c "$two_heredocs" '{comma
 judge "two heredocs on one command line: only the apply_patch segment's OWN body is a target" \
   "$(raw_targets apply_patch "$(tool_call_input "$real_patch")")" "$two_heredoc_targets"
 judge "two heredocs on one command line: the decoy's file (yarn.lock) is NOT reported" no \
-  "$(printf '%s' "$two_heredoc_targets" | grep -q 'yarn\.lock' && echo yes || echo no)"
+  "$(grep -q 'yarn\.lock' <<<"$two_heredoc_targets" && echo yes || echo no)"
 judge "two heredocs on one command line: apply_patch's real target (package-lock.json) is DENIED" deny \
   "$(run_guard Bash "$(jq -n --arg c "$two_heredocs" '{command:$c}')")"
 
@@ -193,7 +193,7 @@ section "authoritative marker constants (codex-rs/apply-patch/src/parser.rs:37-4
 # The real fixture from codex-rs/core/src/tools/events.rs.
 real_fixture=$'*** Begin Patch\n*** Add File: out/dest.txt\n+after\n*** End Patch'
 judge "the real codex-rs events.rs fixture (Add File: out/dest.txt) is a TARGET" yes \
-  "$(printf '%s' "$(raw_targets apply_patch "$(tool_call_input "$real_fixture")")" | grep -q $'^TARGET\t.*/out/dest\\.txt\t' && echo yes || echo no)"
+  "$(grep -q $'^TARGET\t.*/out/dest\\.txt\t' < <(printf '%s' "$(raw_targets apply_patch "$(tool_call_input "$real_fixture")")") && echo yes || echo no)"
 
 # Leading whitespace before "***" and trailing whitespace at line-end, around
 # an otherwise ordinary marker line, are tolerated.
@@ -204,14 +204,14 @@ judge "leading/trailing whitespace around a marker line is tolerated" deny \
 # Filenames are greedy to end-of-line and may contain spaces.
 spaced=$'*** Begin Patch\n*** Add File: src/components/ui/my file.tsx\n+x\n*** End Patch'
 judge "a filename containing spaces is captured whole, not truncated at the first space" yes \
-  "$(printf '%s' "$(raw_targets apply_patch "$(tool_call_input "$spaced")")" | grep -q $'my file\\.tsx\t' && echo yes || echo no)"
+  "$(grep -q $'my file\\.tsx\t' < <(printf '%s' "$(raw_targets apply_patch "$(tool_call_input "$spaced")")") && echo yes || echo no)"
 
 # An optional "*** Environment ID: <id>" line may follow Begin Patch and is
 # NOT a file target — only the real Update File line after it is.
 with_env_id=$'*** Begin Patch\n*** Environment ID: abc-123\n*** Update File: yarn.lock\n@@\n-old\n+new\n*** End Patch'
 env_id_targets="$(raw_targets apply_patch "$(tool_call_input "$with_env_id")")"
 judge "an Environment ID line is not itself reported as a target" no \
-  "$(printf '%s' "$env_id_targets" | grep -q -i 'environment' && echo yes || echo no)"
+  "$(grep -q -i 'environment' <<<"$env_id_targets" && echo yes || echo no)"
 judge "…and the real Update File line after it is still reported" deny \
   "$(run_guard apply_patch "$(tool_call_input "$with_env_id")")"
 

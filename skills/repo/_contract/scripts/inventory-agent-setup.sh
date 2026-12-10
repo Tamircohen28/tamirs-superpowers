@@ -135,7 +135,7 @@ if [[ -f "$ROOT/package.json" ]] && grep -qE '"agent:check"|"agent:rules"' "$ROO
   has_agent_check=true
 fi
 has_ci=false
-if [[ -d "$ROOT/.github/workflows" ]] && find "$ROOT/.github/workflows" -name '*.yml' -print -quit | grep -q .; then
+if [[ -d "$ROOT/.github/workflows" ]] && grep -q . < <(find "$ROOT/.github/workflows" -name '*.yml' -print -quit); then
   has_ci=true
 fi
 

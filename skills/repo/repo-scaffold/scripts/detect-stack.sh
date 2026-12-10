@@ -124,16 +124,16 @@ detect_from_files() {
 # --- description signals (a guess, and labelled as one) ----------------------
 detect_from_description() {
   local d="$1"
-  if echo "$d" | grep -qE '\b(plugin|agent-kit|marketplace|claude code plugin|skills distribution)\b'; then
+  if grep -qE '\b(plugin|agent-kit|marketplace|claude code plugin|skills distribution)\b' <<<"$d"; then
     STACK="plugin-hint"; return 0
   fi
-  if echo "$d" | grep -qE '\b(next\.?js|nextjs|vercel)\b'; then STACK="nextjs"; LANGUAGE="javascript"; return 0; fi
-  if echo "$d" | grep -qE '\b(react|vue|angular|vite|frontend|tailwind)\b'; then STACK="node"; LANGUAGE="javascript"; return 0; fi
-  if echo "$d" | grep -qE '\b(python|fastapi|flask|django|poetry|uvicorn|pydantic|pandas|numpy)\b'; then STACK="python"; LANGUAGE="python"; return 0; fi
-  if echo "$d" | grep -qE '\b(swift|swiftui|macos|xcode|ios)\b'; then STACK="swift"; LANGUAGE="swift"; return 0; fi
-  if echo "$d" | grep -qE '\b(go|golang)\b'; then STACK="generic"; LANGUAGE="go"; return 0; fi
-  if echo "$d" | grep -qE '\b(rust|cargo)\b'; then STACK="generic"; LANGUAGE="rust"; return 0; fi
-  if echo "$d" | grep -qE '\b(node|express|npm|typescript)\b'; then STACK="node"; LANGUAGE="typescript"; return 0; fi
+  if grep -qE '\b(next\.?js|nextjs|vercel)\b' <<<"$d"; then STACK="nextjs"; LANGUAGE="javascript"; return 0; fi
+  if grep -qE '\b(react|vue|angular|vite|frontend|tailwind)\b' <<<"$d"; then STACK="node"; LANGUAGE="javascript"; return 0; fi
+  if grep -qE '\b(python|fastapi|flask|django|poetry|uvicorn|pydantic|pandas|numpy)\b' <<<"$d"; then STACK="python"; LANGUAGE="python"; return 0; fi
+  if grep -qE '\b(swift|swiftui|macos|xcode|ios)\b' <<<"$d"; then STACK="swift"; LANGUAGE="swift"; return 0; fi
+  if grep -qE '\b(go|golang)\b' <<<"$d"; then STACK="generic"; LANGUAGE="go"; return 0; fi
+  if grep -qE '\b(rust|cargo)\b' <<<"$d"; then STACK="generic"; LANGUAGE="rust"; return 0; fi
+  if grep -qE '\b(node|express|npm|typescript)\b' <<<"$d"; then STACK="node"; LANGUAGE="typescript"; return 0; fi
   return 1
 }
 

@@ -91,8 +91,8 @@ if [[ "$status" -ne 0 ]]; then
   # only one) cannot be patched in place, so it is replaced by the canonical sentence —
   # a fix that still lacked a count would leave the next check in drift.
   fixed="$(printf '%s' "$DESC" | sed -E "s/[0-9]+ skills/$skills skills/; s/[0-9]+ (specialist |role-based )?agents/$agents \\1agents/")"
-  if ! printf '%s' "$fixed" | grep -qE "(^|[^0-9])$skills skills" \
-     || ! printf '%s' "$fixed" | grep -qE "(^|[^0-9])$agents (specialist |role-based )?agents"; then
+  if ! grep -qE "(^|[^0-9])$skills skills" <<<"$fixed" \
+     || ! grep -qE "(^|[^0-9])$agents (specialist |role-based )?agents" <<<"$fixed"; then
     fixed="$canonical"
   fi
   if [[ "$FIX" == true ]]; then

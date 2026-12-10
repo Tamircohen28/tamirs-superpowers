@@ -21,7 +21,7 @@ prompt="$(echo "$input" | jq -r '.prompt // empty')"
 
 MSG="⚠ Large-scope mandate detected. To avoid context/token-limit failures: decompose into bounded sub-tasks, write large outputs incrementally to separate files (outline first, then <400-line sections), and delegate heavy reads to scoped sub-agents rather than reading whole repos in the main thread."
 
-if echo "$prompt" | grep -qiE 'complete everything|transform .* (into|to)|all open .*(pr|pull request)|portfolio-grade|merge all|do everything|entire (repo|codebase|roadmap)'; then
+if grep -qiE 'complete everything|transform .* (into|to)|all open .*(pr|pull request)|portfolio-grade|merge all|do everything|entire (repo|codebase|roadmap)' <<<"$prompt"; then
   if [ "${HOOK_PLATFORM:-claude}" = "cursor" ]; then
     cursor_prompt_pass "$MSG"
   fi

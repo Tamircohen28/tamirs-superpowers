@@ -157,7 +157,7 @@ jq -e '.messaging.posted == false and (.messaging.reason | test("no socket exist
   && ok "record: posted false, reason says the socket is absent" || bad "record: absent-socket reason" "$(jq -c .messaging "$rec")"
 jq -e --arg s "$TMPROOT/no-such.sock" '.messaging.socket == $s' "$rec" >/dev/null 2>&1 \
   && ok "record: names the socket path a reader could post to" || bad "record: names the socket path" "$(jq -c .messaging "$rec")"
-if grep -q 'tok-SECRET-9f1' "$rec" || printf '%s' "$out" | grep -q 'tok-SECRET-9f1'; then
+if grep -q 'tok-SECRET-9f1' "$rec" || grep -q 'tok-SECRET-9f1' <<<"$out"; then
   bad "the token never reaches the record or stdout" "token found"
 else ok "the token never reaches the record or stdout"; fi
 

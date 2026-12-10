@@ -84,7 +84,7 @@ handoff_id=""
 case "$task_id" in
   task-[0-9][0-9][0-9]) handoff_id="$task_id" ;;
   *)
-    if printf '%s' "$task_id" | grep -Eq '^[0-9]{1,3}$'; then
+    if grep -Eq '^[0-9]{1,3}$' <<<"$task_id"; then
       handoff_id="$(printf 'task-%03d' "$((10#$task_id))")"
     fi
     ;;

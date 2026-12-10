@@ -214,7 +214,7 @@ done
 stale=""
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
-  printf '%s' "$hit" | grep -qF "$manifest_version" && continue
+  grep -qF "$manifest_version" <<<"$hit" && continue
   stale="$stale
     $hit"
 done < <(grep -rnoE 'v?[0-9]+\.[0-9]+\.[0-9]+' README.md docs/user/install/*.md 2>/dev/null \

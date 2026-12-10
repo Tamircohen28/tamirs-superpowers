@@ -10,7 +10,7 @@ source "${SCRIPT_DIR}/lib/hook-output.sh"
 input="$(hook_read_stdin)"
 prompt="$(echo "$input" | jq -r '.prompt // empty')"
 
-if echo "$prompt" | grep -qE '^\s*/(goal|login)\b'; then
+if grep -qE '^\s*/(goal|login)\b' <<<"$prompt"; then
   cat <<'EOF'
 {
   "hookSpecificOutput": {

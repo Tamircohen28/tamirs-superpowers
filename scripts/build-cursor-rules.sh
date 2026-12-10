@@ -154,7 +154,7 @@ for key in "${manual[@]:-}"; do
   if [[ ! -f "$mf" ]]; then
     echo "ERROR: manual adapter .cursor/rules/$key.mdc is listed in $MAP_REL but does not exist" >&2
     fail=1
-  elif ! head -1 "$mf" | grep -q '^---[[:space:]]*$'; then
+  elif ! grep -q '^---[[:space:]]*$' < <(head -1 "$mf"); then
     echo "ERROR: manual adapter .cursor/rules/$key.mdc does not open with YAML frontmatter" >&2
     fail=1
   elif grep -q 'GENERATED FILE — DO NOT EDIT' "$mf"; then

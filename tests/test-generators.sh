@@ -142,7 +142,7 @@ nofm=""
 nopointer=""
 while IFS= read -r key; do
   f="$ROOT/.cursor/rules/$key.mdc"
-  head -1 "$f" | grep -q '^---' || nofm="$nofm $key"
+  grep -q '^---' < <(head -1 "$f") || nofm="$nofm $key"
   grep -q 'GENERATED FILE — DO NOT EDIT' "$f" || nogen="$nogen $key"
   grep -q "Canonical rule: \`rules/dev/$key.md\`" "$f" || nopointer="$nopointer $key"
 done < <(jq -r '.rules | to_entries[] | select(.value.manual != true) | .key' "$MAP")
@@ -204,7 +204,7 @@ done
 
 nomarker=""
 for t in "$ROOT"/.codex/agents/*.toml; do
-  head -1 "$t" | grep -q '^# GENERATED FILE — DO NOT EDIT' || nomarker="$nomarker $(basename "$t")"
+  grep -q '^# GENERATED FILE — DO NOT EDIT' < <(head -1 "$t") || nomarker="$nomarker $(basename "$t")"
 done
 assert "every .toml opens with the generated-file comment" "no marker:$nomarker" test -z "$nomarker"
 
@@ -220,7 +220,7 @@ wrong=""
 for f in "$ROOT"/agents/*.md; do
   base="$(basename "$f" .md)"
   tools="$(awk 'NR==1{next} /^---/{exit} /^tools:[[:space:]]*/{sub(/^tools:[[:space:]]*/,""); print; exit}' "$f")"
-  has_shell=no; printf '%s\n' "$tools" | tr ',' '\n' | tr -d ' ' | grep -qi '^bash$' && has_shell=yes
+  has_shell=no; grep -qi '^bash$' < <(printf '%s\n' "$tools" | tr ',' '\n' | tr -d ' ') && has_shell=yes
   reduced=no; grep -q '^shell_tool = false$' "$ROOT/.codex/agents/$base.toml" && reduced=yes
   if [ -n "$tools" ] && [ "$has_shell" = no ] && [ "$reduced" = no ]; then wrong="$wrong $base(no-bash,not-reduced)"; fi
   if [ "$has_shell" = yes ] && [ "$reduced" = yes ]; then wrong="$wrong $base(bash,reduced)"; fi

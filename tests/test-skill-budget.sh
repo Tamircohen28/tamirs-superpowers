@@ -57,7 +57,7 @@ for key in measured_on measured_at; do
     "$(jq -r --arg k "$key" '(.[$k] | type == "string") and ((.[$k] | length) > 0)' "$BUDGET")"
 done
 judge "budget.measured_at is an ISO date" yes \
-  "$(if jq -r '.measured_at' "$BUDGET" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then echo yes; else echo no; fi)"
+  "$(if grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' < <(jq -r '.measured_at' "$BUDGET"); then echo yes; else echo no; fi)"
 judge "budget.ceiling is not below the committed baseline" true \
   "$(jq -r '.ceiling >= .always_on_tokens' "$BUDGET")"
 judge "a ceiling above the 2,000-token marketplace highlight carries a note saying why" yes \
@@ -273,7 +273,7 @@ if [ "$(has "$tree_out" "skills-ref: SKIP (offline)")" = yes ]; then
 else
   judge "every shipped skill passes skills-ref (modulo documented divergences)" 0 "$tree_rc"
   judge "the run ends with the machine-readable summary line" yes \
-    "$(if printf '%s\n' "$tree_out" | grep -qE '^skills-ref: [0-9]+ skills, [0-9]+ ok, [0-9]+ with known divergences, 0 failed$'; then echo yes; else echo no; fi)"
+    "$(if grep -qE '^skills-ref: [0-9]+ skills, [0-9]+ ok, [0-9]+ with known divergences, 0 failed$' <<<"$tree_out"; then echo yes; else echo no; fi)"
   n_skills="$(printf '%s\n' "$tree_out" | sed -nE 's/^skills-ref: ([0-9]+) skills,.*/\1/p')"
   n_tree="$(find "$REPO_ROOT/skills" -mindepth 3 -maxdepth 3 -name SKILL.md -not -path '*/_contract/*' -not -path '*/fixtures/*' | wc -l | tr -d ' ')"
   judge "the validator saw every shipped skill" "$n_tree" "$n_skills"

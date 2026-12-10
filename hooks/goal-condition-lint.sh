@@ -131,7 +131,7 @@ if [ -z "$prompt" ]; then
 fi
 
 # Not a /goal invocation at all -> silent pass.
-printf '%s' "$prompt" | grep -qiE '^[[:space:]]*/goal([[:space:]]|$)' || pass_silently
+grep -qiE '^[[:space:]]*/goal([[:space:]]|$)' <<<"$prompt" || pass_silently
 
 # Everything after the command word, trimmed.
 #
@@ -151,7 +151,7 @@ case "$(printf '%s' "$condition" | tr '[:upper:]' '[:lower:]')" in
 esac
 
 # Explicit override: user has seen the objection and wants it anyway.
-if printf '%s' "$condition" | grep -qiE '^force:'; then pass_silently; fi
+if grep -qiE '^force:' <<<"$condition"; then pass_silently; fi
 
 lower="$(printf '%s' "$condition" | tr '[:upper:]' '[:lower:]')"
 
@@ -163,19 +163,19 @@ NEVER_STOP=''
 # An earlier revision matched `ask` and would have erased that prompt — a
 # legitimate workflow lost to a pattern that has nothing to do with the
 # invariant this matcher enforces (Codex review, PR #102).
-if printf '%s' "$lower" | grep -qE "do( not|n'?t) (yield|stop|halt|pause)|never (yield|stop|halt)|without (stopping|yielding|pausing)|keep going until (everything|all|it'?s all)"; then
+if grep -qE "do( not|n'?t) (yield|stop|halt|pause)|never (yield|stop|halt)|without (stopping|yielding|pausing)|keep going until (everything|all|it'?s all)" <<<"$lower"; then
   NEVER_STOP=1
 fi
 
 # --- Pattern 2: unbounded scope with no external-gate carve-out --------------
 UNBOUNDED=''
-if printf '%s' "$lower" | grep -qE "(all|every|any) (of the )?(the )?(remaining|outstanding|open|left ?over|pending) (work|tasks?|items?|things?)|everything (thats? )?(left|remaining|open|pending)|complete everything|finish everything|all remain"; then
+if grep -qE "(all|every|any) (of the )?(the )?(remaining|outstanding|open|left ?over|pending) (work|tasks?|items?|things?)|everything (thats? )?(left|remaining|open|pending)|complete everything|finish everything|all remain" <<<"$lower"; then
   UNBOUNDED=1
 fi
 
 # A carve-out makes an unbounded scope terminate: external blockers become an
 # accepted end state rather than an outstanding item.
-if [ -n "$UNBOUNDED" ] && printf '%s' "$lower" | grep -qE "exclud|except|other than|apart from|unless blocked|not blocked|skip(ping)? (anything|what) ?(is )?blocked|report (anything|what) ?(is )?blocked|stop and report|that (i|you) can|within (my|your) control|actionable"; then
+if [ -n "$UNBOUNDED" ] && grep -qE "exclud|except|other than|apart from|unless blocked|not blocked|skip(ping)? (anything|what) ?(is )?blocked|report (anything|what) ?(is )?blocked|stop and report|that (i|you) can|within (my|your) control|actionable" <<<"$lower"; then
   UNBOUNDED=''
 fi
 

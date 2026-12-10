@@ -54,7 +54,7 @@ run_on(){ printf '%s' "$2" | CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 bash "$1" 2>
 run_off(){ printf '%s' "$2" | env -u CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS bash "$1" 2>/dev/null; }
 ctx(){ printf '%s' "$1" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null; }
 is_silent(){ printf '%s' "$1" | jq -e '. == {}' >/dev/null 2>&1; }
-one_object(){ printf '%s' "$1" | jq -s 'length == 1 and (.[0] | type) == "object"' 2>/dev/null | grep -q true; }
+one_object(){ grep -q true < <(printf '%s' "$1" | jq -s 'length == 1 and (.[0] | type) == "object"' 2>/dev/null); }
 mkobj(){ local d="$1"; mkdir -p "$d/.dev-files/objectives/auth-system/handoffs" "$d/.dev-files/objectives/auth-system/tasks"; git -C "$d" init -q; git -C "$d" config user.email t@example.invalid; git -C "$d" config user.name t; git -C "$d" commit -q --allow-empty -m init; printf '{"id":"auth-system","status":"active"}\n' > "$d/.dev-files/objectives/auth-system/objective.json"; }
 mktask(){ # <objdir> <id> <status>
   jq -n --arg id "$2" --arg st "$3" '{schema_version:1,id:$id,objective_id:"auth-system",role:"implementer",depends_on:[],scope:["src/**"],validation_tier:"worker",status:$st}' \

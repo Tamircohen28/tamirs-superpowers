@@ -204,8 +204,8 @@ denies() {
 matches() {
   local m="$1" tool="$2"
   [ -z "$m" ] || [ "$m" = "*" ] && { echo yes; return; }
-  if printf '%s' "$tool" | grep -Eq "^($m)$"; then echo yes; return; fi
-  if [ "$tool" = "apply_patch" ] && { printf 'Edit' | grep -Eq "^($m)$" || printf 'Write' | grep -Eq "^($m)$"; }; then echo yes; return; fi
+  if grep -Eq "^($m)$" <<<"$tool"; then echo yes; return; fi
+  if [ "$tool" = "apply_patch" ] && { grep -Eq "^($m)$" <<<'Edit' || grep -Eq "^($m)$" <<<'Write'; }; then echo yes; return; fi
   echo no
 }
 

@@ -54,7 +54,7 @@ while IFS= read -r line; do
   fi
   if (( in_mermaid )) && [[ "$line" =~ ^\`\`\`$ ]]; then
     # Cheap parse check: must contain at least one of graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt
-    if ! printf '%s\n' "$mermaid_buf" | grep -qE '^[[:space:]]*(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|journey)'; then
+    if ! grep -qE '^[[:space:]]*(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|journey)' <<<"$mermaid_buf"; then
       mermaid_errors_json=$(jq -c --argjson cur "$mermaid_errors_json" \
         --arg ln "$mermaid_start_ln" \
         --arg reason "no diagram type keyword (graph/flowchart/etc.)" \
@@ -110,10 +110,9 @@ while IFS= read -r line; do
       if [[ -n "$anchor" ]]; then
         slug_target=$(slugify "$anchor")
         # Build set of heading slugs from resolved file.
-        if ! grep -E '^#+[[:space:]]' "$resolved" \
+        if ! grep -qx "$slug_target" < <(grep -E '^#+[[:space:]]' "$resolved" \
               | sed -E 's/^#+[[:space:]]+//' \
-              | while read -r h; do slugify "$h"; done \
-              | grep -qx "$slug_target"; then
+              | while read -r h; do slugify "$h"; done); then
           broken_anchors_json=$(jq -c --argjson cur "$broken_anchors_json" \
             --arg ln "$LN" --arg target "$target" --arg slug "$slug_target" \
             '$cur + [{line_no: ($ln|tonumber), target: $target, slug: $slug}]' <<<'null')
