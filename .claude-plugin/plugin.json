@@ -1,16 +1,9 @@
 {
   "name": "tamirs-superpowers",
-  "displayName": "Tamir's Superpowers",
-  "version": "6.3.1",
-  "engines": {
-    "claude-code": ">=2.1.287"
-  },
+  "version": "6.3.2",
   "description": "30 bundled skills, 10 specialist agents, smart worktree hooks, statusline, and MCP server stubs — plan, implement, review, debug, multi-agent setup, and audit code from one plugin.",
   "homepage": "https://github.com/Tamircohen28/tamirs-superpowers",
   "repository": "https://github.com/Tamircohen28/tamirs-superpowers",
-  "documentationUrl": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/docs/user/install/claude-code.md",
-  "supportUrl": "https://github.com/Tamircohen28/tamirs-superpowers/issues",
-  "privacyPolicyUrl": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/PRIVACY.md",
   "author": {
     "name": "Tamir Cohen",
     "url": "https://github.com/Tamircohen28"
@@ -24,9 +17,8 @@
     "worktree",
     "workflow"
   ],
-  "icon": "./listing/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
-  "defaultEnabled": true,
   "skills": [
     "./skills/creative",
     "./skills/dev-workflow",
