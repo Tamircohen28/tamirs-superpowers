@@ -296,7 +296,7 @@ run_capture "$PRN" "fix the parser" "sess-p" >/dev/null
 settle "$PWT"
 rm -rf "$PWT"
 judge "git still registers the dead worktree" "yes" \
-  "$(git -C "$PRN" worktree list --porcelain | grep -q "$PWT" && echo yes || echo no)"
+  "$(grep -q "$PWT" < <(git -C "$PRN" worktree list --porcelain) && echo yes || echo no)"
 
 res="$(run_enforce "$PRN/src/p.ts" "$PRN" "sess-p")"
 judge "the rebuild succeeds anyway" "yes" "$(exists "$PWT/.git")"

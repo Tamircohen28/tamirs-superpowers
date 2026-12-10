@@ -114,7 +114,7 @@ judge "the home-path scanner fires on a planted path"     1 "$(scan   "$HOMEPATH
 judge "the employer scanner fires on a planted reference" 1 "$(scan_i "$EMPLOYER_RE" "$CTRL0" | grep -c .)"
 judge "the orchestrator scanner fires on a planted dependency" 1 "$(scan_i "$ORCHESTRATOR_RE" "$CTRL0" | grep -c .)"
 judge "a real home directory survives the placeholder filter" yes \
-  "$(if scan "$HOMEPATH_RE" "$CTRL0" | grep -qvE "$PLACEHOLDERS"; then echo yes; else echo no; fi)"
+  "$(if grep -qvE "$PLACEHOLDERS" < <(scan "$HOMEPATH_RE" "$CTRL0"); then echo yes; else echo no; fi)"
 
 # portable_xargs0 is the shim all three depend on. The bug it replaced was a total
 # no-op, so assert it reads the list at all.
@@ -250,7 +250,7 @@ section "no absolute maintainer paths"
 leaks=""
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
-  printf '%s' "$hit" | grep -qE "$PLACEHOLDERS" && continue
+  grep -qE "$PLACEHOLDERS" <<<"$hit" && continue
   leaks="$leaks
     $hit"
 done < <(scan "$HOMEPATH_RE" | strip_noise | grep -vE "$PLACEHOLDERS" | grep -vE '^tests/' || true)
@@ -384,7 +384,7 @@ guarded() {
   local f="$1" ln="$2" cp="$3" lo hi
   [ -n "$cp" ] || return 1
   lo=$(( ln > 8 ? ln - 8 : 1 )); hi=$(( ln + 8 ))
-  sed -n "${lo},${hi}p" "$f" 2>/dev/null | grep -qE "$cp"
+  grep -qE "$cp" < <(sed -n "${lo},${hi}p" "$f" 2>/dev/null)
 }
 
 gnuisms=""
@@ -480,7 +480,7 @@ STDIN_GUARD_RE='read[[:space:]]+(-r[[:space:]]+)?-t|-t[[:space:]]+0|command -v t
 # can only cause an under-report, never a false accusation, which is the right way
 # for this to be wrong.)
 stdin_unbounded() {
-  sed 's/[[:space:]]*#.*$//' "$1" 2>/dev/null | grep -qE "$STDIN_CAT_RE" || return 1
+  grep -qE "$STDIN_CAT_RE" < <(sed 's/[[:space:]]*#.*$//' "$1" 2>/dev/null) || return 1
   grep -qE "$STDIN_GUARD_RE" "$1" 2>/dev/null && return 1
   return 0
 }
@@ -559,7 +559,7 @@ printf '#!/usr/bin/env bash\nshort_id="${session_id:0:8}"\nif [[ -z "$short_id" 
 printf '#!/usr/bin/env bash\nmsg="truncated: ${url:0:120}"\n' > "$PCTRL/display.sh"
 
 ph_hits() {
-  sed 's/[[:space:]]*#.*$//' "$1" | grep -qE '^[^=]*[A-Za-z_][A-Za-z0-9_]*=[^=]*\$\{[A-Za-z_][A-Za-z0-9_]*:0:([0-9]|1[0-6])\}' || return 1
+  grep -qE '^[^=]*[A-Za-z_][A-Za-z0-9_]*=[^=]*\$\{[A-Za-z_][A-Za-z0-9_]*:0:([0-9]|1[0-6])\}' < <(sed 's/[[:space:]]*#.*$//' "$1") || return 1
   grep -qE '[-][nz][[:space:]]+"?\$\{?(short_id|session_id)' "$1" && return 1
   return 0
 }

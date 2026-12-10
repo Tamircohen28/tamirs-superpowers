@@ -68,7 +68,7 @@ matcher_for() {
 # ere_matches <regex> <string> -> yes|no, via the same POSIX ERE engine a
 # matcher field would plausibly be tested with (grep -E).
 ere_matches() {
-  if printf '%s' "$2" | grep -Eq "^($1)$"; then echo yes; else echo no; fi
+  if grep -Eq "^($1)$" <<<"$2"; then echo yes; else echo no; fi
 }
 
 section "the plain regex fact: does any matcher gating these guards match the literal string apply_patch?"

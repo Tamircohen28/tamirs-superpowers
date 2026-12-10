@@ -71,7 +71,7 @@ VERSION=$(jq -r '.version // ""' "$FILE")
 if [[ -z "$VERSION" ]]; then
   FINDINGS+=('{"severity":"warning","field":"version","message":"Missing version field; use semver (e.g. 1.0.0)"}')
 else
-  if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+'; then
+  if ! grep -qE '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$VERSION"; then
     FINDINGS+=("{\"severity\":\"warning\",\"field\":\"version\",\"message\":\"version '${VERSION}' does not look like semver (MAJOR.MINOR.PATCH)\"}")
   fi
 fi

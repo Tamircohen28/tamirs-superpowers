@@ -96,7 +96,7 @@ printf '%s\n' '|----------|-------|'
 # Iterate exported names only.
 while IFS= read -r name; do
   [[ -z "$name" ]] && continue
-  if printf '%s' "$name" | grep -Eq "$RELEVANT_REGEX"; then
+  if grep -Eq "$RELEVANT_REGEX" <<<"$name"; then
     printf '| `%s` | SET |\n' "$name"
   fi
 done < <(env | cut -d= -f1 | sort -u)
@@ -111,7 +111,7 @@ for name in \
 do
   if ! printenv "$name" >/dev/null 2>&1; then
     # Only list UNSET if we did not already list SET above — printenv fails when unset.
-    if ! env | cut -d= -f1 | grep -Fxq "$name"; then
+    if ! grep -Fxq "$name" < <(env | cut -d= -f1); then
       printf '| `%s` | UNSET |\n' "$name"
     fi
   fi

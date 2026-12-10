@@ -95,7 +95,7 @@ self_test() {
   tmp="$(mktemp -d)" || return 2
   trap 'rm -rf "$tmp"' RETURN
 
-  planted() { printf '%s\n' "$1" | grep -qE "$PATTERN"; }
+  planted() { grep -qE "$PATTERN" <<<"$1"; }
 
   local must_fire=(
     'DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"'
@@ -132,7 +132,7 @@ self_test() {
   local plant="skills/.branch-literal-positive-control.sh"
   if [ ! -e "$plant" ]; then
     printf '#!/usr/bin/env bash\nDEFAULT_BRANCH="${DEFAULT_BRANCH:-master}"\n' > "$plant"
-    if scan_tree | grep -q "$plant"; then :; else
+    if grep -q "$plant" < <(scan_tree); then :; else
       printf 'self-test FAIL: a planted literal in %s was not reported\n' "$plant" >&2; rc=1
     fi
     rm -f "$plant"

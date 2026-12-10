@@ -54,7 +54,7 @@ filter_allowlisted() {
     keep=1
     while IFS= read -r allow || [[ -n "$allow" ]]; do
       [[ -z "$allow" || "$allow" == \#* ]] && continue
-      if echo "$line" | grep -qE "$allow"; then
+      if grep -qE "$allow" <<<"$line"; then
         keep=0
         break
       fi

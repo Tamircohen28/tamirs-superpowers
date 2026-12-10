@@ -91,14 +91,14 @@ already_suggested() {
 }
 
 matches() {
-  printf '%s' "$prompt" | grep -qiE "$1"
+  grep -qiE "$1" <<<"$prompt"
 }
 
 # matches_cs — case-SENSITIVE. Stack-trace detection is shape matching, and the
 # shapes are capitalised (`Traceback`, `TypeError:`). Case-insensitively,
 # `error: ` alone would fire on any sentence containing the word "error".
 matches_cs() {
-  printf '%s' "$prompt" | grep -qE "$1"
+  grep -qE "$1" <<<"$prompt"
 }
 
 # Markers are per session, so the directory would grow without bound. Prune on
@@ -148,8 +148,9 @@ targets_ai_platform() {
 platform_signal=0
 if matches 'up[- ]to[- ]date|new features|latest docs|what am I missing|out of date|current best practice|newest (version|release)'; then
   platform_signal=1
-elif targets_ai_platform && git -C "$repo_root" diff --name-only HEAD 2>/dev/null \
-     | grep -qE '(^|/)[a-z-]*-?plugin/plugin\.json$|(^|/)CHANGELOG\.md$'; then
+elif targets_ai_platform \
+     && grep -qE '(^|/)[a-z-]*-?plugin/plugin\.json$|(^|/)CHANGELOG\.md$' \
+          < <(git -C "$repo_root" diff --name-only HEAD 2>/dev/null); then
   platform_signal=1
 fi
 if [ "$platform_signal" = 1 ]; then
@@ -161,7 +162,7 @@ switch_signal=0
 if matches 'rate[- ]limit|usage limit|out of (tokens|quota)|hit the limit|continue (this )?(on|in) (cursor|codex|gemini|opencode)|switch (to|platform)|pick up where'; then
   switch_signal=1
 elif [ -d "${repo_root}/.dev-files/objectives" ] \
-     && find "${repo_root}/.dev-files/objectives" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null | grep -q .; then
+     && grep -q . < <(find "${repo_root}/.dev-files/objectives" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null); then
   # An open objective only matters when the prompt is about stopping.
   if matches 'hand ?off|resume|later|tomorrow|stop(ping)? here|wrap(ping)? up'; then
     switch_signal=1

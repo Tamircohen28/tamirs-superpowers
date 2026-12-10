@@ -254,7 +254,7 @@ for dialect in claude codex; do
     case "$ev" in
       WorktreeCreate|WorktreeRemove) continue ;;   # create/remove a worktree: the lifecycle suite covers them
       PreToolUse|PostToolUse)
-        if printf '%s' "$matcher" | grep -qE 'Bash|Shell'; then tool=Bash; arg="git status --short"
+        if grep -qE 'Bash|Shell' <<<"$matcher"; then tool=Bash; arg="git status --short"
         else tool=Edit; arg="src/app.ts"; fi ;;
       *) tool=""; arg="" ;;
     esac
@@ -315,7 +315,7 @@ while IFS=$'\t' read -r ev matcher cmd tmo_ms; do
   tmo=$(( ${tmo_ms:-60000} / 1000 )); [ "$tmo" -ge 1 ] || tmo=1
   case "$ev" in
     BeforeTool|AfterTool)
-      if printf '%s' "$matcher" | grep -q run_shell_command; then tool=run_shell_command; arg="git status --short"
+      if grep -q run_shell_command <<<"$matcher"; then tool=run_shell_command; arg="git status --short"
       else tool=replace; arg="src/app.ts"; fi ;;
     *) tool=""; arg="" ;;
   esac

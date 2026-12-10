@@ -199,7 +199,7 @@ echo "--- a check that cannot run says so, and never blocks ---"
 cannot_run_case() {
   local name="$1" payload="$2" rc err
   err="$(printf '%s' "$payload" | bash "$HOOK" 2>&1 >/dev/null)"; rc=$?
-  if [ "$rc" -eq 0 ] && printf '%s' "$err" | grep -q "CHECK DID NOT RUN"; then
+  if [ "$rc" -eq 0 ] && grep -q "CHECK DID NOT RUN" <<<"$err"; then
     ok "$name"
   else
     bad "$name" "expected exit 0 + 'CHECK DID NOT RUN', got rc=$rc err='${err:0:60}'"
@@ -251,7 +251,7 @@ do
   run "$hostile" || true
   # The condition must be echoed back intact and the menu must still be there —
   # shell-quoting damage would show up as a truncated or mangled message.
-  if [ -n "$RUN_ERR" ] && printf '%s' "$RUN_ERR" | grep -q '3) /goal force: '; then
+  if [ -n "$RUN_ERR" ] && grep -q '3) /goal force: ' <<<"$RUN_ERR"; then
     ok "intact menu for hostile input: ${hostile:0:42}..."
   else
     bad "intact menu for hostile input: ${hostile:0:42}..." "menu missing or mangled"

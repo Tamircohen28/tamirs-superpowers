@@ -197,7 +197,7 @@ gen_case "the healthy fixture generates cleanly"      0 ':'
 # and no `model:` (a Claude alias passes validation and fails at invocation).
 d="$TMPROOT/agentgen"; make_fixture "$d"
 agent_out="$(cat "$d/.gemini/agents/a.md" 2>/dev/null)"
-if printf '%s' "$agent_out" | grep -q 'tools: \[read_file,run_shell_command\]'; then
+if grep -q 'tools: \[read_file,run_shell_command\]' <<<"$agent_out"; then
   PASS=$((PASS + 1)); printf '  ok   %-56s [TRANSLATED]\n' "Claude tool CSV becomes a Gemini tool array"
 else
   FAIL=$((FAIL + 1)); FAILED_NAMES+=("agent tool translation")
@@ -231,7 +231,7 @@ else
   printf '  FAIL %-56s run: chmod +x tests/test-gemini-adapter.sh\n' "this test file is executable"
 fi
 
-if printf '%s' "$agent_out" | grep -q '^model:'; then
+if grep -q '^model:' <<<"$agent_out"; then
   FAIL=$((FAIL + 1)); FAILED_NAMES+=("model emitted")
   printf '  FAIL %-56s a model: line was emitted\n' "no model: is emitted into the Gemini agent"
 else
@@ -251,7 +251,7 @@ if command -v gemini >/dev/null 2>&1; then
   probe_out=$(cd "$PROBE/ext" && HOME="$PROBE/home" gemini extensions link "$PROBE/ext" --consent >/dev/null 2>&1 \
               && HOME="$PROBE/home" gemini extensions list 2>&1)
 
-  if printf '%s' "$probe_out" | grep -q 'flat-probe'; then
+  if grep -q 'flat-probe' <<<"$probe_out"; then
     PASS=$((PASS + 1)); printf '  ok   %-56s [MEASURED]\n' "a one-level extension skill IS discovered"
   else
     FAIL=$((FAIL + 1)); FAILED_NAMES+=("flat skill discovery")
@@ -261,7 +261,7 @@ if command -v gemini >/dev/null 2>&1; then
   # The load-bearing claim. If this ever starts passing, Gemini gained recursive
   # discovery, the extension can carry the canonical skills, and
   # docs/user/install/gemini.md + platforms/gemini/adapter.yaml are both wrong.
-  if printf '%s' "$probe_out" | grep -q 'nested-probe'; then
+  if grep -q 'nested-probe' <<<"$probe_out"; then
     FAIL=$((FAIL + 1)); FAILED_NAMES+=("nested skill discovery changed")
     printf '  FAIL %-56s Gemini now discovers nested skills — revisit the adapter\n' "a two-level extension skill is NOT discovered"
   else
@@ -289,7 +289,7 @@ if command -v gemini >/dev/null 2>&1; then
   # The generated agents must LOAD, not merely exist. An untranslated tool name
   # is rejected per-file with the extension still loading, so nothing else here
   # would notice.
-  if printf '%s' "$repo_out" | grep -qi 'Invalid tool name\|Error loading agent'; then
+  if grep -qi 'Invalid tool name\|Error loading agent' <<<"$repo_out"; then
     FAIL=$((FAIL + 1)); FAILED_NAMES+=("generated agents rejected")
     printf '  FAIL %-56s %s\n' "generated agents load with no errors" \
       "$(printf '%s' "$repo_out" | grep -i 'Invalid tool name\|Error loading agent' | head -1)"

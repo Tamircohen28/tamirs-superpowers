@@ -73,7 +73,7 @@ P="$DIR/plugin.json"
 judge "plugin.json parses" 0 "$(jq empty "$P" >/dev/null 2>&1; echo $?)"
 judge "exactly the keys name and description" "description name" "$(jq -r 'keys | sort | join(" ")' "$P")"
 judge "name is the canonical plugin name" "$(jq -r .name "$ROOT/.claude-plugin/plugin.json")" "$(jq -r .name "$P")"
-judge "name matches ^[a-zA-Z0-9-_]+$" yes "$(if jq -r .name "$P" | grep -qE '^[a-zA-Z0-9_-]+$'; then echo yes; else echo no; fi)"
+judge "name matches ^[a-zA-Z0-9-_]+$" yes "$(if grep -qE '^[a-zA-Z0-9_-]+$' < <(jq -r .name "$P"); then echo yes; else echo no; fi)"
 judge "description is non-empty" yes "$(if [ -n "$(jq -r '.description // ""' "$P")" ]; then echo yes; else echo no; fi)"
 judge "no version/author/keywords leaked in (closed schema)" 0 "$(jq '[.version, .author, .keywords, .["$schema"]] | map(select(. != null)) | length' "$P")"
 

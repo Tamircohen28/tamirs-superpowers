@@ -121,7 +121,7 @@ for f in "$SRC"/*.md; do
   [[ -e "$f" ]] || continue
   base="$(basename "$f")"
 
-  head -1 "$f" | grep -q '^---[[:space:]]*$' || {
+  grep -q '^---[[:space:]]*$' < <(head -1 "$f") || {
     echo "ERROR: $f has no YAML frontmatter (line 1 must be '---')" >&2; exit 2; }
 
   name=$(fm_get "$f" name)

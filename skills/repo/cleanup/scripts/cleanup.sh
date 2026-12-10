@@ -340,7 +340,7 @@ classify_worktree() {
   local merged=0
   if [[ -z "$branch" ]]; then
     merged=1  # detached/gone → nothing to lose
-  elif git branch --merged "origin/$DEFAULT" 2>/dev/null | sed 's|^[* ]*||' | grep -qx "$branch"; then
+  elif grep -qx "$branch" < <(git branch --merged "origin/$DEFAULT" 2>/dev/null | sed 's|^[* ]*||'); then
     merged=1
   elif ! git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
     merged=1  # remote branch gone

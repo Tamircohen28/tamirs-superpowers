@@ -717,7 +717,7 @@ deliver() {
   stray=""
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    printf '%s\n' "$sinks" | grep -qxF -- "$f" || stray="$stray $f"
+    grep -qxF -- "$f" <<<"$sinks" || stray="$stray $f"
   done <<CAPTURE_CHANGED_EOF
 $changed
 CAPTURE_CHANGED_EOF

@@ -272,7 +272,7 @@ cmd_validate() {
 
   local errs=0
   jq -e '.task_id and .status' "$f" >/dev/null || { echo "task_id and status are required" >&2; errs=$((errs + 1)); }
-  jq -r '.task_id' "$f" | grep -qE '^task-[0-9]{3}$' || { echo "task_id malformed" >&2; errs=$((errs + 1)); }
+  grep -qE '^task-[0-9]{3}$' < <(jq -r '.task_id' "$f") || { echo "task_id malformed" >&2; errs=$((errs + 1)); }
   in_list "$(jq -r '.status' "$f")" "$STATUSES" || { echo "status not in enum" >&2; errs=$((errs + 1)); }
 
   local bad

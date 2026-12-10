@@ -25,7 +25,7 @@ except Exception:
 
 [ -z "$file" ] && exit 0
 
-if echo "$file" | grep -qE '(plugin\.json|hooks\.json|marketplace\.json|\.claude-plugin/)'; then
+if grep -qE '(plugin\.json|hooks\.json|marketplace\.json|\.claude-plugin/)' <<<"$file"; then
   printf '🔄  Plugin file changed: %s. Run /reload-plugins to apply.\n' "$(basename "$file")" >&2
 fi
 exit 0

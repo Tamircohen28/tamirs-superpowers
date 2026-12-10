@@ -74,15 +74,15 @@ for f in "$AGENTS"/*.md; do
   b="$(basename "$f" .md)"
   fm="$(frontmatter "$f")"
   judge "$b: mode is explicit subagent (V2 defaults a custom agent to primary)" yes \
-    "$(if printf '%s\n' "$fm" | grep -q '^mode: subagent$'; then echo yes; else echo no; fi)"
+    "$(if grep -q '^mode: subagent$' <<<"$fm"; then echo yes; else echo no; fi)"
   judge "$b: no V1 'permission:' map" no \
-    "$(if printf '%s\n' "$fm" | grep -q '^permission:'; then echo yes; else echo no; fi)"
+    "$(if grep -q '^permission:' <<<"$fm"; then echo yes; else echo no; fi)"
   judge "$b: no deprecated 'tools:' object" no \
-    "$(if printf '%s\n' "$fm" | grep -q '^tools:'; then echo yes; else echo no; fi)"
+    "$(if grep -q '^tools:' <<<"$fm"; then echo yes; else echo no; fi)"
   # Only agents whose canonical file declares a tools: allowlist carry rules.
-  if frontmatter "$ROOT/agents/$b.md" | grep -q '^tools:'; then
+  if grep -q '^tools:' < <(frontmatter "$ROOT/agents/$b.md"); then
     judge "$b: has a 'permissions:' ruleset" yes \
-      "$(if printf '%s\n' "$fm" | grep -q '^permissions:$'; then echo yes; else echo no; fi)"
+      "$(if grep -q '^permissions:$' <<<"$fm"; then echo yes; else echo no; fi)"
     actions="$(printf '%s\n' "$fm" | sed -n 's/^  - action:[[:space:]]*//p')"
     bad_actions=""; v1_actions=""
     for a in $actions; do
@@ -96,11 +96,11 @@ for f in "$AGENTS"/*.md; do
     judge "$b: every rule has resource \"*\"" "" \
       "$(printf '%s\n' "$fm" | sed -n 's/^    resource:[[:space:]]*//p' | grep -vx '"\*"' | tr '\n' ' ')"
     judge "$b: external_directory is an explicit ask rule (V2 allows it by default)" yes \
-      "$(if printf '%s\n' "$fm" | tr '\n' ' ' | grep -q 'action: external_directory *resource: "\*" *effect: ask'; then echo yes; else echo no; fi)"
+      "$(if grep -q 'action: external_directory *resource: "\*" *effect: ask' < <(printf '%s\n' "$fm" | tr '\n' ' '); then echo yes; else echo no; fi)"
     judge "$b: at least one deny rule (the allowlist is expressed as denies)" yes \
-      "$(if printf '%s\n' "$fm" | grep -q '^    effect: deny$'; then echo yes; else echo no; fi)"
+      "$(if grep -q '^    effect: deny$' <<<"$fm"; then echo yes; else echo no; fi)"
     judge "$b: no allow rule (would override the base policy's .env asks — last match wins)" no \
-      "$(if printf '%s\n' "$fm" | grep -q '^    effect: allow$'; then echo yes; else echo no; fi)"
+      "$(if grep -q '^    effect: allow$' <<<"$fm"; then echo yes; else echo no; fi)"
     # The translation itself: a canonical tool not granted must be a deny; a
     # granted one must NOT be denied.
     tools="$(frontmatter "$ROOT/agents/$b.md" | sed -n 's/^tools:[[:space:]]*//p' | tr ',' ' ' | tr '[:upper:]' '[:lower:]')"

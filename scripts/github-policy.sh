@@ -326,7 +326,7 @@ filters_pass() {
   if [ -n "$(printf '%s' "$OPT_EXCLUDE" | tr -d '[:space:]')" ]; then
     while IFS= read -r rx; do
       [ -n "$rx" ] || continue
-      printf '%s' "$name" | grep -Eq -- "$rx" && return 1
+      grep -Eq -- "$rx" <<<"$name" && return 1
     done <<EOF
 $OPT_EXCLUDE
 EOF
@@ -334,7 +334,7 @@ EOF
   if [ -n "$(printf '%s' "$OPT_INCLUDE" | tr -d '[:space:]')" ]; then
     while IFS= read -r rx; do
       [ -n "$rx" ] || continue
-      printf '%s' "$name" | grep -Eq -- "$rx" && return 0
+      grep -Eq -- "$rx" <<<"$name" && return 0
     done <<EOF
 $OPT_INCLUDE
 EOF

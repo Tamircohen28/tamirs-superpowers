@@ -37,14 +37,14 @@ check_tool() {
     fi
 
     # Check if this is a list/search tool
-    if ! echo "$name" | grep -qiE "$LIST_PATTERN"; then
+    if ! grep -qiE "$LIST_PATTERN" <<<"$name"; then
         echo "  SKIP  $name (not a list/search operation)"
         return 0
     fi
 
     # Check for SQL tools — need LIMIT enforcement, not pagination params
-    if echo "$name" | grep -qiE "execute|run_query|sql|query"; then
-        if echo "$tool_json" | grep -qiE "limit|validate|enforce"; then
+    if grep -qiE "execute|run_query|sql|query" <<<"$name"; then
+        if grep -qiE "limit|validate|enforce" <<<"$tool_json"; then
             echo "  $PASS_MARK   $name (SQL tool has limit/validate reference)"
         else
             echo "  $FAIL_MARK   $name (SQL tool — no LIMIT enforcement found in schema)"
@@ -58,13 +58,13 @@ check_tool() {
     local has_cursor=false
     local has_date=false
 
-    if echo "$tool_json" | grep -qiE "$LIMIT_KEYWORDS"; then
+    if grep -qiE "$LIMIT_KEYWORDS" <<<"$tool_json"; then
         has_limit=true
     fi
-    if echo "$tool_json" | grep -qiE "$CURSOR_KEYWORDS"; then
+    if grep -qiE "$CURSOR_KEYWORDS" <<<"$tool_json"; then
         has_cursor=true
     fi
-    if echo "$tool_json" | grep -qiE "$DATE_KEYWORDS"; then
+    if grep -qiE "$DATE_KEYWORDS" <<<"$tool_json"; then
         has_date=true
     fi
 

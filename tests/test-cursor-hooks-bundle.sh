@@ -93,14 +93,14 @@ declared="$(jq -r '.hooks // empty' "$M")"
 
 echo "--- it runs the real scripts, not forked copies ---"
 for g in enforce-worktree-edits.sh guard-sensitive-files.sh; do
-  if jq -r '.hooks[][].command' "$B" | grep -q "$g"; then
+  if grep -q "$g" < <(jq -r '.hooks[][].command' "$B"); then
     ok "invokes $g"
   else
     bad "invokes $g" "not referenced"
   fi
   [ -f "$ROOT/hooks/$g" ] && ok "$g exists at the canonical path" || bad "$g exists" "missing"
 done
-if jq -r '.hooks[][].command' "$B" | grep -qE 'platforms/cursor/.*\.sh'; then
+if grep -qE 'platforms/cursor/.*\.sh' < <(jq -r '.hooks[][].command' "$B"); then
   bad "no forked guard scripts under platforms/cursor/" "a copy would drift silently"
 else
   ok "no forked guard scripts under platforms/cursor/"

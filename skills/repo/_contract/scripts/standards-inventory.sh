@@ -193,7 +193,7 @@ pr_template=false
 dependabot=false
 issue_templates=false
 if [[ -d "$ROOT/.github/workflows" ]]; then
-  find "$ROOT/.github/workflows" -name '*.yml' -o -name '*.yaml' 2>/dev/null | grep -q . && ci_workflow=true
+  grep -q . < <(find "$ROOT/.github/workflows" -name '*.yml' -o -name '*.yaml' 2>/dev/null) && ci_workflow=true
   while IFS= read -r wf; do
     [[ -f "$wf" ]] || continue
     if grep -Eiq '^[[:space:]]{2}[a-zA-Z0-9_-]*(secret[-_]?scan|scan[-_]?secret)' "$wf" 2>/dev/null; then
@@ -211,8 +211,8 @@ fi
 # S3-06: at least one issue form. GitHub honours .yml/.yaml forms and legacy
 # .md templates in this one directory; config.yml alone is not a template.
 if [[ -d "$ROOT/.github/ISSUE_TEMPLATE" ]]; then
-  find "$ROOT/.github/ISSUE_TEMPLATE" -maxdepth 1 \( -name '*.yml' -o -name '*.yaml' -o -name '*.md' \) \
-    ! -name 'config.yml' ! -name 'config.yaml' 2>/dev/null | grep -q . && issue_templates=true
+  grep -q . < <(find "$ROOT/.github/ISSUE_TEMPLATE" -maxdepth 1 \( -name '*.yml' -o -name '*.yaml' -o -name '*.md' \) \
+    ! -name 'config.yml' ! -name 'config.yaml' 2>/dev/null) && issue_templates=true
 fi
 
 # Same defect as CODEOWNERS below, one axis over: the location is root, but the

@@ -47,7 +47,7 @@ if [[ -d "$CURSOR_RULES" ]]; then
     err "No .cursor/rules/*.mdc file references AGENTS.md"
   fi
   # .md files in rules dir are ignored by Cursor
-  if find "$CURSOR_RULES" -maxdepth 1 -name '*.md' 2>/dev/null | grep -q .; then
+  if grep -q . < <(find "$CURSOR_RULES" -maxdepth 1 -name '*.md' 2>/dev/null); then
     err ".cursor/rules/ contains .md files — Cursor ignores them; rename to .mdc"
   fi
 fi
