@@ -4,6 +4,7 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+- **The repository policy requires CI on very-opencode.** `config/github/repository-policy.json` (policy 1.6.1) records `CI`, `secret-scan`, `action-pinning` and `upstream-check` for `Tamircohen28/very-opencode`: the four `ci.yml` jobs every push and pull request runs, with no path filters and no job conditions. The live PR & CI ruleset gained them on 2026-12-11, applied with this entry through `github-policy.sh apply`; `verify` reports COMPLIANT.
 
 ## [6.3.2] — 2026-12-10
 - **Directory edition: manifest cut to the allowed fields, icon at `.claude-plugin/icon.png`.** The plugin directory now refuses, from an organization that is not Verified, any `plugin.json` field outside its allowed list. The `claude` build's manifest keeps only `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `icon` and the component paths: the listing links (`documentationUrl`, `supportUrl`, `privacyPolicyUrl`), `displayName`, `engines` and `defaultEnabled` are dropped from that copy. The icon moves from `listing/icon.png` to `.claude-plugin/icon.png`, where the directory asks for it. `check-claude-dist.sh` fails a tree with any other field, or with the icon anywhere else, and `test-claude-dist.sh` plants both. The source manifest and the marketplace plugin are unchanged.
