@@ -222,13 +222,21 @@ cp -L "$SRC/$README_SRC" "$OUT/README.md"
 # the directory asks for: .claude-plugin/icon.png. Written with ensure_ascii=False so the
 # description's em dashes stay readable.
 if [[ "$TARGET" == "claude" && -f "$OUT/.claude-plugin/plugin.json" ]]; then
-  python3 - "$OUT/.claude-plugin/plugin.json" <<'PY'
+  python3 - "$OUT/.claude-plugin/plugin.json" "$SRC/platforms/claude/directory/manifest.json" <<'PY'
 import json, sys
 p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
 MANIFEST_KEEP = ("name", "version", "description", "author", "homepage", "repository",
                  "license", "keywords", "icon", "skills", "agents", "outputStyles")
 d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
+# The listing text: the source description and keywords name 30 skills, hooks, a
+# statusline and MCP stubs, none of which this edition ships, so the directory copy takes
+# them from platforms/claude/directory/manifest.json (passed as argv[2]).
+if len(sys.argv) > 2 and sys.argv[2]:
+    over = json.load(open(sys.argv[2], encoding="utf-8"))
+    for k in ("description", "keywords"):
+        if k in over:
+            d[k] = over[k]
 # Only the skill folders this edition ships: a named folder that is absent is a load
 # failure, which the directory reports as part of the plugin it could not read.
 import os

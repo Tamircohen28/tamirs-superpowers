@@ -69,6 +69,11 @@ had passed the build. An unverified organization may ship:
   `license`, `keywords`, `icon` and the component paths (`MANIFEST_KEEP` in
   `scripts/build-dist.sh`), and moves the icon to `.claude-plugin/icon.png`. The source
   manifest keeps every field for the marketplace.
+- listing text that describes this edition, not the full plugin (6.3.3): the build writes the
+  `description` and `keywords` from `platforms/claude/directory/manifest.json`, because the
+  source's name 30 skills, hooks, a statusline and MCP stubs the edition does not ship, and the
+  directory policy asks a listing to describe what the plugin does. `check-claude-dist.sh`
+  fails a built manifest that names any of them.
 
 Most skills run scripts, so the Claude target now ships:
 

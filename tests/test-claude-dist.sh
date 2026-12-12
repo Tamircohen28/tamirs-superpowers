@@ -61,6 +61,10 @@ echo "--- the lite build: anything refused from an unverified organization makes
 # from organizations that are not Verified; the Claude target ships none (5.6.2). The probes that
 # held the full build's hooks/, mod/ and .mcp.json to the directory's finer rules went with them;
 # check-claude-dist.sh keeps those checks for a full tree, run only when one is present.
+probe "the full plugin's description back in the manifest" "listing text names parts the edition does not ship" \
+  'jq ".description = \"30 bundled skills, smart worktree hooks, statusline, and MCP server stubs\"" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
+probe "a hooks keyword back in the manifest" "listing text names parts the edition does not ship" \
+  'jq ".keywords += [\"hooks\"]" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
 probe "a hooks file back in the tree" "lite build ships hooks" 'mkdir -p hooks && echo "{\"hooks\":{}}" > hooks/hooks.json'
 probe "a mod back in the tree" "lite build ships mod" 'mkdir -p mod && echo "export default {}" > mod/register.tsx'
 probe "an MCP server file back in the tree" "lite build ships .mcp.json" 'echo "{\"mcpServers\":{}}" > .mcp.json'
