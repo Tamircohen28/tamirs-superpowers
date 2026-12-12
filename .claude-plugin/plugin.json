@@ -1,7 +1,7 @@
 {
   "name": "tamirs-superpowers",
-  "version": "6.3.2",
-  "description": "30 bundled skills, 10 specialist agents, smart worktree hooks, statusline, and MCP server stubs — plan, implement, review, debug, multi-agent setup, and audit code from one plugin.",
+  "version": "6.3.3",
+  "description": "Six instruction-only skills, ten role-based specialist agents and an evidence-first output style: decision menus, skill search, session retros, agent-setup checks and two document styles. Markdown only; it runs, sends and fetches nothing on its own.",
   "homepage": "https://github.com/Tamircohen28/tamirs-superpowers",
   "repository": "https://github.com/Tamircohen28/tamirs-superpowers",
   "author": {
@@ -10,11 +10,11 @@
   },
   "keywords": [
     "skills",
-    "hooks",
+    "agents",
+    "output-style",
+    "code-review",
     "developer-tools",
-    "mcp",
     "claude-code",
-    "worktree",
     "workflow"
   ],
   "icon": "./.claude-plugin/icon.png",
