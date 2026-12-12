@@ -4,6 +4,10 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+
+## [6.3.3] — 2026-12-12
+- **Directory edition: listing text that matches what it ships.** The `claude` build's `plugin.json` carried the full plugin's description ("30 bundled skills, 10 specialist agents, smart worktree hooks, statusline, and MCP server stubs") and keywords (`hooks`, `mcp`, `worktree`), while the edition ships six instruction-only skills, the ten agents and the output style, and no hooks, statusline or MCP server. The build now takes the edition's `description` and `keywords` from `platforms/claude/directory/manifest.json`, and `check-claude-dist.sh` fails a built manifest whose description or keywords name hooks, a statusline, an MCP server, worktrees or 30 skills; `test-claude-dist.sh` plants both shapes. The source manifest and the marketplace plugin are unchanged.
+- **Release 6.3.3.** A distribution fix: PATCH.
 - **The repository policy requires CI on very-opencode.** `config/github/repository-policy.json` (policy 1.6.1) records `CI`, `secret-scan`, `action-pinning` and `upstream-check` for `Tamircohen28/very-opencode`: the four `ci.yml` jobs every push and pull request runs, with no path filters and no job conditions. The live PR & CI ruleset gained them on 2026-12-11, applied with this entry through `github-policy.sh apply`; `verify` reports COMPLIANT.
 
 ## [6.3.2] — 2026-12-10

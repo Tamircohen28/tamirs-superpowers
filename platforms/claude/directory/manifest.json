@@ -1,0 +1,13 @@
+{
+  "_comment": "Listing text for the directory edition only. scripts/build-dist.sh --target claude writes these values over the source manifest's, because the edition ships six of the 30 skills and none of the hooks, statusline or MCP server that the source description names. scripts/check-claude-dist.sh fails a built manifest whose description or keywords name a part the edition does not ship.",
+  "description": "Six instruction-only skills, ten role-based specialist agents and an evidence-first output style: decision menus, skill search, session retros, agent-setup checks and two document styles. Markdown only; it runs, sends and fetches nothing on its own.",
+  "keywords": [
+    "skills",
+    "agents",
+    "output-style",
+    "code-review",
+    "developer-tools",
+    "claude-code",
+    "workflow"
+  ]
+}

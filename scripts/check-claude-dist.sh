@@ -74,6 +74,13 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
   # another tool's manifest. The build keeps this set and nothing else.
   extra="$(jq -r 'keys[] | select(IN("name","version","description","author","homepage","repository","license","keywords","icon","skills","agents","outputStyles","categories","tags","contributors","_comment","$comment") | not)' "$M" 2>/dev/null | tr '\n' ' ')"
   [[ -z "$extra" ]] && ok "plugin.json carries only fields on the directory's allowed list" || bad "plugin.json field(s) outside the allowed list (refused from an unverified organization)" "$extra"
+  # The listing text has to describe this edition, not the full plugin: a description or
+  # keyword that names hooks, a statusline, an MCP server, worktrees or the full plugin's
+  # 30 skills promises what the edition does not ship (Software Directory Policy: the
+  # listing describes what the plugin does). platforms/claude/directory/manifest.json
+  # carries the edition's own text.
+  claim="$(jq -r '[.description // "", (.keywords // [])[]] | join(" ")' "$M" 2>/dev/null | grep -oiE 'hooks?|statusline|status line|mcp|worktrees?|30 (bundled )?skills' | sort -u | tr '\n' ' ')"
+  [[ -z "$claim" ]] && ok "description and keywords name nothing the edition does not ship" || bad "listing text names parts the edition does not ship" "$claim"
   types="$(jq -r '.types // empty' "$M")"
   if [[ -n "$types" ]]; then
     [[ -f "$DIST/${types#./}" ]] && ok "types file $types exists" || bad "types file $types missing"
