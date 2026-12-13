@@ -126,7 +126,7 @@ probe codex-directory "a short description over the portal's 30 characters" "sho
 import json
 p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["interface"]["shortDescription"]="Plan, implement, review and ship code across five agent platforms"; json.dump(d,open(p,"w"),indent=2)
 PY'
-probe codex-directory "a hooks field in the OpenAI manifest" "skills-only route refuses: hooks" \
+probe codex-directory "a hooks field in the OpenAI manifest" "field the directory refuses: hooks" \
   'python3 - <<'"'"'PY'"'"'
 import json
 p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["hooks"]="./hooks.json"; json.dump(d,open(p,"w"),indent=2)
@@ -146,6 +146,36 @@ probe codex-directory "text that sets up an MCP server the edition does not decl
   'printf "\nInstall the GitHub MCP server with claude mcp add.\n" >> skills/retro/SKILL.md'
 probe codex-directory "a skill that fetches from a server" "fetches from a server" \
   'printf "\nFetch https://raw.githubusercontent.com/x/y/main/README.md with WebFetch.\n" >> skills/retro/SKILL.md'
+probe codex-directory "a header (a fixed credential) on the hosted MCP server" "nonempty headers" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".mcp.json"; d=json.load(open(p)); d["mcpServers"]["superpowers"]["headers"]={"Authorization":"Bearer x"}; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "a local stdio MCP server in the OpenAI edition" "means a local server" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".mcp.json"; d=json.load(open(p)); d["mcpServers"]["superpowers"]["command"]="node"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "a plain-HTTP MCP server URL" "url must be HTTPS" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".mcp.json"; d=json.load(open(p)); d["mcpServers"]["superpowers"]["url"]="http://example.com/mcp"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "an MCP auth type the portal does not know" "auth.type must be" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".mcp.json"; d=json.load(open(p)); d["mcpServers"]["superpowers"]["extensions"]["com.openai"]["auth"]["type"]="apikey"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "four positive review cases instead of five" "positive has 4 cases" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["extensions"]["com.openai"]["review"]["test_cases"]["positive"].pop(); json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "reviewer credentials inside the package" "must not carry test_credentials" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["extensions"]["com.openai"]["review"]["test_credentials"]={"user":"a"}; json.dump(d,open(p,"w"),indent=2)
+PY'
 probe cursor-marketplace "a Cursor hooks bundle without version 1 in the marketplace edition" "version is not 1" \
   'python3 - <<'"'"'PY'"'"'
 import json

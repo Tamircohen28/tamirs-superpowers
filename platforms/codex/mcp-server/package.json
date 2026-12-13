@@ -1,0 +1,23 @@
+{
+  "name": "tamirs-superpowers-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hosted MCP server for the OpenAI plugin directory edition of tamirs-superpowers. No auth, no storage.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "content": "node scripts/build-content.mjs",
+    "content:check": "node scripts/build-content.mjs --check",
+    "test": "node --test test/*.test.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "marked": "^18.4.1",
+    "zod": "^4.6.7"
+  }
+}

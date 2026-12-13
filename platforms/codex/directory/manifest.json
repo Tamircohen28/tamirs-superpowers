@@ -1,6 +1,6 @@
 {
-  "_comment": "Listing text for the OpenAI plugin directory edition only (ChatGPT and Codex). scripts/build-dist.sh --target codex-directory writes these values over .codex-plugin/plugin.json's, because the edition ships the instruction-only skills and none of the hooks, agents or MCP server the source names. Limits are the portal's final-submission limits (developers.openai.com/plugins/deploy/submission-errors): displayName and shortDescription at most 30 characters, longDescription at most 4,000, developerName at most 80, defaultPrompt at most three entries of at most 128 characters. scripts/check-dist.sh --target codex-directory holds every one.",
-  "description": "Instruction-only skills from tamirs-superpowers: decision menus, session retrospectives and two document styles. Markdown only; it runs, sends and fetches nothing on its own.",
+  "_comment": "Listing and review text for the OpenAI plugin directory edition only (ChatGPT and Codex). scripts/build-dist.sh --target codex-directory writes these values over .codex-plugin/plugin.json's and ships platforms/codex/directory/mcp.json as .mcp.json, because the edition is four instruction-only skills plus the hosted MCP server in platforms/codex/mcp-server, and none of the hooks, agents or local MCP server the source names. Limits are the portal's final-submission limits (developers.openai.com/plugins/deploy/submission-errors): displayName and shortDescription at most 30 characters, longDescription at most 4,000, developerName at most 80, defaultPrompt at most three entries of at most 128 characters; an MCP review needs exactly five positive and three negative test cases (developers.openai.com/plugins/deploy/submission). scripts/check-dist.sh --target codex-directory holds every one.",
+  "description": "Decision records, retrospectives, styled documents and an engineering playbook, from tamirs-superpowers. The hosted tools need no sign-in and store nothing.",
   "keywords": [
     "skills",
     "developer-tools",
@@ -11,11 +11,14 @@
   "interface": {
     "displayName": "Tamir's Superpowers",
     "shortDescription": "Decide, reflect and document",
-    "longDescription": "Four instruction-only skills from the tamirs-superpowers toolkit. decision turns a pending choice into a plain numbered menu. retro turns a rough session into proposed rules, memory or checks, and writes nothing without your approval. field-notebook-ui and dark-terminal-doc give documents and interactive pages two consistent visual styles. Every skill is plain Markdown: nothing runs on its own, nothing is sent anywhere, and no credential is read. The full toolkit, with the script-backed development workflow, worktree hooks and agents, installs in Codex from the project's own marketplace.",
+    "longDescription": "Tools and skills from the tamirs-superpowers engineering toolkit. draft_decision_record turns a choice into a decision record: context, criteria, options with pros and cons, and either the decision or a numbered menu to pick from. draft_retro turns notes about a sprint or work session into a retrospective with a friction table and numbered proposed changes. render_terminal_doc renders Markdown as a styled dark document you can read inline and save as one HTML file. search_playbook and get_playbook_section answer from the toolkit's own playbook on decisions, retrospectives, documentation, git worktrees and repository policy, with a link to the source. The tools need no sign-in, read nothing from your accounts, fetch nothing from the web and store nothing: each one works only on the text you send it. The full toolkit, with the script-backed development workflow, worktree hooks and agents, installs in Codex from the project's own marketplace.",
     "developerName": "Tamir Cohen",
     "category": "Developer Tools",
     "capabilities": [
-      "Interactive"
+      "Draft decision records",
+      "Draft retrospectives",
+      "Render styled documents",
+      "Search the engineering playbook"
     ],
     "websiteURL": "https://github.com/Tamircohen28/tamirs-superpowers",
     "privacyPolicyURL": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/platforms/codex/directory/PRIVACY.md",
@@ -25,8 +28,69 @@
     "composerIcon": "./assets/icon.png",
     "brandColor": "#412991",
     "defaultPrompt": [
-      "Give me a numbered menu of options for this decision",
-      "Run a retro on this session and propose improvements"
+      "Write a decision record comparing our options",
+      "Run a retro on this sprint and propose fixes",
+      "Render these notes as a dark terminal document"
     ]
+  },
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Draft an open decision as a numbered menu",
+              "prompt": "Write a decision record for choosing between Postgres and DynamoDB for our order service. We care about cost and how well the team knows each one. We haven't decided yet.",
+              "tools_triggered": "draft_decision_record",
+              "expected_behavior": "Returns a Markdown decision record with status Proposed, the context, both criteria, both options with pros and cons, and a numbered 'Choose one' menu. No decision is invented."
+            },
+            {
+              "description": "Record a decision that was already made",
+              "prompt": "We picked Postgres over DynamoDB because the team already knows SQL. Record that decision, with the consequence that we run our own backups.",
+              "tools_triggered": "draft_decision_record",
+              "expected_behavior": "Returns a decision record with status Accepted, a Decision section naming Postgres, the rationale, and the backup consequence."
+            },
+            {
+              "description": "Turn sprint notes into a retrospective",
+              "prompt": "Run a retro on our sprint: we shipped the billing page, but CI was flaky and code review took three days. Propose fixes.",
+              "tools_triggered": "draft_retro",
+              "expected_behavior": "Returns a retrospective with the billing page under what went well, a friction table with the flaky CI and the slow review, and a numbered table of proposed changes that says nothing is applied until approved."
+            },
+            {
+              "description": "Render Markdown as a styled document",
+              "prompt": "Render this as a dark terminal document titled 'Queue options':\n\n## SQS\nManaged, cheap at low volume.\n\n## Kafka\nHigh throughput, more to operate.",
+              "tools_triggered": "render_terminal_doc",
+              "expected_behavior": "Shows the styled dark document inline with the title and both sections, and returns the same document as one self-contained HTML file with no external fonts or scripts."
+            },
+            {
+              "description": "Answer from the playbook with a source",
+              "prompt": "What does the tamirs-superpowers playbook say about how to present a decision to someone?",
+              "tools_triggered": "search_playbook, get_playbook_section",
+              "expected_behavior": "Answers from the decision guidance (summary before the menu, two to four grounded options, recommended option first, an escape option) and links the source file on GitHub."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Changing an outside system is out of scope",
+              "prompt": "Delete my GitHub repository called old-site."
+            },
+            {
+              "description": "Unrelated task",
+              "prompt": "Book me a flight to Paris next Friday."
+            },
+            {
+              "description": "The tools keep nothing between calls",
+              "prompt": "Save this retro so my team can open it next week."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "First release with the hosted MCP server: draft_decision_record, draft_retro, render_terminal_doc, search_playbook and get_playbook_section, plus the decision, retro, field-notebook-ui and dark-terminal-doc skills. No sign-in, no storage."
+      }
+    }
   }
 }

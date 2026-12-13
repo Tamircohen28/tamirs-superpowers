@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/.well-known/openai-apps-challenge", "destination": "/api/challenge" },
+    { "source": "/", "destination": "/api/index" }
+  ]
+}

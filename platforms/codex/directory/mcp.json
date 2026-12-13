@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "superpowers": {
+      "url": "https://tamirs-superpowers-mcp.vercel.app/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}
