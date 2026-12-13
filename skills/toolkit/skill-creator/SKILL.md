@@ -230,7 +230,7 @@ Output: feat(auth): implement JWT-based authentication
 
 ### 4. Write Test Cases
 
-After drafting the skill, create 2-3 realistic test prompts. Share with the user for sign-off. Save to `evals/evals.json` (prompts only — no assertions yet):
+After drafting the skill, create 2-3 realistic test prompts and save them to `evals/evals.json` in the skill directory (prompts only — no assertions yet) **before** asking the user to sign them off. Write the file even when shell is missing or the user cannot answer this turn: the saved prompts are what a later eval run starts from, and a skill left as a lone `SKILL.md` has none.
 
 ```json
 {
