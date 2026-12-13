@@ -149,9 +149,70 @@ hook_pass() {
 
 hook_allow() { hook_pass; }
 
+# hook_cursor_once <payload> <guard-name> — on Cursor, deliver one copy of a
+# guard's deny for a given tool call; every copy still judges the call.
+#
+# WHY: cursor-agent runs a Claude Code plugin's hooks beside a Cursor plugin's
+# (Cursor's third-party Claude hooks). A machine with this plugin installed for
+# both hosts ran every guard twice per call, and every deny reached the agent
+# twice (measured on cursor-agent 2026.12.10).
+#
+# Only the MESSAGE is deduplicated, never the judgement. Two installations are
+# not interchangeable judges: write-targets.py protects each copy's own
+# installation directory, so a copy that passes a call says nothing about
+# whether the other copy would deny it. So every copy runs in full, and only
+# when hook_deny is about to print a deny that an earlier copy already printed
+# for the same call does it answer `{}` instead. Cursor denies when ANY hook
+# denies, so the call stays denied and the agent reads the reason once.
+#
+# This function only records the call; hook_deny does the rest. The key is the
+# event, tool name, tool_use_id, guard name, a checksum of the deny reason and
+# of the whole payload: Cursor fires preToolUse twice under one tool_use_id (a
+# Read, then the Write) and beforeShellExecution beside preToolUse for one
+# command, and only the same call denied twice with the same words collapses.
+# The claim is an atomic mkdir under a per-user directory, honoured for ten
+# seconds and swept after an hour. No tool_use_id (a hand-run payload, an older
+# Cursor) or any failure to make the directory means every deny is printed.
+hook_cursor_once() {
+  HOOK_CURSOR_ONCE_INPUT="${1:-}"
+  HOOK_CURSOR_ONCE_NAME="${2:-guard}"
+}
+
+# _hook_cursor_deny_seen <reason> — 0 when an identical deny for this call was
+# already printed by another copy within ten seconds; otherwise claims it and
+# returns 1. See hook_cursor_once.
+_hook_cursor_deny_seen() {
+  [ "${HOOK_PLATFORM:-claude}" = "cursor" ] || return 1
+  local input="${HOOK_CURSOR_ONCE_INPUT:-}" reason="${1:-}" id ev tool base claim now made
+  [ -n "$input" ] || return 1
+  id="$(jq -r '.tool_use_id // empty' <<<"$input" 2>/dev/null)"
+  [ -n "$id" ] || return 1
+  ev="$(jq -r '.hook_event_name // empty' <<<"$input" 2>/dev/null)"
+  tool="$(jq -r '.tool_name // empty' <<<"$input" 2>/dev/null)"
+  base="${TMPDIR:-/tmp}"
+  base="${base%/}/tamirs-superpowers-cursor-once-$(id -u)"
+  mkdir -p "$base" 2>/dev/null && chmod 700 "$base" 2>/dev/null || return 1
+  claim="$(printf '%s|%s|%s|%s|%s|%s' "$ev" "$tool" "$id" "${HOOK_CURSOR_ONCE_NAME:-guard}" \
+    "$(cksum <<<"$reason" | cut -d' ' -f1)" "$(cksum <<<"$input" | cut -d' ' -f1)" | cksum | cut -d' ' -f1)"
+  find "$base" -mindepth 1 -maxdepth 1 -type d -mmin +60 -exec rm -rf {} + 2>/dev/null || true
+  mkdir "$base/$claim" 2>/dev/null && return 1
+  # A claim counts only while it is fresh: the copies Cursor runs for one call
+  # start within the same second or two. An older claim is a replay of the same
+  # payload (a retried call, a test running a fixture twice), which denies anew.
+  now="$(date +%s)"
+  made="$(stat -c %Y "$base/$claim" 2>/dev/null || stat -f %m "$base/$claim" 2>/dev/null || echo 0)"
+  if [ $((now - made)) -gt 10 ]; then
+    rm -rf "${base:?}/${claim:?}" 2>/dev/null
+    mkdir "$base/$claim" 2>/dev/null || true
+    return 1
+  fi
+  return 0
+}
+
 hook_deny() {
   local reason="$1"
   if [[ "${HOOK_PLATFORM:-claude}" == "cursor" ]]; then
+    _hook_cursor_deny_seen "$reason" && hook_pass
     jq -n --arg reason "$reason" "$HOOK_JQ_CURSOR_DENY"
   else
     jq -n --arg reason "$reason" "$HOOK_JQ_DENY"
