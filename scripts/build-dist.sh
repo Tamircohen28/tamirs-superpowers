@@ -111,7 +111,9 @@ case "$TARGET" in
     CLOSURE_EXTRA="core/roles core/policies"
     ;;
   codex-directory)
-    # OpenAI's plugin directory (ChatGPT and Codex), the skills-only edition. The directory
+    # OpenAI's plugin directory (ChatGPT and Codex): four skills plus the hosted MCP server
+    # (platforms/codex/mcp-server, declared by platforms/codex/directory/mcp.json), because the
+    # directory stopped taking skills-only plugins in December 2026. The directory
     # refuses lifecycle hooks, agents and commands, userConfig, and a local stdio MCP server
     # from anyone not on its partner allowlist; it wants every skill as an immediate child of
     # skills/ and a manifest whose skills field names that folder
@@ -426,12 +428,14 @@ d = json.load(open(mp, encoding="utf-8"))
 KEEP = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords", "interface")
 d = {k: v for k, v in d.items() if k in KEEP}
 over = json.load(open(over_p, encoding="utf-8"))
-for k in ("description", "keywords", "interface"):
+for k in ("description", "keywords", "interface", "mcpServers", "extensions"):
     if k in over:
         d[k] = over[k]
 d["skills"] = "./skills/"
 open(mp, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 PY
+  # The hosted server's declaration: one remote URL, no credential (check-dist.sh holds it).
+  cp -L "$SRC/platforms/codex/directory/mcp.json" "$OUT/.mcp.json"
 fi
 
 # The Cursor Marketplace edition: the repository-hosted logo its listing shows.

@@ -1,4 +1,4 @@
-.PHONY: worktrees-migrate check-detached-subshells check-repo-description gemini-hooks gemini-hooks-check antigravity-plugin antigravity-plugin-check agents-skills agents-skills-check check-skills-ref check-token-budget check-token-budget-offline test-skill-contract-strict
+.PHONY: mcp-server-content mcp-server-content-check mcp-server-test worktrees-migrate check-detached-subshells check-repo-description gemini-hooks gemini-hooks-check antigravity-plugin antigravity-plugin-check agents-skills agents-skills-check check-skills-ref check-token-budget check-token-budget-offline test-skill-contract-strict
 .PHONY: help setup setup-plan capture install update uninstall validate lint test plugin-validate test-mods typecheck-mods test-repo-contract \
 	check-manifest-versions check-platform-equivalence check-agent-drift \
 	check-feature-equivalence check-platform-targets platform-targets-sync \
@@ -41,6 +41,7 @@ help:
 	@echo "  platform-targets-cochange — CI: require platform-targets.json when repo skills change"
 	@echo "  opencode-agents         — regenerate .opencode/agents/*.md (OpenCode 2 permissions rules) from agents/*.md"
 	@echo "  opencode-agents-check   — fail if .opencode/agents/ has drifted from agents/ (or a stale .opencode/agent/ remains)"
+	@echo "  mcp-server-test         — install and test the OpenAI edition's hosted MCP server (npm, network)"
 	@echo "  opencode-plugin-test    — unit-test the OpenCode 2 guard plugin's pure rules (node, no network)"
 	@echo "  opencode-plugin-check   — type-check the OpenCode 2 plugin against @opencode/plugin (npm, network)"
 	@echo "  opencode-commands       — regenerate .opencode/commands/*.md from skills/"
@@ -208,9 +209,9 @@ validate: lint test-hooks test-contract test-repo-contract check-manifest-versio
 	check-action-pinning check-manifest-declares check-platform-version-pins check-claude-dist check-dists \
 	manifests-check codex-hooks-check cursor-rules-check codex-agents-check opencode-plugin-test \
 	gemini-hooks-check antigravity-plugin-check agents-skills-check check-skills-ref test-skill-contract-strict \
-	check-token-budget-offline
+	check-token-budget-offline mcp-server-content-check
 	@echo "--- Validating JSON files ---"
-	@find . -name '*.json' -not -path '*/.git/*' | while read f; do \
+	@find . -name '*.json' -not -path '*/.git/*' -not -path '*/node_modules/*' | while read f; do \
 	  jq empty "$$f" 2>&1 && echo "  OK  $$f" || { echo "  FAIL $$f"; exit 1; }; \
 	done
 	@echo "--- Validating SKILL.md frontmatter (portable + tamirs + claude tiers) ---"
@@ -366,6 +367,17 @@ check-opencode-permission-keys:
 
 opencode-plugin-test:
 	@node --test platforms/opencode/plugin/rules.test.mjs
+
+# The OpenAI edition's hosted MCP server (platforms/codex/mcp-server). Its playbook and CSS are
+# generated from this repository into lib/content.json; the check holds them in step.
+mcp-server-content:
+	@node platforms/codex/mcp-server/scripts/build-content.mjs
+
+mcp-server-content-check:
+	@node platforms/codex/mcp-server/scripts/build-content.mjs --check
+
+mcp-server-test:
+	@cd platforms/codex/mcp-server && npm ci --no-audit --no-fund && npm test
 
 opencode-plugin-check:
 	@cd platforms/opencode/plugin && npm install --no-audit --no-fund --no-package-lock && npm run check

@@ -2,15 +2,18 @@
 
 ## Scope
 
-This edition contains Markdown instruction files and JSON metadata only. It runs no
-process, starts no server, stores no data and handles no credentials.
+This edition contains Markdown instruction files, JSON metadata and the declaration of one
+hosted tool server (`https://tamirs-superpowers-mcp.vercel.app/mcp`, source in
+`platforms/codex/mcp-server`). Every tool is read-only: the server needs no credentials,
+stores no data and makes no outbound request.
 
 **In scope for reports:**
+- A way to make the server store, leak or send data, or reach another host
+- Output of `render_terminal_doc` that runs script or loads remote content
 - Instructions that would lead the model to run a dangerous command without asking you
-- Anything in the edition that reads, stores or sends data it should not
 
 **Out of scope:**
-- Vulnerabilities in the host application itself (report to its vendor)
+- Vulnerabilities in ChatGPT, Codex or the hosting provider (report to their vendors)
 
 ## Reporting a vulnerability
 

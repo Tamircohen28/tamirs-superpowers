@@ -287,8 +287,8 @@ PY
     # developers.openai.com/plugins/deploy/submission-errors, and the Claude-to-OpenAI guide
     # developers.openai.com/plugins/guides/submit-claude-plugin.
     has .codex-plugin/plugin.json && ok ".codex-plugin/plugin.json present (plugin_manifest_missing)" || bad ".codex-plugin/plugin.json missing" "plugin_manifest_missing"
-    for absent in plugin.json .claude-plugin hooks hooks.json platforms agents commands .mcp.json mcp.json mod output-styles .agents .codex .cursor; do
-      has "$absent" && bad "$absent is shipped" "the directory takes skills only: no hooks, agents, commands, local MCP or another host's files" || ok "$absent is not shipped"
+    for absent in plugin.json .claude-plugin hooks hooks.json platforms agents commands mcp.json mod output-styles .agents .codex .cursor; do
+      has "$absent" && bad "$absent is shipped" "the directory takes skills and one remote MCP server: no hooks, agents, commands, local MCP or another host's files" || ok "$absent is not shipped"
     done
     if has .codex-plugin/plugin.json; then
       python3 - "$DIST/.codex-plugin/plugin.json" "$DIST" <<'PY' && ok "manifest meets the portal's final-submission limits" || bad "manifest breaks a portal rule" "see above"
@@ -301,8 +301,34 @@ n = d.get("name", "")
 if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", n): bad.append("plugin_name_format: %r" % n)
 if not d.get("description") or len(d["description"]) > 1024: bad.append("plugin_description_too_long or missing")
 if not (d.get("author") or {}).get("name"): bad.append("plugin_developer_missing: author.name")
-for k in ("hooks", "mcpServers", "apps", "agents", "commands", "userConfig", "settings"):
-    if k in d: bad.append("field the skills-only route refuses: " + k)
+for k in ("hooks", "apps", "agents", "commands", "userConfig", "settings"):
+    if k in d: bad.append("field the directory refuses: " + k)
+if "mcpServers" in d and d["mcpServers"] != "./.mcp.json": bad.append("mcpServers must be ./.mcp.json, got %r" % d["mcpServers"])
+if "mcpServers" in d and not os.path.isfile(os.path.join(dist, ".mcp.json")): bad.append("mcpServers names ./.mcp.json, which is not shipped")
+ext = d.get("extensions") or {}
+if set(ext) - {"com.openai"}: bad.append("extensions holds keys other than com.openai: %s" % sorted(set(ext) - {"com.openai"}))
+oa = ext.get("com.openai") or {}
+if set(oa) - {"onboardingSkill", "review", "publication"}: bad.append("extensions.com.openai holds unknown keys: %s" % sorted(set(oa) - {"onboardingSkill", "review", "publication"}))
+rv = oa.get("review") or {}
+for k in ("test_credentials", "reviewer_instructions"):
+    if k in rv or k in oa: bad.append("review metadata must not carry " + k)
+tc = rv.get("test_cases")
+if "mcpServers" in d:
+    if not tc: bad.append("review.test_cases missing: an MCP review needs five positive and three negative cases")
+    else:
+        pos, neg = tc.get("positive") or [], tc.get("negative") or []
+        if len(pos) != 5: bad.append("review.test_cases.positive has %d cases (exactly 5)" % len(pos))
+        if len(neg) != 3: bad.append("review.test_cases.negative has %d cases (exactly 3)" % len(neg))
+        for c in pos:
+            for f in ("description", "prompt", "tools_triggered", "expected_behavior"):
+                if not c.get(f): bad.append("positive case %r lacks %s" % (c.get("description", "?")[:30], f))
+        for c in neg:
+            for f in ("description", "prompt"):
+                if not c.get(f): bad.append("negative case %r lacks %s" % (c.get("description", "?")[:30], f))
+    dr = rv.get("demo_recording_url")
+    if dr is not None and not dr.startswith("https://"): bad.append("review.demo_recording_url must be an HTTPS URL")
+    for u in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL", "supportURL"):
+        if not (d.get("interface") or {}).get(u): bad.append("interface.%s is required for an MCP review" % u)
 if d.get("skills") not in ("./skills/", "./skills", "skills", "skills/"): bad.append("plugin_skills_path_unsupported: %r" % d.get("skills"))
 i = d.get("interface") or {}
 def lim(key, n_, required=True):
@@ -339,6 +365,35 @@ for key in ("logo", "composerIcon"):
 for b in bad: print("    " + b)
 sys.exit(1 if bad else 0)
 PY
+    fi
+    # The hosted server: exactly one remote Streamable HTTP endpoint the portal can scan, no
+    # credential in the package (public submissions refuse API keys, bearer tokens and headers).
+    if has .mcp.json; then
+      python3 - "$DIST/.mcp.json" <<'PY' && ok ".mcp.json declares one remote HTTPS server with no credential" || bad ".mcp.json breaks a portal rule" "see above"
+import json, sys
+from urllib.parse import urlparse
+d = json.load(open(sys.argv[1], encoding="utf-8")); bad = []
+servers = d.get("mcpServers") or {}
+if len(servers) != 1: bad.append("exactly one MCP server per plugin, found %d" % len(servers))
+for name, s in servers.items():
+    u = urlparse(s.get("url") or "")
+    if u.scheme != "https" or not u.hostname: bad.append("%s: url must be HTTPS" % name)
+    if u.hostname in ("localhost", "127.0.0.1") or (u.hostname or "").endswith((".local", ".internal")): bad.append("%s: url is a local endpoint" % name)
+    for k in ("command", "args", "env", "cwd"):
+        if k in s: bad.append("%s: %s means a local server, which the directory refuses" % (name, k))
+    if s.get("headers"): bad.append("%s: nonempty headers are refused" % name)
+    auth = ((s.get("extensions") or {}).get("com.openai") or {}).get("auth") or {}
+    t = auth.get("type")
+    if t not in ("none", "oauth", "mixed"): bad.append("%s: extensions.com.openai.auth.type must be none, oauth or mixed, got %r" % (name, t))
+    if t in ("oauth", "mixed"):
+        for k in ("authorizationUrl", "tokenUrl", "client"):
+            if not auth.get(k): bad.append("%s: %s auth needs %s" % (name, t, k))
+    if "clientSecret" in json.dumps(s) or "secret" in (auth.get("client") or {}): bad.append("%s: a client secret is in the package" % name)
+for b in bad: print("    " + b)
+sys.exit(1 if bad else 0)
+PY
+    else
+      ok "no .mcp.json (skills-only package)"
     fi
     if [[ -d "$DIST/skills" ]]; then
       python3 - "$DIST" <<'PY' && ok "skills: one level under skills/, named, described, unique, within the identity limit, no relative link out of the skill" || bad "a skill breaks a portal rule" "see above"
@@ -388,7 +443,7 @@ PY
     # directory; the OpenAI edition ships the same instruction-only set and holds the same rule.
     fetchers="$(grep -rlE 'WebFetch|raw\.githubusercontent\.com|\{query\}|curl |wget ' "$DIST/skills" 2>/dev/null | sed "s|^$DIST/||" | head -3)"
     [[ -z "$fetchers" ]] && ok "no shipped skill fetches from a server" || bad "a shipped skill fetches from a server" "$(echo "$fetchers" | tr '\n' ' ')"
-    mcptext="$(grep -rniE 'context7|mcp__|mcp add|github-mcp|\.mcp\.json|mcp server' "$DIST" 2>/dev/null | grep -viE 'no mcp server' | sed "s|^$DIST/||" | cut -c1-120 | head -3)"
+    mcptext="$(grep -rniE 'context7|mcp__|mcp add|github-mcp' "$DIST" 2>/dev/null | sed "s|^$DIST/||" | cut -c1-120 | head -3)"
     [[ -z "$mcptext" ]] && ok "no shipped text names an MCP server the edition does not declare" || bad "shipped text names an undeclared MCP server" "$(echo "$mcptext" | tr '\n' ' ')"
     # ZIP structure (archive_* errors): at most 5,000 entries and 20 path segments, no
     # backslash, no two paths that collide once case is folded.

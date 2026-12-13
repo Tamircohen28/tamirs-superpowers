@@ -1,16 +1,30 @@
 # Tamir's Superpowers
 
-Four instruction-only skills from the tamirs-superpowers toolkit, for ChatGPT and Codex.
+Decision records, retrospectives, styled documents and an engineering playbook, for ChatGPT
+and Codex.
 
 This is the OpenAI plugin directory edition, built from the canonical repository by
-`scripts/build-dist.sh --target codex-directory`. It is plain Markdown and JSON: no scripts,
-no lifecycle hooks, no agents and no MCP server, which is what the directory accepts in a
-skills-only plugin. The full toolkit has 30 skills, including the script-backed development
-workflow (`plan-dev`, `start-dev`, `orchestrate-dev`, `pr-dev` and the rest) and worktree hooks. It installs in Codex from the project's own marketplace (see
-Install). Source, issues and the full documentation:
+`scripts/build-dist.sh --target codex-directory`. It has four instruction-only skills and one
+hosted tool server, and no scripts, lifecycle hooks or agents. The full toolkit has 30
+skills, including the script-backed development workflow (`plan-dev`, `start-dev`,
+`orchestrate-dev`, `pr-dev` and the rest) and worktree hooks. It installs in Codex from the
+project's own marketplace (see Install). Source, issues and the full documentation:
 <https://github.com/Tamircohen28/tamirs-superpowers>.
 
 ## What you get
+
+Tools, from the hosted server at `https://tamirs-superpowers-mcp.vercel.app/mcp` (source in
+[`platforms/codex/mcp-server`](https://github.com/Tamircohen28/tamirs-superpowers/tree/master/platforms/codex/mcp-server)):
+
+- `draft_decision_record`: a decision record with context, criteria and options, and either
+  the decision or a numbered menu to pick from.
+- `draft_retro`: a retrospective with a friction table and numbered proposed changes.
+- `render_terminal_doc`: Markdown rendered as a styled dark document, shown inline and
+  returned as one HTML file.
+- `search_playbook` and `get_playbook_section`: answers from the toolkit's own playbook, with
+  a link to the source.
+
+Skills:
 
 - `decision`: turns a pending choice into a plain numbered menu.
 - `retro`: turns a rough session into proposed rules, memory or checks, and writes nothing
@@ -20,9 +34,10 @@ Install). Source, issues and the full documentation:
 
 ## What it runs, sends and fetches
 
-Nothing runs on its own. A skill is a set of instructions the model reads; it starts no
-process, reads no credential and sends nothing anywhere. The privacy policy is in
-[PRIVACY.md](PRIVACY.md).
+Every tool is read-only. The server needs no sign-in, reads none of your accounts, fetches
+nothing from the web and stores nothing: it receives the text a tool call carries, returns
+its result, and forgets it. The skills are instructions the model reads and run nothing.
+Details are in [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
