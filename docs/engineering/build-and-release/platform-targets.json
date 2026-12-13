@@ -179,8 +179,8 @@
       "latest_known": "3.33.23",
       "changelog_feature": "3.31",
       "changelog_date": "2026-11-20",
-      "verified_on": "2026-11-04",
-      "verification_method": "Documentary review 2026-12-06: official Cursor download API stable desktop **3.33.23**; cursor.com/changelog still through date-only **2026-11-06** (Voice Chat); IDE + Agents Window notes through **3.31** (no 3.32/3.33 sections yet); CLI changelog through **2026-11-19**. Staff-confirmed 3.33 chat-import skips timed-out chats. validated_against remains **3.28.7** (last live run).",
+      "verified_on": "2026-12-13",
+      "verification_method": "cursor-agent live run 2026-12-13 (macOS, cursor-agent 2026.12.10-bbb5732; desktop 3.34.8 installed but not exercised, so validated_against stays the desktop 3.28.7 and reviewed_through/latest_known are unchanged): `cursor-agent -p --plugin-dir <checkout of 6.3.4> --trust --output-format stream-json` in scratch workspaces, on the maintainer's own login; nothing installed. Measured: (1) sessionStart fires (session-init.sh wrote ~/.claude/session-state/<session id>.json, last_source startup). (2) In a git workspace an Edit write is denied by enforce-worktree-edits.sh with its worktree message. (3) Outside git, a plain Edit write succeeds and .env is allowed (not a protected class); an Edit write of package-lock.json is denied by guard-sensitive-files.sh as a generated lockfile, and the shell command `echo x > yarn.lock` is denied by the beforeShellExecution wiring before it runs. Findings, not fixed here: (a) Cursor's beforeShellExecution payload carried workingDirectory \"\", and the guard resolved the relative `yarn.lock` against the plugin root and against the installed Claude plugin cache (~/.claude/plugins/cache/tamirs-marketplace/tamirs-superpowers/6.3.3/), never the workspace, so a relative target is judged at the wrong path; (b) every guard message appeared twice, once from this bundle and once from the Claude Code plugin 6.3.3 installed on the same machine, so cursor-agent runs an installed Claude plugin's hooks (Cursor's third-party Claude hooks) beside the Cursor bundle; (c) the deny for an Edit write names its source as `(via: Read)`; (d) a stale local copy at ~/.cursor/plugins/local/tamirs-superpowers (5.1.2, no hooks/ directory) made all four fail-closed guards exit 127 and blocked every write until it was moved aside. Prior: Documentary review 2026-12-06: official Cursor download API stable desktop **3.33.23**; cursor.com/changelog still through date-only **2026-11-06** (Voice Chat); IDE + Agents Window notes through **3.31** (no 3.32/3.33 sections yet); CLI changelog through **2026-11-19**. Staff-confirmed 3.33 chat-import skips timed-out chats. validated_against remains **3.28.7** (last live run).",
       "install_doc": "docs/user/install/cursor.md",
       "doc_urls": [
         "https://cursor.com/docs/plugins",
@@ -353,11 +353,14 @@
         "github_cli",
         "hooks",
         "mcp",
+        "parallel_subagents",
         "plugin_marketplace",
+        "session_transcripts",
         "shell",
         "skills",
         "slash_commands",
         "statusline",
+        "subagents",
         "worktree_isolation"
       ],
       "capability_gaps": {

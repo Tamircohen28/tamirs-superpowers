@@ -7,7 +7,7 @@ registry_key: codex
 # Coarse summary only. `agents` is the registry's `subagents` key.
 capabilities:
   skills: native
-  agents: unknown
+  agents: partial
   hooks: native
   mcp: native
 
@@ -56,12 +56,11 @@ notes: >-
   user-level runtime config and declares nothing this plugin ships. The public plugin
   directory refuses packages with hooks and limits local stdio MCP to approved partners,
   so the self-hosted marketplace (.agents/plugins/marketplace.json) is the only route.
-  agents is `unknown`, not `native`: the published plugin manifest spec lists name,
+  agents is `partial`, not `native`: the published plugin manifest spec lists name,
   version, description, author, homepage, repository, license, keywords, skills, hooks,
-  mcpServers, apps and interface — no agents or subagents field — and documents no
-  agents/ folder discovery, so there is no mechanism here to point at. Codex subagents do
-  exist, as standalone .toml files in $CODEX_HOME/agents/ or a per-repo .codex/agents/;
-  bundling one inside a plugin manifest is an open feature request (openai/codex#28491,
-  closed as a duplicate of #18988). It stays `unknown` rather than `unsupported` because
-  the capability exists on the surface — what is unestablished is a route from this
-  plugin to it, and `unsupported` would claim Codex lacks subagents, which is false.
+  mcpServers, apps and interface — no agents or subagents field — so installing the
+  plugin delivers no agents (bundling one is an open feature request, openai/codex#28491,
+  closed as a duplicate of #18988). The route is repo-level: a project that commits the
+  generated .codex/agents/*.toml (scripts/build-codex-agents.sh) gets all ten roles as
+  spawn_agent agent types, measured on codex-cli 0.177.4 on 2026-12-13 (see the registry
+  row).

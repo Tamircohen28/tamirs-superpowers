@@ -65,11 +65,14 @@
         "github_cli",
         "hooks",
         "mcp",
+        "parallel_subagents",
         "plugin_marketplace",
+        "session_transcripts",
         "shell",
         "skills",
         "slash_commands",
         "statusline",
+        "subagents",
         "worktree_isolation"
       ],
       "capability_gaps": {
