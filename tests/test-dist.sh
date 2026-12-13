@@ -22,7 +22,7 @@ bad(){ FAIL=$((FAIL+1)); FAILED+=("$1"); echo "  FAIL $1 — $2"; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
 echo "--- every target builds and passes its check ---"
-for t in codex cursor gemini antigravity opencode agent-plugins; do
+for t in codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins; do
   if bash "$BUILD" "$T/$t" --target "$t" --quiet >"$T/$t.build.log" 2>&1; then ok "$t builds"; else bad "$t builds" "$(tail -2 "$T/$t.build.log" | tr '\n' ' ')"; continue; fi
   if bash "$CHECK" "$T/$t" --target "$t" >"$T/$t.check.log" 2>&1; then ok "$t passes its check"; else bad "$t passes its check" "$(grep FAIL "$T/$t.check.log" | head -2 | tr '\n' ' ')"; fi
 done
@@ -64,7 +64,8 @@ probe() {
   (cd "$P" && eval "$mutate") || { bad "$name" "probe setup failed"; rm -rf "$P"; return; }
   if bash "$CHECK" "$P" --target "$t" >"$P.log" 2>&1; then
     bad "$name" "check passed with the planted finding"
-  elif grep -q "FAIL.*$expect" "$P.log"; then
+  elif grep -q "FAIL.*$expect" "$P.log" || { grep -q "FAIL" "$P.log" && grep -qF -- "$expect" "$P.log"; }; then
+    # A table check (python) names the finding on its own line under the FAIL.
     ok "$name"
   else
     bad "$name" "check failed for another reason: $(grep FAIL "$P.log" | head -1)"
@@ -116,6 +117,42 @@ p="platforms/cursor/hooks.json"; d=json.load(open(p)); d.pop("version",None); js
 PY'
 probe cursor "the Claude hooks file shipped to Cursor" "hooks/hooks.json is shipped" \
   'mkdir -p hooks && printf "{\"hooks\":{}}\n" > hooks/hooks.json'
+probe codex-directory "hooks shipped to the OpenAI directory (it takes skills only)" "hooks is shipped" \
+  'mkdir -p hooks && printf "{}\n" > hooks/hooks.json'
+probe codex-directory "agents shipped to the OpenAI directory (convert them to skills)" "agents is shipped" \
+  'mkdir -p agents && printf -- "---\nname: x\ndescription: x\n---\n" > agents/x.md'
+probe codex-directory "a short description over the portal's 30 characters" "shortDescription is" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["interface"]["shortDescription"]="Plan, implement, review and ship code across five agent platforms"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "a hooks field in the OpenAI manifest" "skills-only route refuses: hooks" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["hooks"]="./hooks.json"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "an unknown listing category" "plugin_category_unknown" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".codex-plugin/plugin.json"; d=json.load(open(p)); d["interface"]["category"]="Tools"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe codex-directory "a skill nested two levels under skills/" "skill_manifest_nested" \
+  'mkdir -p skills/cat/deep && printf -- "---\nname: deep\ndescription: d\n---\nbody\n" > skills/cat/deep/SKILL.md'
+probe codex-directory "a skill whose body links outside its folder" "relative link out of the skill" \
+  'printf "\nSee [policy](../../core/policies/git.md).\n" >> skills/decision/SKILL.md'
+probe codex-directory "a Claude plugin variable in a skill" "Claude-only variable" \
+  'printf "\nRun \"\$CLAUDE_SKILL_DIR/x.sh\".\n" >> skills/retro/SKILL.md'
+probe cursor-marketplace "a description that names more skills than ship" "description says" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p=".cursor-plugin/plugin.json"; d=json.load(open(p)); d["description"]="99 bundled skills"; json.dump(d,open(p,"w"),indent=2)
+PY'
+probe cursor-marketplace "a logo that is not shipped" "logo names a file" \
+  'rm assets/logo.png'
+probe cursor-marketplace "a command without a description" "no description" \
+  'f="$(ls .cursor/commands/*.md | head -1)"; sed -i.bak "/^description:/d" "$f" && rm -f "$f.bak"'
+probe cursor-marketplace "a declared path that does not exist" "declared path is missing" \
+  'rm -rf .cursor/rules'
 probe agent-plugins "a root manifest without the Agent Plugins \$schema" "not a conformant Agent Plugins manifest" \
   'python3 - <<'"'"'PY'"'"'
 import json

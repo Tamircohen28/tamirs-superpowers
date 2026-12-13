@@ -14,7 +14,7 @@
 #   from a real host failure goes here with the failure quoted, the way the Claude
 #   checker does, and tests/test-dist.sh plants the shape to prove the rule fires.
 #
-# Usage: check-dist.sh <dist-dir> --target <codex|cursor|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]
+# Usage: check-dist.sh <dist-dir> --target <codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]
 #   For --target claude use check-claude-dist.sh.
 # shellcheck disable=SC2015,SC2016  # `test && ok || bad` is the intended shape: ok() never fails; the single-quoted xargs bodies are literal shell
 set -uo pipefail
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
     *) DIST="$1"; shift ;;
   esac
 done
-[[ -n "$DIST" && -d "$DIST" && -n "$TARGET" ]] || { echo "usage: check-dist.sh <dist-dir> --target <codex|cursor|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]" >&2; exit 2; }
+[[ -n "$DIST" && -d "$DIST" && -n "$TARGET" ]] || { echo "usage: check-dist.sh <dist-dir> --target <codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]" >&2; exit 2; }
 [[ "$TARGET" != "claude" ]] || { echo "check-dist: use check-claude-dist.sh for the Claude tree" >&2; exit 2; }
 DIST="$(cd "$DIST" && pwd)"
 SRC="${SRC:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -71,7 +71,9 @@ done
 echo "--- skills [$TARGET] ---"
 if [[ -d "$DIST/skills" ]]; then
   shipped="$(find "$DIST/skills" -name SKILL.md -not -path '*/fixtures/*' -not -path '*/_contract/*' | wc -l | tr -d ' ')"
-  if [[ -d "$SRC/skills" ]]; then
+  if [[ "$TARGET" == "codex-directory" ]]; then
+    [[ "$shipped" -gt 0 ]] && ok "$shipped instruction-only skills (a chosen subset, like the Claude directory edition)" || bad "no skills"
+  elif [[ -d "$SRC/skills" ]]; then
     canon="$(find "$SRC/skills" -name SKILL.md -not -path '*/fixtures/*' -not -path '*/_contract/*' | wc -l | tr -d ' ')"
     [[ "$shipped" == "$canon" ]] && ok "$shipped skills, the same as the source" || bad "skill count differs from the source" "$shipped vs $canon"
   else
@@ -273,6 +275,185 @@ PY
     for absent in hooks agents mod .claude-plugin .codex-plugin .cursor-plugin; do
       has "$absent" && bad "$absent is shipped" "the portable package carries skills and MCP only" || ok "$absent is not shipped"
     done
+    ;;
+  codex-directory)
+    echo "--- codex-directory (OpenAI plugin directory) ---"
+    # Every rule below quotes the portal's own error list:
+    # developers.openai.com/plugins/deploy/submission-errors, and the Claude-to-OpenAI guide
+    # developers.openai.com/plugins/guides/submit-claude-plugin.
+    has .codex-plugin/plugin.json && ok ".codex-plugin/plugin.json present (plugin_manifest_missing)" || bad ".codex-plugin/plugin.json missing" "plugin_manifest_missing"
+    for absent in plugin.json .claude-plugin hooks hooks.json platforms agents commands .mcp.json mcp.json mod output-styles .agents .codex .cursor; do
+      has "$absent" && bad "$absent is shipped" "the directory takes skills only: no hooks, agents, commands, local MCP or another host's files" || ok "$absent is not shipped"
+    done
+    if has .codex-plugin/plugin.json; then
+      python3 - "$DIST/.codex-plugin/plugin.json" "$DIST" <<'PY' && ok "manifest meets the portal's final-submission limits" || bad "manifest breaks a portal rule" "see above"
+import json, os, re, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); dist = sys.argv[2]; bad = []
+CATS = {"Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics",
+        "Communication", "Education & Research", "Security", "Finance", "Healthcare", "Travel",
+        "Entertainment", "Other"}
+n = d.get("name", "")
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", n): bad.append("plugin_name_format: %r" % n)
+if not d.get("description") or len(d["description"]) > 1024: bad.append("plugin_description_too_long or missing")
+if not (d.get("author") or {}).get("name"): bad.append("plugin_developer_missing: author.name")
+for k in ("hooks", "mcpServers", "apps", "agents", "commands", "userConfig", "settings"):
+    if k in d: bad.append("field the skills-only route refuses: " + k)
+if d.get("skills") not in ("./skills/", "./skills", "skills", "skills/"): bad.append("plugin_skills_path_unsupported: %r" % d.get("skills"))
+i = d.get("interface") or {}
+def lim(key, n_, required=True):
+    v = i.get(key)
+    if v is None:
+        if required: bad.append("interface.%s missing" % key)
+        return
+    if "\n" in v and key != "longDescription": bad.append("interface.%s must be one line" % key)
+    if len(v) > n_: bad.append("interface.%s is %d characters (limit %d)" % (key, len(v), n_))
+lim("displayName", 30); lim("shortDescription", 30); lim("longDescription", 4000); lim("developerName", 80)
+if i.get("category") not in CATS: bad.append("plugin_category_unknown: %r" % i.get("category"))
+for u in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL", "supportURL"):
+    v = i.get(u)
+    if v is not None and (not v.startswith("https://") or len(v) > 1024 or "@" in v.split("/")[2]): bad.append("interface.%s must be an HTTPS URL of at most 1,024 characters" % u)
+dp = i.get("defaultPrompt") or []
+if len(dp) > 3: bad.append("plugin_default_prompt_too_many")
+for p_ in dp:
+    if len(p_) > 128: bad.append("plugin_default_prompt_too_long: %r" % p_[:40])
+caps = i.get("capabilities") or []
+if len(caps) > 20 or any(len(c) > 120 for c in caps): bad.append("interface.capabilities over its limits")
+def lum(h):
+    c = [int(h[k:k+2], 16) / 255 for k in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+for key, bg in (("brandColor", "#FFFFFF"), ("brandColorDark", "#212121")):
+    v = i.get(key)
+    if v is None: continue
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", v): bad.append("interface.%s must be a six-digit hex color" % key); continue
+    a, b = sorted((lum(v), lum(bg)), reverse=True)
+    if (a + 0.05) / (b + 0.05) < 2: bad.append("interface.%s has under 2:1 contrast against %s" % (key, bg))
+for key in ("logo", "composerIcon"):
+    v = i.get(key)
+    if v is not None and not os.path.isfile(os.path.join(dist, v)): bad.append("interface.%s names a file that is not shipped: %s" % (key, v))
+for b in bad: print("    " + b)
+sys.exit(1 if bad else 0)
+PY
+    fi
+    if [[ -d "$DIST/skills" ]]; then
+      python3 - "$DIST" <<'PY' && ok "skills: one level under skills/, named, described, unique, within the identity limit, no relative link out of the skill" || bad "a skill breaks a portal rule" "see above"
+import json, os, re, sys
+dist = sys.argv[1]; skills = os.path.join(dist, "skills"); bad = []; names = set()
+plugin = json.load(open(os.path.join(dist, ".codex-plugin", "plugin.json"))).get("name", "")
+for root, dirs, files in os.walk(skills):
+    if "SKILL.md" in files and os.path.dirname(root) != skills:
+        bad.append("skill_manifest_nested: " + os.path.relpath(root, dist))
+for name in sorted(os.listdir(skills)):
+    sd = os.path.join(skills, name)
+    if name.startswith("."): bad.append("skill_directory_hidden: " + name)
+    p = os.path.join(sd, "SKILL.md")
+    if not os.path.isfile(p): bad.append("skill_manifest_missing: " + name); continue
+    text = open(p, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if not m: bad.append("skill_frontmatter_missing: " + name); continue
+    fm, body = m.group(1), m.group(2)
+    n = re.search(r"^name:\s*['\"]?([^'\"\n]+)", fm, re.M)
+    desc = re.search(r"^description:\s*(.+)$", fm, re.M)
+    if not n: bad.append("skill_name_missing: " + name); continue
+    n = n.group(1).strip()
+    if n in names: bad.append("skill_identity_duplicate: " + n)
+    names.add(n)
+    if len(plugin) + 1 + len(n) > 64: bad.append("skill_identity_too_long: %s:%s" % (plugin, n))
+    if not desc: bad.append("skill_description_missing: " + name)
+    elif len(desc.group(1).strip().strip("'\"")) > 1024: bad.append("skill_description_too_long: " + name)
+    if not body.strip(): bad.append("skill_body_empty: " + name)
+    if "user_config" in text or "${CLAUDE_" in text or "$CLAUDE_" in text: bad.append("Claude-only variable or user_config in " + name)
+    ag = os.path.join(sd, "agents")
+    if os.path.isdir(ag) and not os.path.isfile(os.path.join(ag, "openai.yaml")):
+        bad.append("skills/%s/agents/ without openai.yaml (the portal reads that folder as skill agent metadata)" % name)
+    for r, _, fs in os.walk(sd):
+        for f in fs:
+            if not f.endswith(".md"): continue
+            fp = os.path.join(r, f)
+            for t in re.findall(r"\]\(([^)\s#]+)", open(fp, encoding="utf-8").read()):
+                if re.match(r"^[a-z]+:", t): continue
+                tgt = os.path.normpath(os.path.join(r, t))
+                if not tgt.startswith(sd + os.sep) and tgt != sd: bad.append("relative link out of the skill: %s -> %s" % (os.path.relpath(fp, dist), t))
+if not names: bad.append("plugin_runtime_surface_missing: no skill")
+for b in bad: print("    " + b)
+sys.exit(1 if bad else 0)
+PY
+    fi
+    # ZIP structure (archive_* errors): at most 5,000 entries and 20 path segments, no
+    # backslash, no two paths that collide once case is folded.
+    zipbad="$(cd "$DIST" && find . -mindepth 1 | sed 's|^\./||' | python3 -c '
+import sys, unicodedata
+paths = [l.rstrip("\n") for l in sys.stdin]
+seen = {}
+if len(paths) > 5000: print("archive_too_many_entries: %d" % len(paths))
+for p in paths:
+    if "\\" in p: print("archive_member_path_has_backslash: " + p)
+    if len(p.split("/")) > 20: print("archive_member_path_too_deep: " + p)
+    k = unicodedata.normalize("NFC", p).casefold()
+    if k in seen: print("archive_member_path_normalization_collision: %s / %s" % (seen[k], p))
+    seen[k] = p
+' | head -3)"
+    [[ -z "$zipbad" ]] && ok "ZIP-safe paths: entry count, depth, separators, no case collision" || bad "a path the portal's ZIP check refuses" "$zipbad"
+    ;;
+  cursor-marketplace)
+    echo "--- cursor-marketplace ---"
+    # Cursor's own submission review (cursor/plugins: create-plugin/skills/review-plugin-submission):
+    # a valid manifest with a kebab-case name and coherent metadata, every declared path
+    # relative and present, name and description on every skill, agent and command, valid
+    # rule frontmatter, a README, and a repository-hosted logo. Every listing and every
+    # update is reviewed by hand (cursor.com/help/security-and-privacy/marketplace-security).
+    has hooks/hooks.json && bad "hooks/hooks.json is shipped" "Cursor cannot read the Claude-format file and would bind to it by default" || ok "the Claude hooks file is not shipped"
+    has mod && bad "mod/ is shipped" "Cursor runs no mod" || ok "no mod"
+    if has .cursor-plugin/plugin.json; then
+      python3 - "$DIST" <<'PY' && ok "manifest: kebab-case name, metadata, logo, every declared path present, counts in the description match the tree" || bad "manifest breaks a Cursor review rule" "see above"
+import json, os, re, sys
+dist = sys.argv[1]; d = json.load(open(os.path.join(dist, ".cursor-plugin", "plugin.json"), encoding="utf-8")); bad = []
+if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", d.get("name", "")): bad.append("name is not lowercase kebab-case: %r" % d.get("name"))
+for k in ("description", "version", "author", "license"):
+    if not d.get(k): bad.append("missing " + k)
+logo = d.get("logo")
+if not logo: bad.append("no logo")
+elif not re.match(r"^https://", logo) and not os.path.isfile(os.path.join(dist, logo)): bad.append("logo names a file that is not shipped: " + logo)
+paths = []
+for k in ("rules", "commands", "agents", "hooks", "mcpServers"):
+    if isinstance(d.get(k), str): paths.append(d[k])
+paths += d.get("skills", []) if isinstance(d.get("skills"), list) else ([d["skills"]] if isinstance(d.get("skills"), str) else [])
+for p in paths:
+    if p.startswith("/") or ".." in p.split("/"): bad.append("declared path is not relative: " + p)
+    elif not os.path.exists(os.path.join(dist, p)): bad.append("declared path is missing: " + p)
+desc = d.get("description", "")
+def count(kind):
+    if kind == "skills": return sum(1 for r, _, fs in os.walk(os.path.join(dist, "skills")) if "SKILL.md" in fs and "/_contract" not in r and "/fixtures" not in r)
+    if kind == "agents": return len([f for f in os.listdir(os.path.join(dist, "agents")) if f.endswith(".md") and f != "README.md"])
+    if kind == "commands": return len([f for f in os.listdir(os.path.join(dist, ".cursor", "commands")) if f.endswith(".md")])
+for kind, pat in (("skills", r"(\d+)\s+(?:bundled\s+)?skills"), ("agents", r"(\d+)\s+(?:specialist\s+)?agents"), ("commands", r"(\d+)\s+(?:slash\s+)?commands")):
+    m = re.search(pat, desc)
+    if m and int(m.group(1)) != count(kind): bad.append("description says %s %s, the tree ships %d" % (m.group(1), kind, count(kind)))
+for b in bad: print("    " + b)
+sys.exit(1 if bad else 0)
+PY
+    else bad ".cursor-plugin/plugin.json missing"; fi
+    python3 - "$DIST" <<'PY' && ok "every agent and command has name and description, every rule valid frontmatter" || bad "a component is missing its frontmatter" "see above"
+import os, re, sys
+dist = sys.argv[1]; bad = []
+def fm(p):
+    m = re.match(r"^---\n(.*?)\n---\n", open(p, encoding="utf-8").read(), re.S)
+    return m.group(1) if m else None
+for sub, need in (("agents", ("name", "description")), (".cursor/commands", ("name", "description"))):
+    for f in sorted(os.listdir(os.path.join(dist, sub))):
+        if not f.endswith(".md") or f == "README.md": continue
+        x = fm(os.path.join(dist, sub, f))
+        if x is None: bad.append("%s/%s: no frontmatter" % (sub, f)); continue
+        for k in need:
+            if not re.search(r"^%s:\s*\S" % k, x, re.M): bad.append("%s/%s: no %s" % (sub, f, k))
+for f in sorted(os.listdir(os.path.join(dist, ".cursor", "rules"))):
+    x = fm(os.path.join(dist, ".cursor", "rules", f))
+    if x is None: bad.append(".cursor/rules/%s: no frontmatter" % f); continue
+    if not re.search(r"^(description|globs|alwaysApply):", x, re.M): bad.append(".cursor/rules/%s: neither description, globs nor alwaysApply" % f)
+for b in bad: print("    " + b)
+sys.exit(1 if bad else 0)
+PY
+    has assets/logo.png && ok "assets/logo.png present" || bad "assets/logo.png missing"
     ;;
   *) bad "unknown target" "$TARGET" ;;
 esac

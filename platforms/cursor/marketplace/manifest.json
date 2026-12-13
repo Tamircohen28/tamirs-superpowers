@@ -1,0 +1,4 @@
+{
+  "_comment": "Listing fields for the Cursor Marketplace edition only. scripts/build-dist.sh --target cursor-marketplace writes these over .cursor-plugin/plugin.json's. The logo is the 512x512 icon, shipped at assets/logo.png. scripts/check-dist.sh --target cursor-marketplace holds the description's counts to what the edition ships.",
+  "logo": "assets/logo.png"
+}
