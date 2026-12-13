@@ -187,6 +187,12 @@ probe "a \${CLAUDE_PLUGIN_ROOT} path in a skill body" "CLAUDE_" \
   'printf "\nRun \${CLAUDE_PLUGIN_ROOT}/x.\n" >> skills/toolkit/retro/SKILL.md'
 probe "a skill that fetches from a server (Needs a person's approval)" "fetches from a server" \
   'printf "\nFetch it with WebFetch from https://example.com/search?q={query}.\n" >> skills/toolkit/retro/SKILL.md'
+probe "an agent that searches the web" "reaches the network" \
+  'printf "\nUse the harness web search before answering.\n" >> agents/implementer.md'
+probe "a skill that looks an issue up with gh" "reaches the network" \
+  'printf "\nRun gh issue view 57 first.\n" >> skills/dev-workflow/decision/SKILL.md'
+probe "a style sheet that imports a remote font" "reaches the network" \
+  'printf "\n@import url(https://fonts.googleapis.com/css2?family=Syne);\n" >> skills/documentation/dark-terminal-doc/references/css-design-system.md'
 probe "text that sets up an MCP server the edition does not declare" "undeclared MCP server" \
   'printf "\nFor docs, add the Context7 MCP server first.\n" >> skills/toolkit/retro/SKILL.md'
 probe "a manifest naming a skill folder the edition does not ship" "manifest skills path not shipped" \
