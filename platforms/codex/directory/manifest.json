@@ -1,16 +1,25 @@
 {
   "_comment": "Listing text for the OpenAI plugin directory edition only (ChatGPT and Codex). scripts/build-dist.sh --target codex-directory writes these values over .codex-plugin/plugin.json's, because the edition ships the instruction-only skills and none of the hooks, agents or MCP server the source names. Limits are the portal's final-submission limits (developers.openai.com/plugins/deploy/submission-errors): displayName and shortDescription at most 30 characters, longDescription at most 4,000, developerName at most 80, defaultPrompt at most three entries of at most 128 characters. scripts/check-dist.sh --target codex-directory holds every one.",
   "description": "Instruction-only skills from tamirs-superpowers: decision menus, session retrospectives and two document styles. Markdown only; it runs, sends and fetches nothing on its own.",
-  "keywords": ["skills", "developer-tools", "workflow", "retrospective", "documentation"],
+  "keywords": [
+    "skills",
+    "developer-tools",
+    "workflow",
+    "retrospective",
+    "documentation"
+  ],
   "interface": {
     "displayName": "Tamir's Superpowers",
     "shortDescription": "Decide, reflect and document",
     "longDescription": "Four instruction-only skills from the tamirs-superpowers toolkit. decision turns a pending choice into a plain numbered menu. retro turns a rough session into proposed rules, memory or checks, and writes nothing without your approval. field-notebook-ui and dark-terminal-doc give documents and interactive pages two consistent visual styles. Every skill is plain Markdown: nothing runs on its own, nothing is sent anywhere, and no credential is read. The full toolkit, with the script-backed development workflow, worktree hooks and agents, installs in Codex from the project's own marketplace.",
     "developerName": "Tamir Cohen",
     "category": "Developer Tools",
-    "capabilities": ["Interactive"],
+    "capabilities": [
+      "Interactive"
+    ],
     "websiteURL": "https://github.com/Tamircohen28/tamirs-superpowers",
-    "privacyPolicyURL": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/PRIVACY.md",
+    "privacyPolicyURL": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/platforms/codex/directory/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/TERMS.md",
     "supportURL": "https://github.com/Tamircohen28/tamirs-superpowers/issues",
     "logo": "./assets/icon.png",
     "composerIcon": "./assets/icon.png",

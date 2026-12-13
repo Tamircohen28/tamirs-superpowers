@@ -187,6 +187,8 @@ probe "a \${CLAUDE_PLUGIN_ROOT} path in a skill body" "CLAUDE_" \
   'printf "\nRun \${CLAUDE_PLUGIN_ROOT}/x.\n" >> skills/toolkit/retro/SKILL.md'
 probe "a skill that fetches from a server (Needs a person's approval)" "fetches from a server" \
   'printf "\nFetch it with WebFetch from https://example.com/search?q={query}.\n" >> skills/toolkit/retro/SKILL.md'
+probe "text that sets up an MCP server the edition does not declare" "undeclared MCP server" \
+  'printf "\nFor docs, add the Context7 MCP server first.\n" >> skills/toolkit/retro/SKILL.md'
 probe "a manifest naming a skill folder the edition does not ship" "manifest skills path not shipped" \
   'jq ".skills += [\"./skills/repo\"]" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
 
