@@ -1,6 +1,6 @@
 # Per-host distributions
 
-One source tree, seven subsets. `scripts/build-dist.sh --target <t>` writes the subset a
+One source tree, nine subsets: one per host, plus a *marketplace edition* where a listing's rules are stricter than the host's runtime (Anthropic's directory, OpenAI's plugin directory, the Cursor Marketplace). `scripts/build-dist.sh --target <t>` writes the subset a
 host should receive, `scripts/check-dist.sh --target <t>` (or, for Claude,
 `scripts/check-claude-dist.sh`) holds it to that host's rules, and
 `tests/test-dist.sh` plants each rule's failure shape and asserts the check names it. CI
@@ -20,6 +20,8 @@ with hard edges that the whole tree trips on:
 | Gemini CLI | discovers skills one level deep only; the `.gemini/skills` mirror is symlinks; runs hooks from `hooks/hooks.json` and nowhere else, where the Claude file's `${CLAUDE_PLUGIN_ROOT}` expands to nothing | `gemini-extension.json`, the `.gemini/` adapter with the mirror **dereferenced into copies** so the tarball stands alone, the **generated** `platforms/gemini/hooks.json` placed at `hooks/hooks.json` with `hooks/gemini-wrap.sh`, and `policies/*.toml` |
 | Antigravity | a closed plugin schema (`plugin.json` is `{name, description}` and nothing else), skills one level under `skills/`, no hooks file in the format | `plugin.json` and `mcp_config.json` at the root (generated under `platforms/antigravity/`), the `.agents/skills` mirror dereferenced and flattened to `skills/`, the Gemini agent translations as `agents/`; unverified against a live `agy` (the registry says so) |
 | OpenCode | executes no shell hook, reads `AGENTS.md` only | `opencode.json`, `AGENTS.md`, the `.opencode/` adapter |
+| OpenAI plugin directory (ChatGPT and Codex) | refuses lifecycle hooks, agents, commands, `userConfig` and (outside a partner allowlist) a local stdio MCP server; reads skills only as immediate children of `skills/`; caps display name and short description at 30 characters | `codex-directory`: `.codex-plugin/plugin.json` cut to the portal's fields with listing text from `platforms/codex/directory/manifest.json`, the four instruction-only skills flattened to `skills/<skill>`, `assets/icon.png`; packed as a ZIP |
+| Cursor Marketplace | reviews every listing and update by hand against its `review-plugin-submission` checklist | `cursor-marketplace`: the `cursor` subset plus `platforms/cursor/marketplace/README.md`, `assets/logo.png` and the `logo` field |
 | Agent Plugins 1.0 clients (Copilot CLI, Kiro, VS Code, …) | know skills and MCP and nothing else | `plugin.json` and `mcp.json` at the package root (generated under `platforms/agent-plugins/`, never at the repository root: a root manifest makes Codex drop every hook), `skills/` and what the skills link to |
 
 Every target shares the canonical content: `skills/`, `core/`, `rules/`, `templates/`,
@@ -47,6 +49,8 @@ literal, no test, changelog, engineering doc or workflow. Per target:
 | `gemini` | `gemini-extension.json` and the dereferenced `.gemini/skills` mirror present; `hooks/hooks.json` present and **generated** (no `modules`, no `onFailure`, no `${CLAUDE_PLUGIN_ROOT}`, only the eleven Gemini events, every command through `hooks/gemini-wrap.sh` naming a shipped script, millisecond timeouts); `policies/tamirs-superpowers.toml` present; no second copy under `platforms/gemini/`; no mod |
 | `antigravity` | `plugin.json` carries exactly `name` and `description`; `mcp_config.json` exactly `mcpServers`; skills one level under `skills/`; `agents/` present; no hooks file, mod, `platforms/`, `.agents/`, `.gemini/` or Gemini manifest |
 | `opencode` | `opencode.json`, `AGENTS.md` and `.opencode/` present; no `hooks/`, no mod |
+| `codex-directory` | `.codex-plugin/plugin.json` present and nothing else of any host (no hooks, agents, commands, MCP config, mod, root `plugin.json`); the manifest has no `hooks`/`mcpServers`/`apps`/`userConfig`, `skills` names `./skills/`, `interface` within the final-submission limits (display name and short description 30, long description 4,000, developer name 80, three default prompts of 128, a known category, HTTPS listing URLs, a brand colour with 2:1 contrast, shipped logo files); every skill one level under `skills/`, named, described, unique, within the 64-character `plugin:skill` identity, free of Claude plugin variables and of relative links out of its folder; ZIP-safe paths (5,000 entries, 20 segments, no case collision). Source: developers.openai.com/plugins/deploy/submission-errors |
+| `cursor-marketplace` | everything `cursor` checks for hooks and the mod, plus: kebab-case name, description, version, author, license and a shipped logo; every declared component path relative and present; the counts the description names (skills, agents, commands) equal the tree's; name and description on every agent and command, valid frontmatter on every rule. Source: cursor/plugins `review-plugin-submission` |
 | `agent-plugins` | `plugin.json` carries the 1.0.0 `$schema` and a conformant `name`; `mcp.json` has a `$schema`, `stdio` or `streamable-http` transports only (never Claude's `http`), and a `${PLUGIN_ROOT}` command; no hooks, agents, mod or host manifest |
 | all | every skill's `name` equals its folder (the Agent Skills rule); the skill count equals the source tree's |
 
@@ -55,6 +59,8 @@ literal, no test, changelog, engineering doc or workflow. Per target:
 | Target | Delivery |
 |---|---|
 | `claude` | committed as a generated tree and tagged `v<version>-claude` + `claude` by `release.yml`'s `claude-dist` job; the directory tracks the `claude` tag |
+| `codex-directory` | uploaded by hand to platform.openai.com/plugins as `tamirs-superpowers-<version>-codex-directory.zip`, attached to the GitHub Release beside its tarball |
+| `cursor-marketplace` | submitted to Cursor by hand from its tarball or this repository; the reviewer reads the tree |
 | the rest | built by `release.yml`'s `dist-assets` job from the release tag, each packed as `tamirs-superpowers-<version>-<target>.tar.gz` with a `SHA256SUMS-<version>.txt` beside them and `platforms-<version>.json` (the capability registry) as a further asset, attached to the GitHub Release |
 
 A marketplace that wants a host's subset rather than the repository points at the

@@ -27,7 +27,7 @@
 #   broken on master); a link to a file outside the target's allowed set (another
 #   host's docs, the changelog, docs/engineering/) is left out and listed.
 #
-# Usage: build-dist.sh <out-dir> --target <claude|codex|cursor|gemini|antigravity|opencode|agent-plugins>
+# Usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins>
 #                      [--source <repo-root>] [--force] [--quiet]
 #   <out-dir> must not exist, or be empty, unless --force (then it is emptied).
 #   --list-targets prints the target names and exits.
@@ -40,12 +40,12 @@ while [[ $# -gt 0 ]]; do
     --source) SRC="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --quiet) QUIET=1; shift ;;
-    --list-targets) echo "claude codex cursor gemini antigravity opencode agent-plugins"; exit 0 ;;
+    --list-targets) echo "claude codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins"; exit 0 ;;
     -h|--help) sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//; $d'; exit 0 ;;
     *) if [[ -z "$OUT" ]]; then OUT="$1"; shift; else echo "unexpected argument: $1" >&2; exit 2; fi ;;
   esac
 done
-usage() { echo "usage: build-dist.sh <out-dir> --target <claude|codex|cursor|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
+usage() { echo "usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
 [[ -n "$OUT" && -n "$TARGET" ]] || usage
 
 SRC="${SRC:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -96,8 +96,12 @@ case "$TARGET" in
     # that work as plain instructions (DIRECTORY_SKILLS), the agents and the output style,
     # with their frontmatter rewritten below; core/, rules/, templates/, config/, scripts/
     # and docs/user/ stay with the full plugin. check-claude-dist.sh holds every rule.
-    DIRECTORY_SKILLS=(skills/dev-workflow/decision skills/toolkit/find-skill skills/toolkit/retro
-      skills/documentation/platform-sync skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
+    # 6.4.0: find-skill and platform-sync left the edition. Both tell Claude to fetch pages
+    # and READMEs from third-party servers, and on 2026-12-13 the directory refused 6.3.4 with
+    # "Needs a person's approval" (AUTO_REFUSED): "sending data elsewhere, fetching its
+    # instructions from a server". check-claude-dist.sh now fails a shipped file that does.
+    DIRECTORY_SKILLS=(skills/dev-workflow/decision skills/toolkit/retro
+      skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
     ROOTS=(.claude-plugin/plugin.json listing/icon.png agents output-styles "${DIRECTORY_SKILLS[@]}"
       LICENSE SECURITY.md PRIVACY.md)
     README_SRC="platforms/claude/directory/README.md"
@@ -105,6 +109,36 @@ case "$TARGET" in
     # Markdown). docs/user/ stays out: it holds agents.md, a name the directory refuses in
     # any case.
     CLOSURE_EXTRA="core/roles core/policies"
+    ;;
+  codex-directory)
+    # OpenAI's plugin directory (ChatGPT and Codex), the skills-only edition. The directory
+    # refuses lifecycle hooks, agents and commands, userConfig, and a local stdio MCP server
+    # from anyone not on its partner allowlist; it wants every skill as an immediate child of
+    # skills/ and a manifest whose skills field names that folder
+    # (developers.openai.com/plugins/guides/submit-claude-plugin,
+    # developers.openai.com/plugins/deploy/submission-errors). Most skills here run scripts
+    # that find their helpers through the two-level skills/<category>/<skill> layout and
+    # Claude's plugin variables, so, like the Claude directory edition, this one ships only
+    # the skills that work as plain instructions, flattened to skills/<skill> below, with
+    # the listing text from platforms/codex/directory/manifest.json.
+    # check-dist.sh --target codex-directory holds every rule; release.yml packs it as a ZIP.
+    OPENAI_SKILLS=(skills/dev-workflow/decision skills/toolkit/retro
+      skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
+    ROOTS=(.codex-plugin/plugin.json listing/icon.png "${OPENAI_SKILLS[@]}" LICENSE SECURITY.md PRIVACY.md plugin-version.json)
+    README_SRC="platforms/codex/directory/README.md"
+    CLOSURE_EXTRA=""
+    ;;
+  cursor-marketplace)
+    # The Cursor Marketplace edition: the cursor subset below, plus what Cursor's own
+    # submission review asks for (cursor/plugins: create-plugin/skills/review-plugin-submission):
+    # a README that states purpose, install and what ships, a repository-hosted logo, and
+    # listing text that matches the tree. Every listing and every update is reviewed by hand.
+    ROOTS=(.cursor-plugin/plugin.json platforms/cursor .cursor agents hooks assets/logo.png "${COMMON_ROOTS[@]}")
+    PRUNE_PATHS+=(hooks/hooks.json platforms/cursor/marketplace
+      docs/user/install/claude-code.md docs/user/install/claude-desktop.md docs/user/install/codex.md docs/user/install/gemini.md docs/user/install/opencode.md
+      scripts/lib/setup-claude.sh scripts/lib/setup-codex.sh scripts/lib/setup-gemini.sh scripts/lib/setup-opencode.sh
+      scripts/statusline.sh)
+    README_SRC="platforms/cursor/marketplace/README.md"
     ;;
   codex)
     # Codex loads the root Agent Plugins manifest (extensions.com.openai) or, before
@@ -334,6 +368,71 @@ for d, _, fs in os.walk(out):
             rewrite(p, "agent")
         elif rel.startswith("output-styles/") and f.endswith(".md"):
             rewrite(p, "style")
+PY
+fi
+
+# The OpenAI directory edition: skills flattened to skills/<skill> (the portal reads only
+# immediate children), the icon at assets/icon.png, and a manifest cut to the fields the
+# portal reads, with the listing text from platforms/codex/directory/manifest.json. The
+# shipped skills hold no relative link, so flattening moves no link target
+# (check-dist.sh fails one that does). Skill frontmatter keeps name and description: the
+# portal reads nothing else, and Claude-only keys (allowed-tools, model, effort) mean
+# nothing on ChatGPT.
+if [[ "$TARGET" == "codex-directory" ]]; then
+  python3 - "$OUT" "$SRC/platforms/codex/directory/manifest.json" <<'PY'
+import json, os, re, shutil, sys
+out, over_p = sys.argv[1], sys.argv[2]
+skills = os.path.join(out, "skills")
+for cat in sorted(os.listdir(skills)):
+    cdir = os.path.join(skills, cat)
+    if os.path.isfile(os.path.join(cdir, "SKILL.md")):
+        continue
+    for name in sorted(os.listdir(cdir)):
+        shutil.move(os.path.join(cdir, name), os.path.join(skills, name))
+    os.rmdir(cdir)
+for name in os.listdir(skills):
+    p = os.path.join(skills, name, "SKILL.md")
+    text = open(p, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        continue
+    keep, cur = [], None
+    for line in m.group(1).split("\n"):
+        k = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):", line)
+        if k:
+            cur = k.group(1)
+        if cur in ("name", "description"):
+            keep.append(line)
+    open(p, "w", encoding="utf-8").write("---\n" + "\n".join(keep) + "\n---\n" + text[m.end():])
+icon = os.path.join(out, "listing", "icon.png")
+if os.path.isfile(icon):
+    os.makedirs(os.path.join(out, "assets"), exist_ok=True)
+    os.replace(icon, os.path.join(out, "assets", "icon.png"))
+    os.rmdir(os.path.join(out, "listing"))
+mp = os.path.join(out, ".codex-plugin", "plugin.json")
+d = json.load(open(mp, encoding="utf-8"))
+KEEP = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords", "interface")
+d = {k: v for k, v in d.items() if k in KEEP}
+over = json.load(open(over_p, encoding="utf-8"))
+for k in ("description", "keywords", "interface"):
+    if k in over:
+        d[k] = over[k]
+d["skills"] = "./skills/"
+open(mp, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+PY
+fi
+
+# The Cursor Marketplace edition: the repository-hosted logo its listing shows.
+if [[ "$TARGET" == "cursor-marketplace" ]]; then
+  python3 - "$OUT/.cursor-plugin/plugin.json" "$SRC/platforms/cursor/marketplace/manifest.json" <<'PY'
+import json, sys
+p, over_p = sys.argv[1], sys.argv[2]
+d = json.load(open(p, encoding="utf-8"))
+over = json.load(open(over_p, encoding="utf-8"))
+for k, v in over.items():
+    if not k.startswith("_"):
+        d[k] = v
+open(p, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 PY
 fi
 

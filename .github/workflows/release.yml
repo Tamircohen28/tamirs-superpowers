@@ -224,12 +224,14 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/assets"; mkdir -p "$out"
-          for t in codex cursor gemini antigravity opencode agent-plugins; do
+          for t in codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins; do
             d="$RUNNER_TEMP/dist-$t"
             bash scripts/build-dist.sh "$d" --target "$t" --quiet
             bash scripts/check-dist.sh "$d" --target "$t"
             tar -C "$d" -czf "$out/tamirs-superpowers-${{ needs.resolve.outputs.version }}-$t.tar.gz" .
           done
+          # The OpenAI plugin portal takes a ZIP whose root is the plugin root.
+          (cd "$RUNNER_TEMP/dist-codex-directory" && zip -qrX "$out/tamirs-superpowers-${{ needs.resolve.outputs.version }}-codex-directory.zip" .)
           cp core/capabilities/platforms.json "$out/platforms-${{ needs.resolve.outputs.version }}.json"
           (cd "$out" && sha256sum ./* > "SHA256SUMS-${{ needs.resolve.outputs.version }}.txt")
           ls -la "$out"

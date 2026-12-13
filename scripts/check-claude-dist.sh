@@ -406,6 +406,12 @@ else
   note "check-hook-answers.sh, hooks/hooks.json or python3 missing: no-approve rule not checked"
 fi
 
+# Fetching instructions from a server or sending data elsewhere is allowed only after a
+# person's review (refused 6.3.4, 2026-12-13, AUTO_REFUSED "Needs a person's approval"). A
+# shipped skill, agent or style may not tell Claude to fetch a page, a raw file or a search URL.
+fetchers="$(grep -rlE 'WebFetch|raw\.githubusercontent\.com|\{query\}|curl |wget ' "$DIST/skills" "$DIST/agents" "$DIST/output-styles" 2>/dev/null | sed "s|^$DIST/||" | head -3)"
+[[ -z "$fetchers" ]] && ok "no shipped skill, agent or style fetches from a server" || bad "a shipped file fetches from a server (Needs a person's approval)" "$(echo "$fetchers" | tr '\n' ' ')"
+
 echo
 echo "passed: $PASS   failed: $FAIL"
 if [[ "$FAIL" -gt 0 ]]; then printf 'failing:'; printf ' [%s]' "${FAILED[@]}"; echo; exit 1; fi
