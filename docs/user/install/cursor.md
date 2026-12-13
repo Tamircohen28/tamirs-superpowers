@@ -1,6 +1,6 @@
 # Install — Cursor
 
-Registry id: `cursor`. Validated against Cursor desktop **3.28.7** on 2026-11-04 (live run). Reviewed through / latest known **3.33.23** on 2026-11-29 (download API + changelog through **2026-11-06**). Prior live run of
+Registry id: `cursor`. Validated against Cursor desktop **3.28.7** on 2026-11-04 (live run). Reviewed through / latest known **3.34.14** on 2026-12-13 (download API + changelog through **2026-12-07**). Prior live run of
 the desktop app's hooks (ADR 004 spikes S2 and S3) measured a `beforeShellExecution` `ask` as an
 approval card in every run mode and read the `beforeSubmitPrompt` payload, with the installed
 plugin's Cursor hooks loaded beside the probe hooks. Before it, 3.27.22 (2026-11-01): the plugin
@@ -9,7 +9,7 @@ loaded as a local plugin with no failures, and its commands, skills and worktree
 plugin's guard hooks end to end inside the desktop app. The support floor stays **3.22.7**, the
 last build a live run confirmed on its own, not a guess. The IDE release notes are read through 3.31
 ([cursor.com/docs/release-notes/ide](https://cursor.com/docs/release-notes/ide)) and publish nothing
-for 3.28; the feature changelog is date-only through **2026-11-06** (Voice Chat; Live Apps 2026-11-05; Agent SDK 2026-10-20). Desktop download API reports **3.33.23**; live validation remains **3.28.7**.
+for 3.28; the feature changelog is date-only through **2026-12-07** (Multiplayer Agents; Voice Chat 2026-11-06; Live Apps 2026-11-05). Desktop download API reports **3.34.14**; live validation remains **3.28.7**.
 `cursor-agent` **2026.10.22** heads the CLI changelog.
 
 ---
@@ -388,10 +388,13 @@ never adopt anything silently. `apply` shows a diff and asks per change, default
 | statusline · artifacts | unsupported | Cosmetic and absent, respectively |
 | extension install | unknown | The CLI changelog documents installing plugins from a git URL (`agent plugin marketplace add <git-url>`); a plugin marketplace source, not a Gemini-style extension, and not run here |
 
-### Working tips (3.31 → 2026-11-20; desktop 3.28.7 validated / 3.33.23 reviewed; CLI 2026-11-19)
+### Working tips (3.31 → 2026-12-07; desktop 3.28.7 validated / 3.34.14 reviewed; CLI 2026-12-05)
+- **Multiplayer Agents (2026-12-07):** shared-surface Cloud Agents run as **team service accounts** and **do not load personal skills** (`~/.cursor/skills`) or personal secrets. For Slack/Teams/GitHub multiplayer steering of workflows that need this plugin, install it from the **team marketplace** (or environment plugin paths) — do not rely on personal sync. Enable **Team Followups** ([changelog](https://cursor.com/changelog)).
+- **Desktop 3.34.14 (download API 2026-12-13):** advance `latest_known` / `reviewed_through` only; `validated_against` stays **3.28.7** until hooks are re-run on this build. IDE + Agents Window notes still through **3.31**.
+- **CLI / Grok Build through 2026-12-05:** unified Grok Build 2.x notes include `.cursor/rules/*.mdc` frontmatter loading and clearer MCP team-policy failures ([CLI changelog](https://cursor.com/docs/cli/changelog)).
 - **Voice Chat with Agents (2026-11-06):** realtime two-way voice in the Agents Window, IDE, web, and Cursor for iOS (Grok Voice). **Not** dictation (former Voice Mode; Cmd+Shift+Space). No plugin/hook change — host UX only. When a voice call is live, agents use `SendToCall` for short spoken updates; otherwise keep answers in chat ([changelog](https://cursor.com/changelog)).
 - **Build Live Apps (2026-11-05):** Cloud Agents can scaffold + `publish-app` Cursor-hosted apps (SSO, secrets, security review). Orthogonal to this skills/hooks plugin — do not confuse with plugin marketplace install ([changelog](https://cursor.com/changelog)).
-- **Desktop 3.33.23 (download API 2026-11-29; validated still 3.28.7):** advance latest_known/reviewed_through only. IDE + Agents Window notes publish through **3.31** (no 3.32 section yet). **3.31** fixes Session Start hooks (incl. imported Claude Code hooks with separate argv) for a window's first chat — relevant because this plugin ships Claude hooks that Cursor can import; pending agent diffs no longer touch files on reopen; Voice settings can disable voice chat; broken `mcp.json` shows file+line. **CLI 2026-11-19:** Linux keyring login; update SHA-256 checks; rules with YAML comments in frontmatter apply correctly (safe for `.cursor/rules` / generated `.mdc`). Hook `tool_use_id` correlation already shipped; `parent_agent_name` (3.29) still not adopted.
+- **Desktop 3.33.23 (historical):** prior reviewed_through before 3.34.14. IDE + Agents Window notes publish through **3.31** (no 3.32 section yet). **3.31** fixes Session Start hooks (incl. imported Claude Code hooks with separate argv) for a window's first chat — relevant because this plugin ships Claude hooks that Cursor can import; pending agent diffs no longer touch files on reopen; Voice settings can disable voice chat; broken `mcp.json` shows file+line. **CLI 2026-11-19:** Linux keyring login; update SHA-256 checks; rules with YAML comments in frontmatter apply correctly (safe for `.cursor/rules` / generated `.mdc`). Hook `tool_use_id` correlation already shipped; `parent_agent_name` (3.29) still not adopted.
 - **`cursor-agent` 2026.12.10 (live run 2026-12-13, `--plugin-dir`):** `sessionStart` fires, and the guards decide. In a git checkout a write is sent to a worktree, a lockfile write is denied, and `echo x > yarn.lock` is denied before it runs. Four payload facts came out of the run, and the guards handle each of them since the fix that followed:
   - The first `preToolUse` of a shell call has `cwd: ""`, and hooks run from the plugin's own directory. Relative targets now resolve against `workspace_roots[0]`.
   - Every edit-tool write is preceded by a `preToolUse` named `Read` with the target's `file_path`. That `Read` used to be judged as a write, so the deny said `(via: Read)`. It now passes, and the `Write` after it is judged.
