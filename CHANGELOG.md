@@ -4,6 +4,8 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+
+## [6.4.1] — 2026-12-13
 - **Cursor: the guards read the payloads `cursor-agent` really sends.** These were measured on cursor-agent 2026.12.10 and are covered in `tests/test-cursor-lifecycle.sh`.
   - `hooks/lib/write-targets.py` resolves a relative target against the tool's `cwd`, then `workspace_roots[0]`, before the hook's own directory. Cursor's first shell `preToolUse` carries `cwd: ""` and runs the hook from the plugin root, so `echo x > yarn.lock` was judged as a write into the plugin.
   - Read-only tools are no longer judged as writes. Cursor fires a `Read` with the target's path before every edit, and a lockfile edit was denied at that read, `(via: Read)`.
