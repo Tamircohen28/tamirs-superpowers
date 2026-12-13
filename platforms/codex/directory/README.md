@@ -6,8 +6,7 @@ This is the OpenAI plugin directory edition, built from the canonical repository
 `scripts/build-dist.sh --target codex-directory`. It is plain Markdown and JSON: no scripts,
 no lifecycle hooks, no agents and no MCP server, which is what the directory accepts in a
 skills-only plugin. The full toolkit has 30 skills, including the script-backed development
-workflow (`plan-dev`, `start-dev`, `orchestrate-dev`, `pr-dev` and the rest), worktree hooks
-and a GitHub MCP server. It installs in Codex from the project's own marketplace (see
+workflow (`plan-dev`, `start-dev`, `orchestrate-dev`, `pr-dev` and the rest) and worktree hooks. It installs in Codex from the project's own marketplace (see
 Install). Source, issues and the full documentation:
 <https://github.com/Tamircohen28/tamirs-superpowers>.
 

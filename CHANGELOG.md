@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.4.2] — 2026-12-13
+- **Directory editions: no text that sets up an undeclared MCP server.** Anthropic's directory refused 6.4.0 with "Plugin text adds a server the plugin does not declare": the shipped `PRIVACY.md` and `SECURITY.md` described the full plugin's GitHub MCP server and `.mcp.json`, the edition README named that server, and the `research-agent` named Context7. The Claude and OpenAI editions now ship their own `PRIVACY.md` and `SECURITY.md` (`platforms/{claude,codex}/directory/`), the READMEs describe the full plugin without the server, and `research-agent` and its role contract say "a documentation-query tool the session already has" on every platform. `check-claude-dist.sh` and `check-dist.sh --target codex-directory` fail shipped text that names an MCP server, a server tool or `.mcp.json`, with a probe each.
+- **OpenAI edition: terms, retention and a privacy policy of its own.** OpenAI's review asked for a terms of service URL and a retention statement. `TERMS.md` is new and ships in the edition; the edition's privacy policy covers categories, purposes, recipients, retention and controls, and the manifest's `privacyPolicyURL` and `termsOfServiceURL` point at them. OpenAI is not accepting skills-only submissions for now, so this readies the edition for when it does.
+- **Release 6.4.2.** Distribution fixes: PATCH.
+
 ## [6.4.1] — 2026-12-13
 - **Cursor: the guards read the payloads `cursor-agent` really sends.** These were measured on cursor-agent 2026.12.10 and are covered in `tests/test-cursor-lifecycle.sh`.
   - `hooks/lib/write-targets.py` resolves a relative target against the tool's `cwd`, then `workspace_roots[0]`, before the hook's own directory. Cursor's first shell `preToolUse` carries `cwd: ""` and runs the hook from the plugin root, so `echo x > yarn.lock` was judged as a write into the plugin.

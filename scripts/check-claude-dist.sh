@@ -412,6 +412,12 @@ fi
 fetchers="$(grep -rlE 'WebFetch|raw\.githubusercontent\.com|\{query\}|curl |wget ' "$DIST/skills" "$DIST/agents" "$DIST/output-styles" 2>/dev/null | sed "s|^$DIST/||" | head -3)"
 [[ -z "$fetchers" ]] && ok "no shipped skill, agent or style fetches from a server" || bad "a shipped file fetches from a server (Needs a person's approval)" "$(echo "$fetchers" | tr '\n' ' ')"
 
+# Text that tells the reader to add an MCP server the edition does not declare is refused
+# (6.4.0, 2026-12-13: "Plugin text adds a server the plugin does not declare"). The edition
+# declares none, so no shipped file may name one, a server tool, or a .mcp.json.
+mcptext="$(grep -rniE 'context7|mcp__|mcp add|github-mcp|\.mcp\.json|mcp server|via .mcp.' "$DIST" 2>/dev/null | grep -viE 'no mcp server|no hooks, no mod and no mcp' | sed "s|^$DIST/||" | cut -c1-120 | head -3)"
+[[ -z "$mcptext" ]] && ok "no shipped text names an MCP server the edition does not declare" || bad "shipped text names an undeclared MCP server" "$(echo "$mcptext" | tr '\n' ' ')"
+
 echo
 echo "passed: $PASS   failed: $FAIL"
 if [[ "$FAIL" -gt 0 ]]; then printf 'failing:'; printf ' [%s]' "${FAILED[@]}"; echo; exit 1; fi

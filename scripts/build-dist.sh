@@ -124,7 +124,7 @@ case "$TARGET" in
     # check-dist.sh --target codex-directory holds every rule; release.yml packs it as a ZIP.
     OPENAI_SKILLS=(skills/dev-workflow/decision skills/toolkit/retro
       skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
-    ROOTS=(.codex-plugin/plugin.json listing/icon.png "${OPENAI_SKILLS[@]}" LICENSE SECURITY.md PRIVACY.md plugin-version.json)
+    ROOTS=(.codex-plugin/plugin.json listing/icon.png "${OPENAI_SKILLS[@]}" LICENSE SECURITY.md PRIVACY.md TERMS.md plugin-version.json)
     README_SRC="platforms/codex/directory/README.md"
     CLOSURE_EXTRA=""
     ;;
@@ -245,6 +245,18 @@ done
 
 # The README: the directory-specific one for Claude, the repository's for everyone else.
 cp -L "$SRC/$README_SRC" "$OUT/README.md"
+# The directory editions carry their own privacy and security policies. The repository's
+# describe the full plugin's GitHub MCP server, Pushover hook and mod, and on 2026-12-13
+# Anthropic's directory refused 6.4.0 because shipped text told the reader to set up an MCP
+# server the edition does not declare ("Plugin text adds a server the plugin does not declare").
+case "$TARGET" in
+  claude) EDITION_DIR="platforms/claude/directory" ;;
+  codex-directory) EDITION_DIR="platforms/codex/directory" ;;
+  *) EDITION_DIR="" ;;
+esac
+if [[ -n "$EDITION_DIR" ]]; then
+  for f in PRIVACY.md SECURITY.md; do cp -L "$SRC/$EDITION_DIR/$f" "$OUT/$f"; done
+fi
 
 # The directory's lite build: a manifest with no hooks, MCP server, settings command, mod
 # types or user options (each is refused from an unverified organization). Since 2026-12-10

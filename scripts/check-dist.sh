@@ -388,6 +388,8 @@ PY
     # directory; the OpenAI edition ships the same instruction-only set and holds the same rule.
     fetchers="$(grep -rlE 'WebFetch|raw\.githubusercontent\.com|\{query\}|curl |wget ' "$DIST/skills" 2>/dev/null | sed "s|^$DIST/||" | head -3)"
     [[ -z "$fetchers" ]] && ok "no shipped skill fetches from a server" || bad "a shipped skill fetches from a server" "$(echo "$fetchers" | tr '\n' ' ')"
+    mcptext="$(grep -rniE 'context7|mcp__|mcp add|github-mcp|\.mcp\.json|mcp server' "$DIST" 2>/dev/null | grep -viE 'no mcp server' | sed "s|^$DIST/||" | cut -c1-120 | head -3)"
+    [[ -z "$mcptext" ]] && ok "no shipped text names an MCP server the edition does not declare" || bad "shipped text names an undeclared MCP server" "$(echo "$mcptext" | tr '\n' ' ')"
     # ZIP structure (archive_* errors): at most 5,000 entries and 20 path segments, no
     # backslash, no two paths that collide once case is folded.
     zipbad="$(cd "$DIST" && find . -mindepth 1 | sed 's|^\./||' | python3 -c '
