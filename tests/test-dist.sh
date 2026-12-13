@@ -142,6 +142,11 @@ probe codex-directory "a skill whose body links outside its folder" "relative li
   'printf "\nSee [policy](../../core/policies/git.md).\n" >> skills/decision/SKILL.md'
 probe codex-directory "a Claude plugin variable in a skill" "Claude-only variable" \
   'printf "\nRun \"\$CLAUDE_SKILL_DIR/x.sh\".\n" >> skills/retro/SKILL.md'
+probe cursor-marketplace "a Cursor hooks bundle without version 1 in the marketplace edition" "version is not 1" \
+  'python3 - <<'"'"'PY'"'"'
+import json
+p="platforms/cursor/hooks.json"; d=json.load(open(p)); d.pop("version",None); json.dump(d,open(p,"w"),indent=2)
+PY'
 probe cursor-marketplace "a description that names more skills than ship" "description says" \
   'python3 - <<'"'"'PY'"'"'
 import json

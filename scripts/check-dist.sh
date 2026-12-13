@@ -83,6 +83,25 @@ if [[ -d "$DIST/skills" ]]; then
   [[ -z "$badname" ]] && ok "every skill's name matches its folder (Agent Skills rule)" || bad "skill name differs from its folder" "$(echo "$badname" | tr '\n' ' ')"
 fi
 
+# The Cursor runtime contract, shared by the cursor subset and its marketplace edition.
+cursor_runtime_checks() {
+  if has platforms/cursor/hooks.json; then
+    v="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('version',''))" "$DIST/platforms/cursor/hooks.json")"
+    [[ "$v" == "1" ]] && ok "Cursor hooks bundle declares version 1" || bad "Cursor hooks bundle version is not 1" "$v"
+  fi
+  if has platforms/cursor/mcp.json && has .cursor-plugin/plugin.json; then
+    python3 - "$DIST/platforms/cursor/mcp.json" "$DIST/.cursor-plugin/plugin.json" <<'PY' && ok "every \${VAR} in the Cursor mcp.json is a declared plugin variable" || bad "an undeclared \${VAR} in the Cursor mcp.json" "see above"
+import json, re, sys
+mcp = open(sys.argv[1]).read(); man = json.load(open(sys.argv[2]))
+declared = set((man.get("variables") or {}).get("properties", {}).keys())
+used = set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', mcp)) - {"CURSOR_PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT"}
+missing = used - declared
+for m in sorted(missing): print("    undeclared: " + m)
+sys.exit(1 if missing else 0)
+PY
+  fi
+}
+
 case "$TARGET" in
   codex)
     echo "--- codex ---"
@@ -129,21 +148,7 @@ PY
     has platforms/cursor/hooks.json && ok "platforms/cursor/hooks.json present" || bad "platforms/cursor/hooks.json missing"
     has hooks/hooks.json && bad "hooks/hooks.json is shipped" "Cursor cannot read the Claude-format file and would bind to it by default" || ok "the Claude hooks file is not shipped"
     has mod && bad "mod/ is shipped" "Cursor runs no mod" || ok "no mod"
-    if has platforms/cursor/hooks.json; then
-      v="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('version',''))" "$DIST/platforms/cursor/hooks.json")"
-      [[ "$v" == "1" ]] && ok "Cursor hooks bundle declares version 1" || bad "Cursor hooks bundle version is not 1" "$v"
-    fi
-    if has platforms/cursor/mcp.json && has .cursor-plugin/plugin.json; then
-      python3 - "$DIST/platforms/cursor/mcp.json" "$DIST/.cursor-plugin/plugin.json" <<'PY' && ok "every \${VAR} in the Cursor mcp.json is a declared plugin variable" || bad "an undeclared \${VAR} in the Cursor mcp.json" "see above"
-import json, re, sys
-mcp = open(sys.argv[1]).read(); man = json.load(open(sys.argv[2]))
-declared = set((man.get("variables") or {}).get("properties", {}).keys())
-used = set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', mcp)) - {"CURSOR_PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT"}
-missing = used - declared
-for m in sorted(missing): print("    undeclared: " + m)
-sys.exit(1 if missing else 0)
-PY
-    fi
+    cursor_runtime_checks
     [[ -d "$DIST/.cursor/rules" ]] && ok ".cursor/rules present" || bad ".cursor/rules missing"
     [[ -d "$DIST/agents" ]] && ok "agents/ present" || bad "agents/ missing"
     ;;
@@ -404,6 +409,8 @@ for p in paths:
     # update is reviewed by hand (cursor.com/help/security-and-privacy/marketplace-security).
     has hooks/hooks.json && bad "hooks/hooks.json is shipped" "Cursor cannot read the Claude-format file and would bind to it by default" || ok "the Claude hooks file is not shipped"
     has mod && bad "mod/ is shipped" "Cursor runs no mod" || ok "no mod"
+    has platforms/cursor/hooks.json && ok "platforms/cursor/hooks.json present" || bad "platforms/cursor/hooks.json missing"
+    cursor_runtime_checks
     if has .cursor-plugin/plugin.json; then
       python3 - "$DIST" <<'PY' && ok "manifest: kebab-case name, metadata, logo, every declared path present, counts in the description match the tree" || bad "manifest breaks a Cursor review rule" "see above"
 import json, os, re, sys
