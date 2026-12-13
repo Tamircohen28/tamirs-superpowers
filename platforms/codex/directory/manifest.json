@@ -87,7 +87,7 @@
         },
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments.",
-        "demo_recording_url": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/platforms/codex/directory/demo/openai-demo.mp4"
+        "demo_recording_url": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/listing/openai-demo.mp4"
       },
       "publication": {
         "release_notes": "First release with the hosted MCP server: draft_decision_record, draft_retro, render_terminal_doc, search_playbook and get_playbook_section, plus the decision, retro, field-notebook-ui and dark-terminal-doc skills. No sign-in, no storage."

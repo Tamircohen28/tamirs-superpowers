@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ## [6.5.1] — 2026-12-13
-- **OpenAI edition: the review walkthrough ships with the package.** An MCP review needs a reviewer-accessible demo recording. `platforms/codex/directory/demo/openai-demo.mp4` (87 seconds) runs the five positive test cases against the live server, shows the `render_terminal_doc` widget drawing the real tool result over the MCP Apps bridge, and shows that the negative case calls no tool. The manifest's `review.demo_recording_url` points at it, so it imports with the ZIP. `platforms/codex/mcp-server/scripts/record-demo.mjs` re-records it with Playwright.
+- **OpenAI edition: the review walkthrough ships with the package.** An MCP review needs a reviewer-accessible demo recording. `listing/openai-demo.mp4` (87 seconds) runs the five positive test cases against the live server, shows the `render_terminal_doc` widget drawing the real tool result over the MCP Apps bridge, and shows that the negative case calls no tool. The manifest's `review.demo_recording_url` points at it, so it imports with the ZIP. `platforms/codex/mcp-server/scripts/record-demo.mjs` re-records it with Playwright.
 - **Release 6.5.1.** Review material only: PATCH.
 
 ## [6.5.0] — 2026-12-13
