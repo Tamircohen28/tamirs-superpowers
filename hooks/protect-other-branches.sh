@@ -32,6 +32,7 @@ source "${SCRIPT_DIR}/lib/objective-common.sh"
 
 INPUT="$(hook_read_stdin)"
 hook_detect_platform "$INPUT"
+hook_cursor_once "$INPUT" protect-other-branches
 
 # jq is required by hook-output.sh itself, but check explicitly so the failure
 # is a spoken denial rather than a malformed hook response.

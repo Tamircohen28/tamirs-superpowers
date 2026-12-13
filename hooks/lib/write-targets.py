@@ -4281,11 +4281,64 @@ def apply_patch_targets(command, cwd):
 # hooks/lib/platform-tools.sh and by hooks/gemini-wrap.sh).
 EDIT_PATH_KEYS = ("file_path", "path", "notebook_path", "filePath")
 
+# Tools that only read. Their payloads can carry a `file_path`, which the
+# EDIT_PATH_KEYS fallback below would otherwise report as a write: Cursor's
+# agent fires preToolUse with tool_name "Read" and the target's file_path just
+# before every edit-tool write (measured on cursor-agent 2026.12.10), so a
+# lockfile was denied at its read, "(via: Read)", before the write was judged.
+# Claude Code never routes these here (its matcher names write tools only).
+# An unknown tool name still falls through to EDIT_PATH_KEYS: unknown is
+# judged as a write, never waved through.
+READ_ONLY_TOOLS = frozenset((
+    "Read", "Grep", "Glob", "LS", "WebFetch", "WebSearch",
+    "read_file", "read_many_files", "glob", "search_file_content", "list_directory",
+))
+
+
+def normalize_payload(payload):
+    """Fold the host shapes that carry a shell command outside tool_input into the shared one.
+
+    Cursor's beforeShellExecution payload has no tool_name or tool_input: the
+    command and its directory are top-level `command` and `cwd`. Without this,
+    records_for found no tool and no path key and reported nothing, so the
+    bundle's beforeShellExecution guard judged no command at all.
+    """
+    if (not payload.get("tool_name") and not payload.get("tool_input")
+            and isinstance(payload.get("command"), str)):
+        payload = dict(payload)
+        payload["tool_name"] = "Shell"
+        payload["tool_input"] = {"command": payload["command"]}
+    return payload
+
+
+def payload_cwd(payload):
+    """The directory a relative target resolves against.
+
+    The payload's `cwd`, else the tool's own `cwd`/`working_directory`, else the
+    first workspace root, and only then this process's directory. Cursor sends
+    `cwd: ""` on the first preToolUse of a shell call (cursor-agent 2026.12.10)
+    and runs hooks from the plugin's own directory, so falling straight through
+    to os.getcwd() judged `echo x > yarn.lock` as a write into the plugin root.
+    """
+    tool_input = payload.get("tool_input") or {}
+    for value in (payload.get("cwd"),
+                  tool_input.get("cwd") if isinstance(tool_input, dict) else None,
+                  tool_input.get("working_directory") if isinstance(tool_input, dict) else None):
+        if isinstance(value, str) and value.strip():
+            return value
+    roots = payload.get("workspace_roots")
+    if isinstance(roots, list) and roots and isinstance(roots[0], str) and roots[0].strip():
+        return roots[0]
+    return os.getcwd()
+
 
 def records_for(payload):
     tool = payload.get("tool_name") or ""
     tool_input = payload.get("tool_input") or {}
-    cwd = payload.get("cwd") or os.getcwd()
+    cwd = payload_cwd(payload)
+
+    if tool in READ_ONLY_TOOLS:
+        return []
 
     if tool in ("Bash", "Shell", "BashOutput", "run_terminal_cmd", "run_shell_command"):
         command = tool_input.get("command") or ""
@@ -4823,7 +4876,7 @@ def protect(records, payload):
     realpath (spelled on disk) differs is repeated under it, so the other rules
     judge the file actually written too.
     """
-    cwd = payload.get("cwd") or os.getcwd()
+    cwd = payload_cwd(payload)
     prot = Protection(cwd)
     tool_input = payload.get("tool_input") or {}
     text = tool_input.get("command") if isinstance(tool_input.get("command"), str) else ""
@@ -4939,6 +4992,7 @@ def main():
         return 0
     if not isinstance(payload, dict):
         return 0
+    payload = normalize_payload(payload)
     try:
         records = records_for(payload)
     except Exception as exc:  # noqa: BLE001 - a parse failure must not go quiet

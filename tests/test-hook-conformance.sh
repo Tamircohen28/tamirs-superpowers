@@ -107,16 +107,21 @@ claude_payload() {
 # hook_detect_platform documents); the environment carries PLUGIN_ROOT/PLUGIN_DATA.
 codex_payload() { claude_payload "$@" | jq -c '. + {turn_id:"01a1480e-39dc-7131-8dd0-5becbd825a5e", model:"placeholder"}'; }
 # cursor_payload <cursorEvent> <cwd> [tool] [file-or-command]
+# Each payload gets its own tool_use_id, as each real Cursor call does: the guards
+# let one copy judge a given call (hook_cursor_once), so two cases that reused one
+# id and one payload would see the second answered `{}`.
+CURSOR_CALL_SEQ=0
 cursor_payload() {
   local ev="$1" cwd="$2" tool="${3:-}" arg="${4:-}"
-  jq -n --arg ev "$ev" --arg cwd "$cwd" --arg tool "$tool" --arg arg "$arg" '
+  CURSOR_CALL_SEQ=$((CURSOR_CALL_SEQ + 1))
+  jq -n --arg ev "$ev" --arg cwd "$cwd" --arg tool "$tool" --arg arg "$arg" --arg id "call-$$-$CURSOR_CALL_SEQ-$RANDOM" '
     {conversation_id:"conv-0123456789abcdef", generation_id:"gen-0001", model:"auto", model_id:"auto",
      hook_event_name:$ev, cursor_version:"3.24.12", workspace_roots:[$cwd],
      transcript_path:($cwd+"/.cursor/transcripts/conv.jsonl")}
     | if $ev == "preToolUse" or $ev == "postToolUse" then
-        . + {tool_name:$tool, tool_use_id:"call-0001", cwd:$cwd, tool_input:{file_path:$arg, contents:"hello"}, agent_message:""}
+        . + {tool_name:$tool, tool_use_id:$id, cwd:$cwd, tool_input:{file_path:$arg, contents:"hello"}, agent_message:""}
         + (if $ev == "postToolUse" then {result:{success:true}} else {} end)
-      elif $ev == "beforeShellExecution" then . + {tool_use_id:"call-0001", command:$arg, cwd:$cwd, sandbox:"disabled"}
+      elif $ev == "beforeShellExecution" then . + {tool_use_id:$id, command:$arg, cwd:$cwd, sandbox:"disabled"}
       elif $ev == "beforeSubmitPrompt" then . + {prompt:"Fix the login redirect bug in src/app.ts", attachments:[]}
       elif $ev == "sessionStart" then . + {is_background_agent:false, composer_mode:"agent"}
       elif $ev == "sessionEnd" then . + {reason:"user_exit"}

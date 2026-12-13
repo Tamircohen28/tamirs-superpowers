@@ -133,6 +133,7 @@ source "${SCRIPT_DIR}/lib/hook-output.sh"
 
 input="$(hook_read_stdin)"
 hook_detect_platform "$input"
+hook_cursor_once "$input" guard-sensitive-files
 
 [ -z "$input" ] && hook_pass
 
