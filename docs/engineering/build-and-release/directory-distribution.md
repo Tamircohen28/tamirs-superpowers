@@ -80,9 +80,15 @@ Most skills run scripts, so the Claude target now ships:
 - the four skills that work as plain instructions and fetch nothing (`DIRECTORY_SKILLS` in
   `scripts/build-dist.sh`: `decision`, `retro`, `field-notebook-ui`, `dark-terminal-doc`).
   `find-skill` and `platform-sync` left in 6.4.0: 6.3.4 was refused on 2026-12-13 with
-  "Needs a person's approval" (`AUTO_REFUSED`) for fetching from a server;
-- the ten agents, with the role contracts and policies they link to (`core/roles/`,
-  `core/policies/`, both plain Markdown);
+  "Needs a person's approval" (`AUTO_REFUSED`) for fetching from a server. 6.5.1 drew the
+  same refusal with no file named, so from 6.5.2 the build also rewrites what was left that
+  reaches the network: `decision` asks the person to paste an issue instead of running
+  `gh issue view`, and `field-notebook-ui` and `dark-terminal-doc` name their faces with a
+  system fallback instead of loading Google Fonts. Each rewrite asserts its source passage, so
+  editing one of those skills fails the build until the rewrite follows;
+- nine agents, with the role contracts and policies they link to (`core/roles/`,
+  `core/policies/`, both plain Markdown). `research-agent` stays with the full plugin from
+  6.5.2, because it tells Claude to search and fetch from the web;
 - the output style.
 
 `core/`'s other files, `rules/`, `templates/`, `config/`, `scripts/` and `docs/user/` stay with

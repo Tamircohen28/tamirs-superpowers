@@ -411,6 +411,11 @@ fi
 # shipped skill, agent or style may not tell Claude to fetch a page, a raw file or a search URL.
 fetchers="$(grep -rlE 'WebFetch|raw\.githubusercontent\.com|\{query\}|curl |wget ' "$DIST/skills" "$DIST/agents" "$DIST/output-styles" 2>/dev/null | sed "s|^$DIST/||" | head -3)"
 [[ -z "$fetchers" ]] && ok "no shipped skill, agent or style fetches from a server" || bad "a shipped file fetches from a server (Needs a person's approval)" "$(echo "$fetchers" | tr '\n' ' ')"
+# 6.5.2: the same refusal came back for 6.5.1 with no file named. The edition now reaches no
+# server at all: no web search or fetch, no gh lookup, no font or stylesheet import, in any
+# shipped skill, agent, style or role contract.
+netcalls="$(grep -rniE 'web (fetch|search)|WebSearch|\bgh (issue|pr|api|repo|release) |fonts\.(googleapis|gstatic)\.com|@import url' "$DIST/skills" "$DIST/agents" "$DIST/output-styles" "$DIST/core" 2>/dev/null | sed "s|^$DIST/||" | cut -c1-120 | head -3)"
+[[ -z "$netcalls" ]] && ok "no shipped instruction searches the web, calls gh or loads a remote font" || bad "a shipped instruction reaches the network (Needs a person's approval)" "$(echo "$netcalls" | tr '\n' ' ')"
 
 # Text that tells the reader to add an MCP server the edition does not declare is refused
 # (6.4.0, 2026-12-13: "Plugin text adds a server the plugin does not declare"). The edition

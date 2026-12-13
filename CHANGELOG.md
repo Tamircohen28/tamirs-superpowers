@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.5.2] — 2026-12-13
+- **Claude directory edition: no instruction reaches the network.** Anthropic's directory refused 6.5.1 with "Needs a person's approval" (`AUTO_REFUSED`) and named no file. The edition still carried four ways to reach a server, so the build now leaves each out of the Claude edition only; the full plugin and the other editions keep them. `research-agent` and its role contract stay out (they tell Claude to search and fetch from the web). `decision` asks the person to paste an issue or PR instead of running `gh issue view`. `field-notebook-ui` and `dark-terminal-doc` name their fonts with a system fallback instead of loading Google Fonts. Each rewrite in `build-dist.sh` asserts the passage it replaces, so an edit to one of those skills fails the build rather than shipping the old text. `check-claude-dist.sh` fails a shipped skill, agent, style or role contract that searches the web, calls `gh` or imports a remote font, and `tests/test-claude-dist.sh` plants three new shapes. The edition's listing now says nine agents.
+- **Release 6.5.2.** A distribution fix: PATCH.
+
 ## [6.5.1] — 2026-12-13
 - **OpenAI edition: the review walkthrough ships with the package.** An MCP review needs a reviewer-accessible demo recording. `listing/openai-demo.mp4` (87 seconds) runs the five positive test cases against the live server, shows the `render_terminal_doc` widget drawing the real tool result over the MCP Apps bridge, and shows that the negative case calls no tool. The manifest's `review.demo_recording_url` points at it, so it imports with the ZIP. `platforms/codex/mcp-server/scripts/record-demo.mjs` re-records it with Playwright.
 - **Release 6.5.1.** Review material only: PATCH.
