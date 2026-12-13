@@ -403,18 +403,19 @@ never adopt anything silently. `apply` shows a diff and asks per change, default
 | Capability | Status | Notes |
 |---|---|---|
 | skills | native | since 0.40.0 |
-| subagents | unknown | Codex has a native subagents feature, but it is standalone `.toml` files under `$CODEX_HOME/agents/` or `.codex/agents/`, deliberately outside the plugin manifest (bundling one is an open upstream feature request); this repo ships no Codex agent mirror. Demoted from "native" 2026-09-08 — see registry |
+| subagents | partial | Measured on 0.177.4: the ten generated `.codex/agents/*.toml` load as `spawn_agent` roles (`agent_type`), and a spawned role runs with its own instructions and tool limits. Only in a project that commits `.codex/agents/` (`scripts/build-codex-agents.sh`): the plugin install does not deliver them, because the Codex manifest has no agents field |
 | hooks | native | via the **manifest `hooks` field** — `.codex-plugin/plugin.json` `hooks` points at the generated `platforms/codex/hooks.json`: the Claude file minus its `modules` key and five events (see note below). Guards keep `onFailure: "block"`: fail-closed on Codex 0.173.0+, fail-open on older Codex; re-trust in `/hooks` after every update |
 | MCP | native | via the manifest: `.codex-plugin/plugin.json` `mcpServers` → `./.mcp.json` — not `.codex/config.toml`, which is Codex runtime settings only. Neither file can carry the github token; see [the github MCP server on Codex](#the-github-mcp-server-on-codex) |
 | plugin marketplace | native | |
 | shell · git · GitHub CLI | native | |
 | worktree isolation | emulated | The skill runs `git worktree` itself |
 | auto-invocation · slash commands | unknown | Not measured — **name the skill explicitly** |
-| parallel subagents · agent teams · background tasks · structured questions · session transcripts | unknown | Treated as unavailable; stated fallbacks apply |
+| parallel subagents | partial | Measured on 0.177.4: two `spawn_agent` calls in one turn run at once, and `wait_agent` collects them. The route is the same project-level `.codex/agents/` as subagents |
+| session transcripts | partial | Every thread, subagents included, writes a JSONL rollout under `$CODEX_HOME/sessions/YYYY/MM/DD/` (none with `--ephemeral`). The format is undocumented upstream, and `session-report` does not read it |
+| agent teams · background tasks · structured questions | unknown | Treated as unavailable; stated fallbacks apply |
 | statusline · artifacts · extension install | unsupported | |
 
-With `parallel_subagents` unmeasured, orchestration here runs **serialized or sequential** —
-same task graph, same single PR.
+Orchestration fans out in parallel only in a project that commits `.codex/agents/`, because that is where the roles come from. Anywhere else it runs **serialized or sequential**, with the same task graph and the same single PR.
 
 **Hooks do port, through a generated copy, with partial coverage.** Codex consumes a
 hooks file of the same shape as Claude's (its engine sets `CLAUDE_PLUGIN_ROOT` and ships

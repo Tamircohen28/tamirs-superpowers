@@ -143,9 +143,8 @@ the failing test are what `names-failing-check` matches against.
 
 ## Running in CI
 
-The suite runs **nightly**, never on pull requests: a keyed run bills for real, the result is
-noisy at `--runs 1`, and a PR gate that costs $12 per push and flakes would be disabled
-within a week. `.github/workflows/evals.yml` is that workflow; its shape:
+The suite runs **nightly**, never on pull requests: a keyed run bills for real, and a PR
+gate that costs a few dollars per push would be disabled within a week. `.github/workflows/evals.yml` is that workflow; its shape:
 
 - **Trigger:** `schedule` (nightly cron) and `workflow_dispatch` for a manual run. No
   `pull_request`, no `push`.
@@ -164,18 +163,26 @@ within a week. `.github/workflows/evals.yml` is that workflow; its shape:
   With neither set, the first step fails and says so. Nothing else from the environment
   reaches a run (the harness allowlists `PATH`, locale, proxy and `ANTHROPIC_*`/
   `CLAUDE_CODE_*`/`EVAL_*` variables only).
-- **Command:** exactly the CI line in [Running it](#running-it), plus `--runs 1`:
+- **Command:** exactly the CI line in [Running it](#running-it), plus `--runs 3`:
 
   ```bash
   claude plugin eval . --trust-plugin --json results.json \
     --model "$MODEL" --judge-model sonnet \
-    --allow-tools Write --threshold 0.8 --no-publish --max-cost-usd 30 --runs 1
+    --allow-tools Write --threshold 0.8 --no-publish --max-cost-usd 30 --runs 3
   ```
 
   `--trust-plugin` answers the first-run trust prompt a non-interactive job cannot. The model
   under test is pinned (`$MODEL`, `claude-sonnet-5-5` unless a manual run picks another) so a
   change in Claude Code's default model is not mistaken for a plugin regression, and so costs
-  from different runs compare. The judge is the `sonnet` alias (the default Haiku judge
+  from different runs compare. `--runs 3` is the count every case's `prompt.md` declares,
+  and `--threshold` is checked against a case's score, the mean over its runs. The nightly
+  ran `--runs 1` until 6.3.4, and that failed 4 of the 10 nights from 2026-12-04 to
+  2026-12-13: each time 11 of 12 cases passed and one case, a different one each night
+  (`external-distribution` twice, `research-skill-isolation`, `fix-weak-description`), lost
+  one grader on its single run and scored 0.67 or 0.75. The lowest of those, averaged with
+  two runs at 1.00 (what those cases scored on the other nights), is 0.89. A pass takes about
+  22 minutes and, from the measured $2.10 of list price per single-run pass, costs about
+  $6.50, under the `--max-cost-usd 30` ceiling. The judge is the `sonnet` alias (the default Haiku judge
   misgrades; see above). Effort is the session default: the harness has no effort setting, and
   a case's `env` accepts only `EVAL_*` keys. Exit `1` (a
   case below threshold, a load error, or a run that ended on an API error) fails the job;

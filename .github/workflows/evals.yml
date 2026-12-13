@@ -2,8 +2,9 @@ name: Plugin evals (nightly)
 
 # Runs the `claude plugin eval` suite under evals/ against this plugin with a real
 # credential, nightly and on demand — never on pull requests: every run is a real model
-# call, the result is noisy at --runs 1, and a flaky gate on every push would be disabled
-# within a week. The credential is a claude.ai subscription token when one is set
+# call, and a gate that costs a few dollars per push would be disabled within a week. It
+# runs --runs 3, the count every case declares: at --runs 1 one unlucky judge vote on one
+# case failed 4 of 10 nights (2026-12-04..13), a different case each time. The credential is a claude.ai subscription token when one is set
 # (CLAUDE_CODE_OAUTH_TOKEN, from `claude setup-token`: runs draw down the plan's usage
 # limits, nothing is billed), else ANTHROPIC_API_KEY (billed). The static shape of the
 # suite is checked on every push by tests/test-evals-suite.sh (part of `make validate`);
@@ -96,7 +97,7 @@ jobs:
           esac
           claude plugin eval . --trust-plugin --json results.json \
             --model "$MODEL" --judge-model sonnet \
-            --allow-tools Write --threshold 0.8 --no-publish --max-cost-usd 30 --runs 1
+            --allow-tools Write --threshold 0.8 --no-publish --max-cost-usd 30 --runs 3
           rc=$?
           echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
           exit "$rc"
