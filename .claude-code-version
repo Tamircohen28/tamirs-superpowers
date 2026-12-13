@@ -1,6 +1,6 @@
-2.1.340
-validated_against: 2.1.340
-reviewed_through: 2.1.340
-latest_known: 2.1.340
-last_reviewed: 2026-12-10
+2.1.346
+validated_against: 2.1.346
+reviewed_through: 2.1.346
+latest_known: 2.1.346
+last_reviewed: 2026-12-13
 source_of_truth: docs/engineering/build-and-release/platform-targets.json (targets.claude_code)
