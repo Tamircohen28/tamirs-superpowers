@@ -348,4 +348,48 @@ judge "session-end on Claude still answers suppressOutput" true "$(printf '%s' "
 claude_run handoff-reminder.sh '{"session_id":"s1","cwd":"'"$WS"'"}'
 judge "handoff-reminder on Claude still answers suppressOutput outside a worktree" true "$(printf '%s' "$OUT" | jq -r '.suppressOutput')"
 
+echo "--- cursor-agent 2026.12.10 payload shapes (measured 2026-12-13) ---"
+# A scratch workspace outside git, so only guard-sensitive-files' own rules decide.
+CWS="$TMP/cursor-ws"; mkdir -p "$CWS"
+cpay() { jq -nc --arg ws "$CWS" "$1"; }
+gsf() { OUT="$(cd "$ROOT" && printf '%s' "$1" | TMPDIR="$TMP/once-$2" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"; }
+mkdir -p "$TMP/once-a" "$TMP/once-b" "$TMP/once-c" "$TMP/once-d" "$TMP/once-e"
+
+# 1. The first preToolUse of a shell call carries cwd "" and the hook runs from the
+#    plugin's directory; the relative target must resolve against the workspace root.
+gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"preToolUse",tool_name:"Shell",tool_use_id:"t-shell-1",cwd:"",tool_input:{command:"echo x > yarn.lock",cwd:"",timeout:30000}}')" a
+judge "an empty cwd resolves a relative shell target against workspace_roots[0]" yes \
+  "$(printf '%s' "$OUT" | jq -r --arg p "$CWS/yarn.lock" 'if .permission == "deny" and (.user_message | contains($p)) then "yes" else "no: \(.)" end')"
+
+# 2. Cursor fires preToolUse "Read" with the target's file_path just before an edit
+#    write. A read is not a write: it must pass, and the Write that follows is judged.
+gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"preToolUse",tool_name:"Read",tool_use_id:"t-edit-1",tool_input:{file_path:($ws+"/package-lock.json")}}')" b
+judge "the Read Cursor fires before an edit passes" '{}' "$(printf '%s' "$OUT" | jq -c .)"
+gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"preToolUse",tool_name:"Write",tool_use_id:"t-edit-1",tool_input:{file_path:($ws+"/package-lock.json"),content:"{}"}}')" b
+judge "the Write under the same tool_use_id is still judged and denied" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+judge "the deny names the write, not a Read" no "$(printf '%s' "$OUT" | jq -r '.user_message | if contains("via: Read") then "yes" else "no" end')"
+
+# 3. beforeShellExecution carries command and cwd at the top level, with no
+#    tool_name or tool_input; the guard wired to it must judge the command.
+gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"beforeShellExecution",tool_use_id:"t-shell-2",command:"echo x > yarn.lock",cwd:$ws,sandbox:false}')" c
+judge "beforeShellExecution judges its top-level command" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"beforeShellExecution",tool_use_id:"t-shell-3",command:"git status --short",cwd:$ws,sandbox:false}')" c
+judge "beforeShellExecution passes a read-only command" '{}' "$(printf '%s' "$OUT" | jq -c .)"
+
+# 4. A Claude Code install and a Cursor install of the same release both run in
+#    cursor-agent. Byte-identical copies judge a call once; a different copy judges too.
+LOCK_CALL="$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"preToolUse",tool_name:"Write",tool_use_id:"t-dup-1",tool_input:{file_path:($ws+"/package-lock.json"),content:"{}"}}')"
+COPY="$TMP/claude-copy"; mkdir -p "$COPY"; cp -R "$ROOT/hooks" "$COPY/"
+gsf "$LOCK_CALL" d
+judge "the first copy judges the call" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-d" bash "$COPY/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+judge "an identical second copy answers {} for the same call" '{}' "$(printf '%s' "$OUT" | jq -c .)"
+printf '\n# a different release\n' >> "$COPY/hooks/guard-sensitive-files.sh"
+OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-d" bash "$COPY/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+judge "a different copy still judges the same call" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+OUT="$(printf '%s' "$LOCK_CALL" | jq -c 'del(.conversation_id, .cursor_version, .workspace_roots) + {cwd: .tool_input.file_path}' | TMPDIR="$TMP/once-e" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+OUT2="$(printf '%s' "$LOCK_CALL" | jq -c 'del(.conversation_id, .cursor_version, .workspace_roots)' | TMPDIR="$TMP/once-e" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+judge "on Claude Code nothing is deduplicated" "deny deny" \
+  "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"') $(printf '%s' "$OUT2" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+
 harness_summary

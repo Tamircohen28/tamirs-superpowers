@@ -4,6 +4,11 @@ All notable changes to `tamirs-superpowers` are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+- **Cursor: the guards read the payloads `cursor-agent` really sends.** These were measured on cursor-agent 2026.12.10 and are covered in `tests/test-cursor-lifecycle.sh`.
+  - `hooks/lib/write-targets.py` resolves a relative target against the tool's `cwd`, then `workspace_roots[0]`, before the hook's own directory. Cursor's first shell `preToolUse` carries `cwd: ""` and runs the hook from the plugin root, so `echo x > yarn.lock` was judged as a write into the plugin.
+  - Read-only tools are no longer judged as writes. Cursor fires a `Read` with the target's path before every edit, and a lockfile edit was denied at that read, `(via: Read)`.
+  - The `beforeShellExecution` wiring of `guard-sensitive-files.sh` now judges the top-level `command` that event carries. Before, it found no tool and passed everything.
+  - `hook_cursor_once` in `hooks/lib/hook-output.sh` lets one byte-identical copy of `enforce-worktree-edits.sh`, `guard-sensitive-files.sh` and `protect-other-branches.sh` judge a Cursor call. A Claude Code install's hooks also run in `cursor-agent`, so every deny used to arrive twice. Different releases still both judge, and nothing changes on other hosts.
 
 ## [6.3.4] — 2026-12-13
 - **The nightly evals run each case three times.** `.github/workflows/evals.yml` passed `--runs 1`, overriding the `runs: 3` every case declares, so one judge vote decided a case. That failed 4 of the 10 nights from 2026-12-04 to 2026-12-13: 11 of 12 cases passed each time, and one case, a different one each night, lost one grader on its only run (0.67 or 0.75 against the 0.8 threshold). The nightly now runs `--runs 3`, and the threshold is checked against each case's mean. A pass costs about $6.50 of list price (measured $2.10 at one run), under the `--max-cost-usd 30` ceiling. `evals/README.md` → "Running in CI" records the evidence.

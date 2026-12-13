@@ -17,6 +17,7 @@ source "${SCRIPT_DIR}/lib/platform-tools.sh"
 
 input="$(hook_read_stdin)"
 hook_detect_platform "$input"
+hook_cursor_once "$input" enforce-worktree-edits
 tool_name="$(echo "$input" | jq -r '.tool_name // empty')"
 session_id="$(echo "$input" | jq -r '.session_id // .conversation_id // empty')"
 cwd="$(echo "$input" | jq -r '.cwd // empty')"
