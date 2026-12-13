@@ -96,8 +96,12 @@ case "$TARGET" in
     # that work as plain instructions (DIRECTORY_SKILLS), the agents and the output style,
     # with their frontmatter rewritten below; core/, rules/, templates/, config/, scripts/
     # and docs/user/ stay with the full plugin. check-claude-dist.sh holds every rule.
-    DIRECTORY_SKILLS=(skills/dev-workflow/decision skills/toolkit/find-skill skills/toolkit/retro
-      skills/documentation/platform-sync skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
+    # 6.4.0: find-skill and platform-sync left the edition. Both tell Claude to fetch pages
+    # and READMEs from third-party servers, and on 2026-12-13 the directory refused 6.3.4 with
+    # "Needs a person's approval" (AUTO_REFUSED): "sending data elsewhere, fetching its
+    # instructions from a server". check-claude-dist.sh now fails a shipped file that does.
+    DIRECTORY_SKILLS=(skills/dev-workflow/decision skills/toolkit/retro
+      skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
     ROOTS=(.claude-plugin/plugin.json listing/icon.png agents output-styles "${DIRECTORY_SKILLS[@]}"
       LICENSE SECURITY.md PRIVACY.md)
     README_SRC="platforms/claude/directory/README.md"
@@ -118,7 +122,7 @@ case "$TARGET" in
     # the skills that work as plain instructions, flattened to skills/<skill> below, with
     # the listing text from platforms/codex/directory/manifest.json.
     # check-dist.sh --target codex-directory holds every rule; release.yml packs it as a ZIP.
-    OPENAI_SKILLS=(skills/dev-workflow/decision skills/toolkit/find-skill skills/toolkit/retro
+    OPENAI_SKILLS=(skills/dev-workflow/decision skills/toolkit/retro
       skills/creative/field-notebook-ui skills/documentation/dark-terminal-doc)
     ROOTS=(.codex-plugin/plugin.json listing/icon.png "${OPENAI_SKILLS[@]}" LICENSE SECURITY.md PRIVACY.md plugin-version.json)
     README_SRC="platforms/codex/directory/README.md"

@@ -142,6 +142,8 @@ probe codex-directory "a skill whose body links outside its folder" "relative li
   'printf "\nSee [policy](../../core/policies/git.md).\n" >> skills/decision/SKILL.md'
 probe codex-directory "a Claude plugin variable in a skill" "Claude-only variable" \
   'printf "\nRun \"\$CLAUDE_SKILL_DIR/x.sh\".\n" >> skills/retro/SKILL.md'
+probe codex-directory "a skill that fetches from a server" "fetches from a server" \
+  'printf "\nFetch https://raw.githubusercontent.com/x/y/main/README.md with WebFetch.\n" >> skills/retro/SKILL.md'
 probe cursor-marketplace "a Cursor hooks bundle without version 1 in the marketplace edition" "version is not 1" \
   'python3 - <<'"'"'PY'"'"'
 import json

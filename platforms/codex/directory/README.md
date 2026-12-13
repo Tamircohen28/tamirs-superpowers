@@ -1,6 +1,6 @@
 # Tamir's Superpowers
 
-Five instruction-only skills from the tamirs-superpowers toolkit, for ChatGPT and Codex.
+Four instruction-only skills from the tamirs-superpowers toolkit, for ChatGPT and Codex.
 
 This is the OpenAI plugin directory edition, built from the canonical repository by
 `scripts/build-dist.sh --target codex-directory`. It is plain Markdown and JSON: no scripts,
@@ -14,7 +14,6 @@ Install). Source, issues and the full documentation:
 ## What you get
 
 - `decision`: turns a pending choice into a plain numbered menu.
-- `find-skill`: searches public catalogs for a skill or plugin that fits a task.
 - `retro`: turns a rough session into proposed rules, memory or checks, and writes nothing
   without your approval.
 - `field-notebook-ui` and `dark-terminal-doc`: two consistent visual styles for documents and
