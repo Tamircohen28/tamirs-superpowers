@@ -24,7 +24,7 @@ exists.
 
 ## Required capabilities
 
-- Documentation retrieval: a docs-query tool (typically via `mcp`) or the
+- Documentation retrieval: a documentation-query tool the session already has, or the
   provider's web fetch/search, whichever it offers. **Fallback when neither is available:** state that the claim
   is unverified and stop; do not answer from memory as if verified.
 - `shell` — to read the repository's dependency manifests.

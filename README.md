@@ -8,8 +8,7 @@ repository. It is prose only: Markdown and JSON, no scripts, no hooks, no mod, n
 and no statusline command. It carries the skills that work as plain instructions. The full
 plugin has 30 skills, including the script-backed development workflow (`plan-dev`,
 `start-dev`, `orchestrate-dev`, `pr-dev` and the rest), repository standards, debugging, and
-worktree-isolation hooks, a permission guard, a statusline, an in-process mod and a bundled
-GitHub MCP server. It installs from the tamirs-marketplace (see Install). Source, issues and
+worktree-isolation hooks, a permission guard, a statusline and an in-process mod. It installs from the tamirs-marketplace (see Install). Source, issues and
 the full documentation: <https://github.com/Tamircohen28/tamirs-superpowers>.
 
 ## What you get
@@ -37,7 +36,7 @@ The privacy policy is in [PRIVACY.md](PRIVACY.md).
 ## Install
 
 Add it from the directory on claude.ai. For the full plugin (all 30 skills, hooks,
-permission guard, mod, statusline, GitHub MCP server), in Claude Code:
+permission guard, mod, statusline), in Claude Code:
 
 ```text
 /plugin marketplace add Tamircohen28/tamirs-marketplace
