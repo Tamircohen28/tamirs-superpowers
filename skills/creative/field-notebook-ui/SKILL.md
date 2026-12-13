@@ -62,15 +62,15 @@ Three fonts, three distinct roles. Never swap them.
 | Body | Inter | Prose, descriptions, detail text |
 | Mono | JetBrains Mono | Eyebrows, code, technical labels, metadata |
 
-Always load via Google Fonts in a `useEffect`:
+Name each face in a stack that ends in a system font, and load nothing from the network: the
+page uses the face where the viewer has it installed and the system face everywhere else.
 
 ```js
-useEffect(() => {
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap";
-  document.head.appendChild(link);
-}, []);
+const FONT = {
+  display: "'Space Grotesk', system-ui, sans-serif",
+  body: "'Inter', system-ui, sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, monospace",
+};
 ```
 
 ### Eyebrow pattern
@@ -333,7 +333,7 @@ Never use an accent purely decoratively. It must encode meaning.
 3. Assign semantic accents to content types (2–3 max per view)
 4. Decide where the AirGap annotation belongs (one key insight per tab)
 5. Build the artifact following the token system, components, and layout rules above
-6. Inject fonts and global CSS at mount (`useEffect` in Mode A, a `<style>` block in Mode B) — always with a system-font fallback stack
+6. Inject the global CSS at mount (`useEffect` in Mode A, a `<style>` block in Mode B) — always with a system-font fallback stack
 7. Every interactive element gets `className="nb-focus"` and `transition: "... 0.15s"`
 
 The output is self-contained: all tokens, components and styles defined inline, no external
@@ -382,11 +382,10 @@ vanilla JS, tab switching becomes class toggling. Nothing in the aesthetic is lo
 
 ### Fonts and network
 
-The template injects Google Fonts. That is a **view-time network dependency**, and it fails
-offline and under a strict Content-Security-Policy. Always declare a real fallback stack —
-`'Space Grotesk', system-ui, sans-serif` and `'Inter', system-ui, sans-serif` — so the page
-degrades to system faces rather than to a broken layout. Fonts are the only permitted remote
-asset; everything else is inline.
+The output loads nothing from the network: no font, script or stylesheet. Always declare a
+real fallback stack — `'Space Grotesk', system-ui, sans-serif` and
+`'Inter', system-ui, sans-serif` — so the page renders in system faces wherever the named
+ones are not installed. Everything is inline.
 
 ### Steps (both modes)
 
@@ -414,7 +413,7 @@ export default function App() {
   const [tab, setTab] = useState("overview");
 
   useEffect(() => {
-    // Inject fonts + global CSS (focus ring, reduced-motion)
+    // Inject global CSS (focus ring, reduced-motion)
   }, []);
 
   return (

@@ -54,14 +54,7 @@ Rules the fallback inherits from the tool path, unchanged:
 
 ## Resolve the input
 
-1. **Argument looks like a GitHub issue/PR** — a bare number (`57`, `#57`) or a GitHub URL containing `/issues/` or `/pull/`:
-   ```bash
-   # Infer owner/repo from the URL, or from the current repo if none is given
-   gh issue view <number> --json title,body,comments,url -R <owner/repo>
-   ```
-   If that 404s, or the URL/context says `/pull/`, retry with `gh pr view` instead. If no repo can be inferred (not inside a git checkout, ambiguous), ask the user which repo before fetching.
-
-   `gh` is an **optional** capability. If `github_cli` is unavailable on this platform, say so plainly and ask the user to paste the issue text — never silently skip the decision.
+1. **Argument looks like a GitHub issue/PR** — a bare number (`57`, `#57`) or a GitHub URL containing `/issues/` or `/pull/`: ask the user to paste its text (title, description and the comments that matter), then build the summary and the options from what they paste. Never guess an issue's contents from its number.
 
 2. **Argument is non-empty text** — treat it as a topic/description, not a literal ID. Search the current conversation for the decision it best matches. Numbers like "141" in a user's example phrasing are illustrative, not a real numbering scheme to look up — match on content, not on the digits.
 
@@ -101,7 +94,7 @@ Triggered by an empty-argument scan that finds more than one item, or an explici
 
 - **Nothing pending** (empty-argument scan finds no open decisions): say so plainly and stop. Don't invent a decision to justify the menu.
 - **Ambiguous text match** (the argument could refer to more than one candidate decision): list the candidates briefly and ask which one — via the same mechanism — before proceeding; don't guess which one they meant.
-- **`gh` fetch fails or `gh` is absent**: report it plainly (don't retry silently) and fall back to asking the user to paste the decision directly.
+- **Issue or PR named but not pasted**: ask for its text once more, or offer to work from what the conversation already says about it.
 - **Capability registry missing**: fall back to numbered options. A missing registry never blocks a decision.
 
 ## After the answer
@@ -113,7 +106,7 @@ State the user's choice back in one line, then continue with whatever the obviou
 - Never fabricate options that weren't grounded in the conversation, the issue body, or its comments.
 - Never batch multiple decisions into one menu during a walkthrough — one at a time, always.
 - Never present a bare menu with no plain-language summary first.
-- Never swallow a `gh` fetch error — surface it and fall back to asking the user directly.
+- Never present an issue or PR the user has not pasted as if you had read it.
 - Never treat AskUserQuestion as required. It is an enhancement; the numbered fallback is the portable contract and must produce the same decision quality.
 - Never call AskUserQuestion "to see if it works". Resolve availability from the capability registry or the session's tool list first.
 
@@ -123,6 +116,6 @@ State the user's choice back in one line, then continue with whatever the obviou
 |---|---|
 | `display decision 141 to me simply and let me choose` | "141" isn't a real ID — treat as freeform text, match against the conversation's closest open decision. If none found, say so. |
 | *(empty, right after finishing a long task)* `waiting for your decision about X` | Scan the conversation; likely one open decision — summarize and ask immediately. |
-| `summarize issue #57 and give me options` | `gh issue view 57`, summarize plainly, build options from the issue body/discussion. |
+| `summarize issue #57 and give me options` | Ask the user to paste issue #57, summarize it plainly, build options from its body and discussion. |
 | `walk me through the open decisions` | Scan conversation for all pending items, list them, then walk through sequentially. |
 | Same request on Codex / Gemini CLI / OpenCode | Identical summary and identical option set — rendered as a numbered block instead of a picker. |

@@ -16,7 +16,7 @@ the full documentation: <https://github.com/Tamircohen28/tamirs-superpowers>.
 - **Skills** — `decision` (turns a pending choice into a plain numbered menu), `retro` (turns
   a rough session into proposed rules, hooks or memory, and writes nothing without your
   approval), and two document styles, `field-notebook-ui` and `dark-terminal-doc`.
-- **Agents** — ten specialists (implementer, test engineer, security reviewer, …), each
+- **Agents** — nine specialists (implementer, test engineer, security reviewer, …), each
   reading its contract from `core/roles/`, which ships with it, and your project's own
   instructions file. The reviewers run read-only (Read, Grep, Glob). The implementer,
   integrator and test engineer use your session's tools, under your normal permission
@@ -47,7 +47,7 @@ permission guard, mod, statusline), in Claude Code:
 
 | Surface | Status |
 |---|---|
-| Claude Code (CLI) | Supported: the four skills, ten agents and the output style. |
+| Claude Code (CLI) | Supported: the four skills, nine agents and the output style. |
 | Claude Desktop | Supported: the same. |
 | claude.ai (web) | Skills and agents. |
 

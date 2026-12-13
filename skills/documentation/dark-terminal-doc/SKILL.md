@@ -31,7 +31,7 @@ Naive approaches fail because: ad-hoc inline styles drift from the design system
 
 4. **Use the HTML skeleton** from `references/html-skeleton.md`. Fill section headers with emoji prefixes. Every row that has a clear winner gets a `winner-badge` after the explanatory text in the notes column.
 
-5. **Write the file** as a single `.html` file using the `Write` tool. No external CSS files, no JS frameworks, no CDN scripts (Google Fonts import is the only external call — degrades gracefully offline).
+5. **Write the file** as a single `.html` file using the `Write` tool. No external CSS files, no JS frameworks, no CDN scripts, no font import: the file makes no external call.
 
 6. **Verify** by describing the output structure to the user — number of sections, rows, and which brand wins the summary (for comparison docs).
 
@@ -39,12 +39,12 @@ Naive approaches fail because: ad-hoc inline styles drift from the design system
 
 ## Hard Rules
 
-1. **Always produce a single self-contained `.html` file.** No external CSS files, no JavaScript frameworks, no CDN scripts beyond the Google Fonts import.
+1. **Always produce a single self-contained `.html` file.** No external CSS files, no JavaScript frameworks, no CDN scripts, no font import.
 2. **Never use solid backgrounds for tags or badges.** All fills must use `rgba` with 12–15% opacity so the dark `--bg` bleeds through.
 3. **Brand accent colors (`--brand-a`, `--brand-b`) must be pastelized for body text** in data cells. Using the full-saturation color directly on body text causes glare and contrast issues.
 4. **Winner badges belong in the notes column, after the explanatory text** — badge is a visual summary, not a lead-in.
 5. **Never use light backgrounds, Inter/Roboto fonts, purple gradients, glassmorphism, or rounded hero cards.** This is a terminal aesthetic, not a marketing page.
-6. **Never drop the generic font fallback.** `'Syne', sans-serif` and `'IBM Plex Mono', monospace` keep the page readable when the Google Fonts import is blocked — offline, behind a proxy, or under a strict Content-Security-Policy. The import is the one permitted external call precisely because it degrades; a bare `font-family: 'Syne'` does not.
+6. **Never drop the generic font fallback.** `'Syne', sans-serif` and `'IBM Plex Mono', monospace` keep the page readable on every machine that does not have those faces installed; a bare `font-family: 'Syne'` does not.
 7. **No harness features.** The output is a `.html` file opened from `file://`. It requires no agent runtime, no skills, no subagents, no build step — and must keep requiring none.
 6. **Summary cards are mandatory for comparison docs** — three boxes: brand-a wins / brand-b wins / tie. Single-subject docs (cheatsheets, changelogs) may omit them.
 7. **Max-width is 1200px throughout,** not 960px — comparison tables need horizontal breathing room.
@@ -72,7 +72,7 @@ Naive approaches fail because: ad-hoc inline styles drift from the design system
 
 Before handing off the HTML file, verify:
 
-- [ ] Single `.html` file — no external dependencies except Google Fonts import
+- [ ] Single `.html` file — no external dependencies
 - [ ] CSS variables match the token reference exactly (`--bg`, `--surface`, `--surface2`, `--border`, `--text`, `--muted`, `--yes`, `--no`, `--partial`, `--brand-a`, `--brand-b`)
 - [ ] `--brand-a` and `--brand-b` overridden to match the document's subjects
 - [ ] Table header columns use `th-brand-a`, `th-brand-b`, `th-meta` classes

@@ -4,14 +4,6 @@ Copy these blocks verbatim into every document. Override only `--brand-a` and `-
 
 ---
 
-## Google Fonts Import
-
-```css
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
-```
-
----
-
 ## CSS Token Block
 
 ```css
