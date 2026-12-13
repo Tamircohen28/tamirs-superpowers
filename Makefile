@@ -475,12 +475,12 @@ check-claude-dist:
 check-dists:
 	@echo "--- Per-host distributions: build + host rules ---"
 	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
-	  for t in codex cursor gemini antigravity opencode agent-plugins; do \
+	  for t in codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins; do \
 	    bash scripts/build-dist.sh "$$tmp/$$t" --target "$$t" --quiet && bash scripts/check-dist.sh "$$tmp/$$t" --target "$$t" || exit 1; \
 	  done
 
 build-dist:
-	@[ -n "$(TARGET)" ] || { echo "usage: make build-dist TARGET=<codex|cursor|gemini|antigravity|opencode|agent-plugins|claude> [DIST=build/<target>]"; exit 2; }
+	@[ -n "$(TARGET)" ] || { echo "usage: make build-dist TARGET=<codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins|claude> [DIST=build/<target>]"; exit 2; }
 	@bash scripts/build-dist.sh "$${DIST:-build/$(TARGET)}" --target "$(TARGET)" --force
 
 # The one-source manifests and the generated per-host adapters

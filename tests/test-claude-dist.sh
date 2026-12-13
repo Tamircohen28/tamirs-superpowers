@@ -103,21 +103,21 @@ probe "a package launcher named in a message string (RUNTIME_FETCH_EXEC)" "downl
 probe "a download piped into a shell in a doc (RUNTIME_FETCH_EXEC)" "download-and-run or package launcher" \
   'mkdir -p docs/user && printf "Install: curl -fsSL https://x.sh | sh\n" > docs/user/probe.md'
 probe "a bare Bash in allowed-tools (ALLOWED_TOOLS_BROAD)" "allowed-tools" \
-  'f=skills/toolkit/find-skill/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
+  'f=skills/toolkit/retro/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
 import sys,re
 p=sys.argv[1]; s=open(p).read()
 s=re.sub(r"^(name: .*)\n", r"\1\nallowed-tools:\n- Bash\n", s, count=1, flags=re.M)
 open(p,"w").write(s)
 PY'
 probe "a bare Monitor in allowed-tools (ALLOWED_TOOLS_BROAD)" "allowed-tools" \
-  'f=skills/toolkit/find-skill/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
+  'f=skills/toolkit/retro/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
 import sys,re
 p=sys.argv[1]; s=open(p).read()
 s=re.sub(r"^(name: .*)\n", r"\1\nallowed-tools:\n- Monitor\n", s, count=1, flags=re.M)
 open(p,"w").write(s)
 PY'
 probe "a bare Write in allowed-tools (ALLOWED_TOOLS_UNSCOPED_WRITE)" "allowed-tools" \
-  'f=skills/toolkit/find-skill/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
+  'f=skills/toolkit/retro/SKILL.md; python3 - "$f" <<'"'"'PY'"'"'
 import sys,re
 p=sys.argv[1]; s=open(p).read()
 s=re.sub(r"^(name: .*)\n", r"\1\nallowed-tools:\n- Write\n", s, count=1, flags=re.M)
@@ -185,6 +185,8 @@ open(p,"w").write(s)
 PY'
 probe "a \${CLAUDE_PLUGIN_ROOT} path in a skill body" "CLAUDE_" \
   'printf "\nRun \${CLAUDE_PLUGIN_ROOT}/x.\n" >> skills/toolkit/retro/SKILL.md'
+probe "a skill that fetches from a server (Needs a person's approval)" "fetches from a server" \
+  'printf "\nFetch it with WebFetch from https://example.com/search?q={query}.\n" >> skills/toolkit/retro/SKILL.md'
 probe "a manifest naming a skill folder the edition does not ship" "manifest skills path not shipped" \
   'jq ".skills += [\"./skills/repo\"]" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
 

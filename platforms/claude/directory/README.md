@@ -1,6 +1,6 @@
 # tamirs-superpowers
 
-A portable agent toolkit for Claude: six instruction-only skills, 10 role-based specialist
+A portable agent toolkit for Claude: four instruction-only skills, 10 role-based specialist
 agents and an evidence-first output style, from one plugin.
 
 This is the directory edition, built for Anthropic's plugin directory from the canonical
@@ -14,12 +14,9 @@ the full documentation: <https://github.com/Tamircohen28/tamirs-superpowers>.
 
 ## What you get
 
-- **Skills** — `decision` (turns a pending choice into a plain numbered menu), `find-skill`
-  (searches public catalogs for a skill or plugin), `retro` (turns a rough session into
-  proposed rules, hooks or memory, and writes nothing without your approval), `platform-sync`
-  (checks a repository's agent setup against the newest Claude Code, Codex, Cursor, Gemini CLI
-  and OpenCode releases), and two document styles, `field-notebook-ui` and
-  `dark-terminal-doc`.
+- **Skills** — `decision` (turns a pending choice into a plain numbered menu), `retro` (turns
+  a rough session into proposed rules, hooks or memory, and writes nothing without your
+  approval), and two document styles, `field-notebook-ui` and `dark-terminal-doc`.
 - **Agents** — ten specialists (implementer, test engineer, security reviewer, …), each
   reading its contract from `core/roles/`, which ships with it, and your project's own
   instructions file. The reviewers run read-only (Read, Grep, Glob). The implementer,
@@ -51,7 +48,7 @@ permission guard, mod, statusline, GitHub MCP server), in Claude Code:
 
 | Surface | Status |
 |---|---|
-| Claude Code (CLI) | Supported: the six skills, ten agents and the output style. |
+| Claude Code (CLI) | Supported: the four skills, ten agents and the output style. |
 | Claude Desktop | Supported: the same. |
 | claude.ai (web) | Skills and agents. |
 

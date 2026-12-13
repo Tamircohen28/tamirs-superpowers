@@ -77,8 +77,10 @@ had passed the build. An unverified organization may ship:
 
 Most skills run scripts, so the Claude target now ships:
 
-- the six skills that work as plain instructions (`DIRECTORY_SKILLS` in `scripts/build-dist.sh`:
-  `decision`, `find-skill`, `retro`, `platform-sync`, `field-notebook-ui`, `dark-terminal-doc`);
+- the four skills that work as plain instructions and fetch nothing (`DIRECTORY_SKILLS` in
+  `scripts/build-dist.sh`: `decision`, `retro`, `field-notebook-ui`, `dark-terminal-doc`).
+  `find-skill` and `platform-sync` left in 6.4.0: 6.3.4 was refused on 2026-12-13 with
+  "Needs a person's approval" (`AUTO_REFUSED`) for fetching from a server;
 - the ten agents, with the role contracts and policies they link to (`core/roles/`,
   `core/policies/`, both plain Markdown);
 - the output style.
