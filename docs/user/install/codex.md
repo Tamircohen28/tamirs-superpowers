@@ -14,8 +14,25 @@ local marketplace, fired every hook in the generated `platforms/codex/hooks.json
 and captured the payloads into `tests/fixtures/codex/` (see [Hooks on Codex](#hooks-on-codex)).
 An earlier live run on 0.156.0 (2026-09-23) confirmed the install preserves the plugin's
 executable `.sh` files, hooks file, agent definitions and every `SKILL.md`. The official
-release delta is reviewed through **0.175.0** (release notes only, 2026-12-09; no live run on
-it yet), which is the version tracked by `.codex-version`.
+release delta is reviewed through **0.177.4**, which is the version tracked by `.codex-version`,
+and 0.177.4 got a live run on 2026-12-13: the plugin installs from a local marketplace, its hooks
+file loads, `SessionStart` fires, and `tests/hooks/test-codex-contract.sh` passes 98/0.
+
+**Codex 0.176.0+ notes.**
+
+- **Skill descriptions are no longer shown to the model by default** ([openai/codex#65812](https://github.com/openai/codex/pull/65812)).
+  The skill catalog keeps each skill's name and path only, so Codex picks this plugin's skills from
+  their names and from the trigger table in `AGENTS.md`. To give the model the descriptions again, set
+  this in your Codex config file (`config.toml` under `CODEX_HOME`):
+
+  ```toml
+  [features]
+  omit_skill_descriptions = false
+  ```
+
+- **Approval requests go to you by default** ([openai/codex#66480](https://github.com/openai/codex/pull/66480)).
+  A headless `codex exec` run therefore rejects every approval request it receives. Set
+  `approvals_reviewer="auto_review"` or `approval_policy="never"` for an unattended run.
 
 ---
 
