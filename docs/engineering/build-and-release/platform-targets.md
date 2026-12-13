@@ -28,6 +28,8 @@ The README's platform badge row shows **platform tool versions** directly valida
 
 ## Versions
 
+Validated **2026-12-13** (live run, throwaway npm prefix; issue #482) — **Codex** `validated_against`/`reviewed_through`/`latest_known` 0.175.0 → **0.177.4** (no 0.177.2 was published). Measured on codex-cli 0.177.4: the plugin installs from a local marketplace, its generated hooks file loads and `SessionStart` fires, and `tests/hooks/test-codex-contract.sh` passes 98/0 with that binary on PATH. From the release notes: 0.176.0 drops skill descriptions from the model-facing catalog by default ([openai/codex#65812](https://github.com/openai/codex/pull/65812); `features.omit_skill_descriptions = false` restores them), and sends approval requests to the user by default, so headless `codex exec` rejects them unless `approvals_reviewer="auto_review"` or `approval_policy="never"` is set ([openai/codex#66480](https://github.com/openai/codex/pull/66480)). Nothing in the range breaks this plugin. The same pass corrects this table's Claude Code row, which still read 2.1.317, to the JSON's 2.1.287 / 2.1.346.
+
 Validated **2026-12-10** (live run, throwaway npm prefix) — **Codex** `validated_against` 0.172.0 → **0.175.0**. `scripts/build-codex-hooks.sh` now keeps `onFailure: "block"` on the four core-safety guards, which Codex 0.173.0+ honours ([openai/codex#62831](https://github.com/openai/codex/pull/62831)); it drops the key only on `SessionEnd`, async hooks and unknown values, where Codex would skip the hook or reject the file. Measured on codex-cli 0.175.0: the plugin's generated hooks file loads and its hooks fire; against a local mock model endpoint a failing `PreToolUse` hook with `block` stops the tool call, the plugin's guards let an ordinary command through and deny `docker run`. Codex 0.172.0 and older ignore the key (no `deny_unknown_fields` on the hook handler, source-read), so the guards stay fail-open there and the 0.40.0 floor is unchanged. The 2026-12-09 entry's follow-up below is this.
 
 Reviewed **2026-12-09** (release notes only, no live binary; `validated_against` unchanged on all three; issue #446) — **Codex** `reviewed_through`/`latest_known` 0.172.0 → **0.175.0** (0.173.0 lets a hook set `onFailure: "block"`, which `scripts/build-codex-hooks.sh` still strips — a follow-up, not adopted here; 0.175.0 deprecates `-c`/`--config` and removes `codex cloud`/`codex apply`, none used here), **Gemini CLI** 0.71.1 → **0.73.0** (0.73.0 re-asks update consent whenever hooks, skills, policies or context change, defaulting to No; `--consent` installs are unaffected). **OpenCode** 2.4.2 through **2.5.1** were read and break nothing here; OpenCode then got a live run on **2.5.1** the same day (throwaway npm prefix, fresh HOME: warm `plugin list` shows the guard, `debug agents` resolves all 10 adapters), so all three of its fields move to 2.5.1. Details and source URLs: each target's `verification_method`.
@@ -50,9 +52,9 @@ Reviewed **2026-10-06** (changelog/schema only, no live binary; `validated_again
 
 | Surface | Min supported | Validated against | Reviewed through | Latest known | Install guide |
 |----------|---------------|-------------------|------------------|--------------|---------------|
-| Claude Code | 2.0.0 | 2.1.317 | 2.1.317 | 2.1.317 | [claude-code.md](../../user/install/claude-code.md) |
+| Claude Code | 2.1.287 | 2.1.346 | 2.1.346 | 2.1.346 | [claude-code.md](../../user/install/claude-code.md) |
 | Cursor | 3.22.7 | 3.28.7 | 3.33.23 | 3.33.23 | [cursor.md](../../user/install/cursor.md) |
-| Codex | 0.40.0 | 0.175.0 | 0.175.0 | 0.175.0 | [codex.md](../../user/install/codex.md) |
+| Codex | 0.40.0 | 0.177.4 | 0.177.4 | 0.177.4 | [codex.md](../../user/install/codex.md) |
 | Gemini CLI | 0.55.1 | 0.71.1 | 0.73.0 | 0.73.0 | [gemini.md](../../user/install/gemini.md) |
 | OpenCode | 2.2.5 | 2.5.1 | 2.5.1 | 2.5.1 | [opencode.md](../../user/install/opencode.md) |
 
