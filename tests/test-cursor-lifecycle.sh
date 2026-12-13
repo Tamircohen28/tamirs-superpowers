@@ -376,17 +376,23 @@ judge "beforeShellExecution judges its top-level command" deny "$(printf '%s' "$
 gsf "$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"beforeShellExecution",tool_use_id:"t-shell-3",command:"git status --short",cwd:$ws,sandbox:false}')" c
 judge "beforeShellExecution passes a read-only command" '{}' "$(printf '%s' "$OUT" | jq -c .)"
 
-# 4. A Claude Code install and a Cursor install of the same release both run in
-#    cursor-agent. Byte-identical copies judge a call once; a different copy judges too.
+# 4. A Claude Code install and a Cursor install both run in cursor-agent. Every
+#    copy judges; only a deny another copy already printed for the call collapses.
 LOCK_CALL="$(cpay '{conversation_id:"c1",cursor_version:"2026.12.10",workspace_roots:[$ws],hook_event_name:"preToolUse",tool_name:"Write",tool_use_id:"t-dup-1",tool_input:{file_path:($ws+"/package-lock.json"),content:"{}"}}')"
 COPY="$TMP/claude-copy"; mkdir -p "$COPY"; cp -R "$ROOT/hooks" "$COPY/"
 gsf "$LOCK_CALL" d
-judge "the first copy judges the call" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+judge "the first copy denies the call" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
 OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-d" bash "$COPY/hooks/guard-sensitive-files.sh" 2>/dev/null)"
-judge "an identical second copy answers {} for the same call" '{}' "$(printf '%s' "$OUT" | jq -c .)"
-printf '\n# a different release\n' >> "$COPY/hooks/guard-sensitive-files.sh"
-OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-d" bash "$COPY/hooks/guard-sensitive-files.sh" 2>/dev/null)"
-judge "a different copy still judges the same call" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
+judge "a second copy printing the same deny answers {} for the same call" '{}' "$(printf '%s' "$OUT" | jq -c .)"
+# A copy that passes the call first must not silence a copy that denies it: two
+# installations protect different directories, so their verdicts can differ.
+PASSER="$TMP/passing-copy"; mkdir -p "$PASSER"; cp -R "$ROOT/hooks" "$PASSER/"
+awk '{print} /^hook_cursor_once "\$input" guard-sensitive-files$/ {print "hook_pass"}' "$ROOT/hooks/guard-sensitive-files.sh" > "$PASSER/hooks/guard-sensitive-files.sh"
+mkdir -p "$TMP/once-f"
+OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-f" bash "$PASSER/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+judge "a copy that passes the call answers {}" '{}' "$(printf '%s' "$OUT" | jq -c .)"
+OUT="$(printf '%s' "$LOCK_CALL" | TMPDIR="$TMP/once-f" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"
+judge "a later copy still denies after another copy passed" deny "$(printf '%s' "$OUT" | jq -r '.permission // "none"')"
 OUT="$(printf '%s' "$LOCK_CALL" | jq -c 'del(.conversation_id, .cursor_version, .workspace_roots) + {cwd: .tool_input.file_path}' | TMPDIR="$TMP/once-e" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"
 OUT2="$(printf '%s' "$LOCK_CALL" | jq -c 'del(.conversation_id, .cursor_version, .workspace_roots)' | TMPDIR="$TMP/once-e" bash "$ROOT/hooks/guard-sensitive-files.sh" 2>/dev/null)"
 judge "on Claude Code nothing is deduplicated" "deny deny" \
