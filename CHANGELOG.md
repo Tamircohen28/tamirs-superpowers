@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Docs:** add a README badge for the plugin's live listing in the Claude plugin directory, and link the README install note straight to that listing.
+
 ## [6.6.6] — 2026-12-22
 
 - **Claude directory candidate:** omit the optional displayName field to exactly match the published v6.5.3 manifest identity, retaining the original author object and all v6.6.5 listing prose, skills, agents and icon. The generated directory changes only the version and displayName omission; the official directory profile and strict address preflight remain active. Portal approval remains unverified.

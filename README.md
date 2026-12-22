@@ -7,6 +7,7 @@
   <a href="https://github.com/Tamircohen28/tamirs-superpowers/actions/workflows/ci.yml"><img src="https://github.com/Tamircohen28/tamirs-superpowers/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <a href="plugin-version.json"><img src="https://img.shields.io/badge/version-6.6.6-blue" alt="Version" /></a>
+  <a href="https://claude.ai/customize/plugins/id/b2bea4b3-455e-4b61-a385-116dfd0045bc%40anthropic-plugin-directory"><img src="https://img.shields.io/badge/Claude%20plugin%20directory-listed-D97757" alt="Listed in the Claude plugin directory" /></a>
 </p>
 
 <p align="center">
@@ -131,8 +132,8 @@ the one-step form installs straight from this repo:
 
 (the per-platform guides cover the two-step `/plugin marketplace add` + `/plugin install`
 form too, and the catalog marketplace, `tamirs-marketplace`). On Claude you can
-also add it from [Anthropic's plugin directory](https://claude.ai/directory), which tracks a
-Claude-only distribution this repository builds on every release ([how](docs/engineering/build-and-release/directory-distribution.md));
+also add it from [its listing in Anthropic's plugin directory](https://claude.ai/customize/plugins/id/b2bea4b3-455e-4b61-a385-116dfd0045bc%40anthropic-plugin-directory)
+(sign-in needed), which tracks a smaller, Claude-only distribution this repository builds on every release ([how](docs/engineering/build-and-release/directory-distribution.md));
 [`PRIVACY.md`](PRIVACY.md) says what the plugin sends, and only when you opt in. Gemini alone
 takes two commands: the extension carries context and MCP, while skills come from a generated
 flat mirror at `.gemini/skills/` that must be installed with `--path`. [Why](docs/user/install/gemini.md).
