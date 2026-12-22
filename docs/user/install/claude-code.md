@@ -63,8 +63,8 @@ forms above stay the ones to use when you want `/plugin update` to follow releas
 Every form refuses a host older than **2.1.287**: the manifest declares that floor in
 `engines["claude-code"]` (honoured since 2.1.323).
 
-**From Anthropic's directory** (claude.ai → Directory → tamirs-superpowers): the listing is
-the Claude-only distribution the repository builds on every release; it reaches your Claude
+**From Anthropic's directory** ([Tamirs Superpowers](https://claude.ai/customize/plugins/id/b2bea4b3-455e-4b61-a385-116dfd0045bc%40anthropic-plugin-directory),
+sign-in needed): the listing is the smaller, Claude-only distribution the repository builds on every release; it reaches your Claude
 Code sessions through account sync and updates on its own.
 
 Either form, the marketplace source differs between the two (`--marketplace` above, the `@`
