@@ -34,3 +34,15 @@ test('reports missing inventory and does not fetch or resolve evidence paths', (
   assert.throws(() => auditHostMigration({ source: 'claude_code', target: 'codex',
     inventory: [{ capability: 'hooks', path: '../settings.json' }] }), /relative/i);
 });
+
+test('preserves dated worktree emulation as an adaptation on Codex and Gemini CLI', () => {
+  for (const target of ['codex', 'gemini_cli']) {
+    const { results: [row] } = auditHostMigration({
+      source: 'claude_code', target, inventory: [{ capability: 'worktree_isolation' }],
+    });
+    assert.equal(row.target_status, 'emulated', target);
+    assert.equal(row.disposition, 'adapt', target);
+    assert.match(row.action, /fallback/i, target);
+    assert.match(row.reference_checked_on, /^\d{4}-\d{2}-\d{2}$/, target);
+  }
+});

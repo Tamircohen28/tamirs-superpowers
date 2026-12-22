@@ -3,7 +3,7 @@ import content from './content.js';
 const registry = content.migrationRegistry;
 const surfaces = new Map(Object.values(registry.platforms)
   .flatMap((platform) => Object.entries(platform.surfaces)));
-const statuses = new Set(['native', 'adapter', 'partial', 'unsupported']);
+const statuses = new Set(['native', 'adapter', 'partial', 'emulated', 'unsupported']);
 
 function evidencePath(path) {
   if (path === undefined) return;
@@ -28,8 +28,8 @@ export function auditHostMigration({ source, target, inventory }) {
     const source_status = status(from, capability);
     const target_status = status(to, capability);
     const reference = to?.capabilities?.[capability];
-    const fallback = Object.hasOwn(registry.capability_definitions, capability)
-      ? registry.capability_definitions[capability].degradation : null;
+    const fallback = reference?.fallback ?? (Object.hasOwn(registry.capability_definitions, capability)
+      ? registry.capability_definitions[capability].degradation : null);
     let disposition;
     let action;
     if (target_status === 'unsupported') {

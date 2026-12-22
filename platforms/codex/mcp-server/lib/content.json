@@ -1091,7 +1091,8 @@
               },
               "artifacts": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write the page to a file in the repo and report the path."
               },
               "session_transcripts": {
                 "status": "native",
@@ -1128,7 +1129,8 @@
               },
               "agent_teams": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use dynamic workflows (native in Desktop) or run the roles from the CLI."
               },
               "hooks": {
                 "status": "native",
@@ -1140,7 +1142,8 @@
               },
               "statusline": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Cosmetic only; nothing depends on it."
               },
               "shell": {
                 "status": "native",
@@ -1168,7 +1171,8 @@
               },
               "extension_install": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use the marketplace listing."
               },
               "slash_commands": {
                 "status": "native",
@@ -1180,7 +1184,8 @@
               },
               "artifacts": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write the page to a file in the repo and report the path."
               },
               "session_transcripts": {
                 "status": "native",
@@ -1192,7 +1197,8 @@
               },
               "mods": {
                 "status": "native",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "The settings hooks and skills; the usage line is cosmetic."
               }
             }
           },
@@ -1213,19 +1219,23 @@
               },
               "skill_auto_invocation": {
                 "status": "unknown",
-                "last_verified": "2026-12-13"
+                "last_verified": "2026-12-13",
+                "fallback": "Document explicit invocation in docs/user/install/codex.md."
               },
               "subagents": {
                 "status": "partial",
-                "last_verified": "2026-12-13"
+                "last_verified": "2026-12-13",
+                "fallback": "Run the role inline in the main session, sequentially, with a narrowed scope."
               },
               "parallel_subagents": {
                 "status": "partial",
-                "last_verified": "2026-12-13"
+                "last_verified": "2026-12-13",
+                "fallback": "Fan out sequentially."
               },
               "agent_teams": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use session-files/ as the message bus."
               },
               "hooks": {
                 "status": "native",
@@ -1237,7 +1247,8 @@
               },
               "statusline": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Cosmetic only; omit."
               },
               "shell": {
                 "status": "native",
@@ -1253,11 +1264,13 @@
               },
               "background_tasks": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Foreground with a bounded timeout."
               },
               "worktree_isolation": {
                 "status": "emulated",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Explicit git worktree add/remove steps inside the skill."
               },
               "plugin_marketplace": {
                 "status": "native",
@@ -1265,31 +1278,38 @@
               },
               "extension_install": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use the plugin manifest install path."
               },
               "slash_commands": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use the interface.defaultPrompt entries, or invoke skills in prose."
               },
               "ask_user_question": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Ask in prose."
               },
               "artifacts": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write to a file in the repo."
               },
               "session_transcripts": {
                 "status": "partial",
-                "last_verified": "2026-12-13"
+                "last_verified": "2026-12-13",
+                "fallback": "Report analytics as unavailable."
               },
               "dynamic_workflows": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Sequential subagent orchestration driven by the main session."
               },
               "mods": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "The settings hooks Codex already runs; objective-state.sh show for the objective; rate-limit-handoff.sh for the handoff nudge."
               }
             }
           },
@@ -1322,11 +1342,13 @@
               },
               "agent_teams": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use session-files/ as the message bus."
               },
               "hooks": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Treat guards as advisory; enforce the same rules in CI."
               },
               "mcp": {
                 "status": "native",
@@ -1334,7 +1356,8 @@
               },
               "statusline": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Cosmetic only; omit."
               },
               "shell": {
                 "status": "native",
@@ -1350,7 +1373,8 @@
               },
               "background_tasks": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Foreground with a bounded timeout."
               },
               "worktree_isolation": {
                 "status": "native",
@@ -1362,31 +1386,38 @@
               },
               "extension_install": {
                 "status": "unknown",
-                "last_verified": "2026-11-03"
+                "last_verified": "2026-11-03",
+                "fallback": "Use the plugin manifest install path."
               },
               "slash_commands": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Invoke by skill name; there is no repo-provided /command on this surface to fall back from."
               },
               "ask_user_question": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Ask in prose."
               },
               "artifacts": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write to a file in the repo."
               },
               "session_transcripts": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Report analytics as unavailable."
               },
               "dynamic_workflows": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Sequential subagent orchestration driven by the main session."
               },
               "mods": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "The Cursor hook bundle; skills."
               }
             }
           },
@@ -1403,7 +1434,8 @@
             "capabilities": {
               "skills": {
                 "status": "adapter",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "None needed — the mirror is committed, and scripts/check-gemini-adapter.sh fails rather than shipping an adapter that finds nothing. Regenerate with make gemini-extension; never hand-edit .gemini/skills/. One live failure mode: an untrusted workspace folder silently skips the mirror, and the only clue is Gemini logging 'Skipping project agents due to untrusted folder'."
               },
               "skill_auto_invocation": {
                 "status": "native",
@@ -1411,19 +1443,23 @@
               },
               "subagents": {
                 "status": "adapter",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Regenerate with make gemini-extension; never hand-edit .gemini/agents/. Installing the extension still emits a harmless load error for the canonical agents/ at the extension root — noisy, not fatal, and unfixable from this side (no subdirectory flag, no manifest field relocates it)."
               },
               "parallel_subagents": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Fan out sequentially."
               },
               "agent_teams": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use session-files/ as the message bus."
               },
               "hooks": {
                 "status": "unknown",
-                "last_verified": "2026-10-17"
+                "last_verified": "2026-10-17",
+                "fallback": "Guards become explicit in-skill steps plus CI checks. gemini hooks migrate --from-claude can translate them into personal settings."
               },
               "mcp": {
                 "status": "native",
@@ -1431,7 +1467,8 @@
               },
               "statusline": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Cosmetic only; omit."
               },
               "shell": {
                 "status": "native",
@@ -1447,11 +1484,13 @@
               },
               "background_tasks": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Foreground with a bounded timeout."
               },
               "worktree_isolation": {
                 "status": "emulated",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Explicit git worktree add/remove steps."
               },
               "plugin_marketplace": {
                 "status": "native",
@@ -1471,19 +1510,23 @@
               },
               "artifacts": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write to a file in the repo."
               },
               "session_transcripts": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Report analytics as unavailable."
               },
               "dynamic_workflows": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Sequential subagent orchestration driven by the main session."
               },
               "mods": {
                 "status": "unsupported",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Skills."
               }
             }
           },
@@ -1512,19 +1555,23 @@
               },
               "subagents": {
                 "status": "adapter",
-                "last_verified": "2026-10-31"
+                "last_verified": "2026-10-31",
+                "fallback": "Regenerate the adapter rather than hand-editing .opencode/agents/."
               },
               "parallel_subagents": {
                 "status": "unknown",
-                "last_verified": "2026-10-16"
+                "last_verified": "2026-10-16",
+                "fallback": "Fan out sequentially."
               },
               "agent_teams": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use session-files/ as the message bus."
               },
               "hooks": {
                 "status": "adapter",
-                "last_verified": "2026-10-31"
+                "last_verified": "2026-10-31",
+                "fallback": "Guards become explicit in-skill steps plus CI checks."
               },
               "mcp": {
                 "status": "native",
@@ -1532,7 +1579,8 @@
               },
               "statusline": {
                 "status": "adapter",
-                "last_verified": "2026-10-17"
+                "last_verified": "2026-10-17",
+                "fallback": "Cosmetic only; omit."
               },
               "shell": {
                 "status": "native",
@@ -1552,15 +1600,18 @@
               },
               "worktree_isolation": {
                 "status": "partial",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Explicit git worktree add/remove steps."
               },
               "plugin_marketplace": {
                 "status": "unsupported",
-                "last_verified": "2026-11-05"
+                "last_verified": "2026-11-05",
+                "fallback": "Document the absolute `skills` array install in docs/user/install/opencode.md."
               },
               "extension_install": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Use the path install."
               },
               "slash_commands": {
                 "status": "native",
@@ -1572,19 +1623,23 @@
               },
               "artifacts": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Write to a file in the repo."
               },
               "session_transcripts": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Report analytics as unavailable."
               },
               "dynamic_workflows": {
                 "status": "unknown",
-                "last_verified": "2026-12-09"
+                "last_verified": "2026-12-09",
+                "fallback": "Sequential subagent orchestration driven by the main session."
               },
               "mods": {
                 "status": "adapter",
-                "last_verified": "2026-10-17"
+                "last_verified": "2026-10-17",
+                "fallback": "Skills."
               }
             }
           },

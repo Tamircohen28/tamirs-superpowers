@@ -94,7 +94,7 @@ const migrationRegistry = {
       .map(([key, { support, capabilities }]) => [key, {
         support,
         capabilities: Object.fromEntries(Object.entries(capabilities ?? {})
-          .map(([cap, { status, last_verified }]) => [cap, { status, last_verified }])),
+          .map(([cap, { status, last_verified, fallback }]) => [cap, { status, last_verified, fallback }])),
       }])) }])),
 };
 

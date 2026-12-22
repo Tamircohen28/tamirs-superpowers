@@ -131,7 +131,7 @@ export function buildServer() {
   const server = new McpServer({ name: SERVER_NAME, version: pkg.version });
 
   const surface = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
-  const auditStatus = z.enum(['native', 'adapter', 'partial', 'unsupported', 'unverified']);
+  const auditStatus = z.enum(['native', 'adapter', 'partial', 'emulated', 'unsupported', 'unverified']);
   server.registerTool(
     'audit_host_migration',
     {

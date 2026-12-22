@@ -128,10 +128,12 @@ test('pure renderer keeps tables and code', () => {
 });
 
 
-test('MCP migration audit distinguishes blocked and unverified results', async () => {
-  const inventory = [{ capability: 'mods', path: 'mod/register.tsx' }, { capability: 'example_adapter' }];
+test('MCP migration audit distinguishes blocked, unverified and emulated results', async () => {
+  const inventory = [{ capability: 'mods', path: 'mod/register.tsx' }, { capability: 'example_adapter' }, { capability: 'worktree_isolation' }];
   const r = await call('audit_host_migration', { source: 'claude_code', target: 'codex', inventory });
-  assert.deepEqual(r.structuredContent.results.map((x) => x.disposition), ['blocked', 'unverified']);
+  assert.deepEqual(r.structuredContent.results.map((x) => x.disposition), ['blocked', 'unverified', 'adapt']);
+  assert.equal(r.structuredContent.results[2].target_status, 'emulated');
+  assert.match(r.structuredContent.results[2].action, /worktree add\/remove/);
   assert.equal(r.structuredContent.results[0].evidence_path, 'mod/register.tsx');
   const invalid = await call('audit_host_migration', { source: 'claude_code', target: 'codex',
     inventory: [{ capability: 'hooks', path: 'https://example.com/repo' }] });
