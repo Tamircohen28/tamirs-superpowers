@@ -309,19 +309,19 @@ if [[ "$TARGET" == "claude" && -f "$OUT/.claude-plugin/plugin.json" ]]; then
 import json, sys
 p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
-MANIFEST_KEEP = ("name", "displayName", "version", "description", "author",
+MANIFEST_KEEP = ("name", "version", "description", "author",
                  "license", "keywords", "icon", "skills", "agents", "outputStyles")
 d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
-# Keep the original published author object, including its profile URL, and
-# use the exact existing public display title from the directory override.
-# The portal has refused each identity change separately; this combination
-# follows its explicit displayName remedy without changing the author.
+# The live v6.5.3 manifest has no displayName and contains the full author
+# object. v6.6.5 restored that author and aligned the README/privacy prose
+# but was refused for identity again. Keep the exact live identity shape
+# (including an absent displayName); keep all other v6.6.5 content.
 # The listing text: the source description and keywords name 30 skills, hooks, a
 # statusline and MCP stubs, none of which this edition ships, so the directory copy takes
 # them from platforms/claude/directory/manifest.json (passed as argv[2]).
 if len(sys.argv) > 2 and sys.argv[2]:
     over = json.load(open(sys.argv[2], encoding="utf-8"))
-    for k in ("displayName", "description", "keywords"):
+    for k in ("description", "keywords"):
         if k in over:
             d[k] = over[k]
 # Only the skill folders this edition ships: a named folder that is absent is a load

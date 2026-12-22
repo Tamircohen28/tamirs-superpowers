@@ -66,21 +66,21 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
   for k in name version description author license; do
     jq -e --arg k "$k" '.[$k] != null and .[$k] != ""' "$M" >/dev/null 2>&1 && ok "plugin.json has $k" || bad "plugin.json lacks $k"
   done
-  # The published listing is titled Tamirs Superpowers (without apostrophe).
-  # Apply the portal's displayName remedy without changing the published
-  # author object. Portal acceptance remains separate from local checks.
-  if jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$M" >/dev/null 2>&1; then
-    ok "listing identity matches published title and publisher"
-    note "explicit displayName follows the portal's identity guidance; portal approval still required"
+  # Published v6.5.3 has no displayName (the listing title is separate).
+  # Require the original manifest identity exactly, including field absence.
+  # Portal acceptance remains separate from local checks.
+  if jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$M" >/dev/null 2>&1; then
+    ok "listing identity matches published slug, absent displayName and publisher"
+    note "no displayName matches the live manifest; portal approval still required"
   else
-    bad "listing identity differs from published title and publisher" "preserve slug, exact published title and complete publisher object"
+    bad "listing identity differs from published title and publisher" "preserve slug, absent displayName and complete publisher object"
   fi
   # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
   # field outside its allowed list ("Config file fields outside the allowed list accepted
   # only from Verified organizations"): the fields Claude Code reads, plus categories, tags,
   # contributors, _comment and $comment. The listing links (documentationUrl, supportUrl,
   # privacyPolicyUrl) were reported as unrecognized; engines was reported as an
-  # unsupported field. The portal now explicitly advises displayName matching the listing.
+  # unsupported field. The exact-live identity check above also requires displayName absent.
   extra="$(jq -r 'keys[] | select(IN("name","displayName","version","description","author","homepage","repository","license","keywords","icon","skills","agents","outputStyles","categories","tags","contributors","_comment","$comment") | not)' "$M" 2>/dev/null | tr '\n' ' ')"
   [[ -z "$extra" ]] && ok "plugin.json carries only fields on the directory's allowed list" || bad "plugin.json field(s) outside the allowed list (refused from an unverified organization)" "$extra"
   # The listing text has to describe this edition, not the full plugin: a description or

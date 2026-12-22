@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.6] — 2026-12-22
+
+- **Claude directory candidate:** omit the optional displayName field to exactly match the published v6.5.3 manifest identity, retaining the original author object and all v6.6.5 listing prose, skills, agents and icon. The generated directory changes only the version and displayName omission; the official directory profile and strict address preflight remain active. Portal approval remains unverified.
+
 ## [6.6.5] — 2026-12-22
 
 - **Claude directory candidate:** combine the exact published author object (including its original profile URL) with the exact public display name. Align the README title and privacy wording; preserve the ten skills and nine agents. The whole-artifact policy check permits only that exact author URL and runs the official directory profile. Portal approval remains unverified.

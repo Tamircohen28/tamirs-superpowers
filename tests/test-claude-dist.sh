@@ -97,9 +97,9 @@ else
 fi
 jq -e 'has("homepage") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
   jq -e 'has("repository") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  ok "listing explicitly matches the published title and publisher" ||
-  bad "listing identity" "slug, exact published title or publisher differs"
+  jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  ok "listing identity exactly matches the live slug, absent displayName and publisher" ||
+  bad "listing identity" "slug, absent displayName or publisher differs"
 if grep -Fxq '# Tamirs Superpowers' "$T/dist/README.md" &&
    grep -Fq 'Nothing is sent to the publisher.' "$T/dist/PRIVACY.md"; then
   ok "README title and privacy publisher wording agree with manifest"
@@ -166,8 +166,10 @@ probe "a repository field containing an address" "directory text policy.*plugin.
 probe "an author address under manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".author.url = \"https://example.com/author\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
-probe "removing the explicit published display name" "listing identity differs from published title and publisher" \
-  'jq "del(.displayName)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "adding even the public display name to the previously absent field" "listing identity differs from published title and publisher" \
+  'jq ".displayName = \"Tamirs Superpowers\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "adding null in place of absent displayName" "listing identity differs from published title and publisher" \
+  'jq ".displayName = null" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "changing the live plugin name" "listing identity differs from published title and publisher" \
   'jq ".name = \"another-plugin\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "changing the live author name" "listing identity differs from published title and publisher" \

@@ -1,7 +1,7 @@
 {
   "name": "tamirs-superpowers",
   "displayName": "Tamir's Superpowers",
-  "version": "6.6.5",
+  "version": "6.6.6",
   "engines": {
     "claude-code": ">=2.1.287"
   },
