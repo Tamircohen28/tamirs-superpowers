@@ -327,6 +327,50 @@ broad="$(awk 'FNR==1{f=0} /^allowed-tools:/{f=1;next} f&&/^[a-z-]+:/{f=0} f&&/^\
 credcmd="$(grep -rnE 'gh[[:space:]]+auth[[:space:]]+[a-z]+|^!`' "$DIST/skills" --include='SKILL.md' 2>/dev/null | head -3)"
 [[ -z "$credcmd" ]] && ok "no skill body names a credential-store command or carries an inline shell span" || bad "skill body names a credential-store command or carries an inline shell span (the directory pairs these as a credential leaving the machine)" "$(echo "$credcmd" | cut -c1-160 | tr '\n' ' ')"
 
+echo "--- Claude directory text policy (local preflight) ---"
+# Cover the documented and observed text refusals, including plain prose and
+# every shipped text file. This is not Anthropic's server-side policy engine.
+if findings="$(python3 - "$DIST" <<'PYSCAN'
+from pathlib import Path
+import re
+import sys
+
+root = Path(sys.argv[1])
+rules = {
+    "install or shell command": r"/plugin\s+(?:install|marketplace)\b|\b(?:claude\s+plugin\s+install|git\s+clone)\b|^\s*(?:\$\s+)?(?:bash|sh|curl|wget|git)\s+\S",
+    "installation instructions": r"^\s*#{1,6}\s+(?:install(?:ation)?|install steps)\s*$|\b(?:installation steps|download and run)\b|\bto install,",
+    "package manager": r"\b(?:npm|npx|pnpm|yarn|bunx|pipx|uvx)\b",
+    "configuration or credentials filename": r"(?<![\w-])(?:\.mcp\.json|(?:\.?(?:settings(?:\.local)?|credentials|claude|hooks)\.json)|(?:claude|agents)\.md)\b",
+    "hook name or CLI option": r"\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse(?:Failure)?|PermissionRequest|StopFailure)\b|--(?:allowedTools|disallowedTools)\b",
+    "configuration variable": r"\$(?:\{(?:user_config\.[\w.-]+|[A-Z][A-Z0-9_]*)\}|[A-Z][A-Z0-9_]*\b)",
+    "agent launch instruction": r"\b(?:start|spawn|launch)\s+(?:(?:a|an|another|the)\s+)?(?:(?:AI|specialist|additional)\s+)?(?:sub)?agents?\b|\bdispatch\s+(?:every|each)\s+task\b",
+    "encoded character or address-like expression": r"&#(?:[0-9]+|x[0-9a-f]+);|\bwindow\.top\b",
+}
+patterns = [(name, re.compile(pattern, re.IGNORECASE if name != "configuration variable" else 0))
+            for name, pattern in rules.items()]
+for path in sorted(root.rglob("*")):
+    if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}:
+        continue
+    for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        for name, pattern in patterns:
+            if pattern.search(line):
+                print(f"{path.relative_to(root)}:{n}: {name}")
+PYSCAN
+)"; then
+  if [[ -z "$findings" ]]; then
+    ok "directory text policy: no known refusal patterns"
+  else
+    finding_count=0
+    while IFS= read -r entry; do
+      echo "  FAIL directory text policy: $entry"
+      finding_count=$((finding_count + 1))
+    done <<< "$findings"
+    bad "directory text policy rejected $finding_count finding(s)" "remove unsupported instructions or use the portal appeal path"
+  fi
+else
+  bad "directory text policy scan failed" "could not inspect the generated text"
+fi
+
 echo "--- links ---"
 dangling="$(python3 - "$DIST" <<'PY'
 import os, re, sys
