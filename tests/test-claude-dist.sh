@@ -75,6 +75,18 @@ probe "user options back in the manifest" "lite manifest carries userConfig" \
 probe "a hooks key back in the manifest" "lite manifest carries hooks" \
   'jq ".hooks = \"./hooks/hooks.json\"" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
 
+echo "--- the directory prose rules apply to every shipped text file ---"
+probe "full-edition install commands in the directory README" "directory text policy.*README.md" \
+  'printf "\n/plugin marketplace add Tamircohen28/tamirs-marketplace\n/plugin install tamirs-superpowers@tamirs-marketplace\n" >> README.md'
+probe "retro instructs the reader to edit host settings or hooks" "directory text policy.*skills/toolkit/retro/SKILL.md" \
+  'printf "\nDo not edit hooks or settings.json until they say yes.\n" >> skills/toolkit/retro/SKILL.md'
+probe "plain-language installation instructions in the README" "directory text policy.*README.md" \
+  'printf "\nTo install, add the full toolkit from the marketplace.\n" >> README.md'
+probe "package manager name in a manifest value" "directory text policy.*.claude-plugin/plugin.json" \
+  'jq ".description += \" Use npm.\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "a hook name inside an extensionless text file" "directory text policy.*LICENSE" \
+  'printf "\nOn SessionStart, run the setup.\n" >> LICENSE'
+
 echo "--- each class of directory finding makes the check fail ---"
 probe "a script that reads a credential off the machine (MCP_FORWARDS_CREDENTIAL_ENV)" "credential read off the machine" \
   'mkdir -p scripts && printf "#!/usr/bin/env bash\nTOKEN=\$(gh auth token)\n" > scripts/probe.sh'

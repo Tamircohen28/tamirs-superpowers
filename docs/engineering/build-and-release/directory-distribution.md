@@ -30,6 +30,19 @@ place, with no lean build. They are small enough not to hit the file-count and s
 Generating a release artifact that a stable ref tracks is the standard answer elsewhere
 (`gh-pages`, Homebrew bottles, a provider's release zip), and it is what this does.
 
+## Directory text preflight
+
+Version 6.5.2 (generated commit `21dda94`) was refused for the directory README's
+full-edition install steps and the retrospective's host configuration instructions.
+The README now describes only the directory edition. The build supplies report-only
+retrospective and planning-only orchestrator text from `platforms/claude/directory/`;
+the GitHub edition keeps the original skills and agents.
+
+`make check-claude-dist` also inspects every generated text file, including the
+README and JSON manifests, for known policy findings and reports paths and line
+numbers. The negative probes reproduce the reported cases. This preflight is
+separate from strict CLI validation: a green run is not a portal decision.
+
 ## The two tags
 
 | Tag | Moves? | What it is |

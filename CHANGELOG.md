@@ -5,7 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.5.3] — 2026-12-22
+
+- **Claude directory edition:** remove full-edition installation instructions from its README. The directory retrospective returns recommendations without editing files, and the directory orchestrator plans without dispatching work. The full GitHub toolkit retains its behavior.
+- **Claude directory preflight:** scan emitted text, including the README and manifest, for documented and observed directory-policy findings. Regression tests reproduce the rejected README and retrospective, plus related findings. The portal remains authoritative.
+
 - **Cursor 3.11 (+2026-12-07 / desktop 3.34.14):** `latest_known` / `reviewed_through` **3.33.23 → 3.34.14**; `changelog_date` → **2026-12-07**; `cli_changelog_date` → **2026-12-05**. `validated_against` stays **3.28.7**. Document **Multiplayer Agents** — team marketplace install for shared-surface Cloud Agents (personal skills no longer load). No plugin hook/API change. Cursor-only.
+
 ## [6.5.2] — 2026-12-13
 - **Claude directory edition: no instruction reaches the network.** Anthropic's directory refused 6.5.1 with "Needs a person's approval" (`AUTO_REFUSED`) and named no file. The edition still carried four ways to reach a server, so the build now leaves each out of the Claude edition only; the full plugin and the other editions keep them. `research-agent` and its role contract stay out (they tell Claude to search and fetch from the web). `decision` asks the person to paste an issue or PR instead of running `gh issue view`. `field-notebook-ui` and `dark-terminal-doc` name their fonts with a system fallback instead of loading Google Fonts. Each rewrite in `build-dist.sh` asserts the passage it replaces, so an edit to one of those skills fails the build rather than shipping the old text. `check-claude-dist.sh` fails a shipped skill, agent, style or role contract that searches the web, calls `gh` or imports a remote font, and `tests/test-claude-dist.sh` plants three new shapes. The edition's listing now says nine agents.
 - **Release 6.5.2.** A distribution fix: PATCH.

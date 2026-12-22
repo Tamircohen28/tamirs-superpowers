@@ -263,6 +263,17 @@ if [[ -n "$EDITION_DIR" ]]; then
   for f in PRIVACY.md SECURITY.md; do cp -L "$SRC/$EDITION_DIR/$f" "$OUT/$f"; done
 fi
 
+# The Claude directory edition uses report-only variants where the full
+# toolkit can modify configuration or execute a multi-agent workflow.
+if [[ "$TARGET" == "claude" ]]; then
+  cp -L "$SRC/$EDITION_DIR/retro.md" "$OUT/skills/toolkit/retro/SKILL.md"
+  cp -L "$SRC/$EDITION_DIR/orchestrator.md" "$OUT/agents/orchestrator.md"
+  mkdir -p "$OUT/core/roles"
+  cp -L "$SRC/$EDITION_DIR/orchestrator-role.md" "$OUT/core/roles/orchestrator.md"
+  mkdir -p "$OUT/core/policies"
+  cp -L "$SRC/$EDITION_DIR/safety.md" "$OUT/core/policies/safety.md"
+fi
+
 # The directory's lite build: a manifest with no hooks, MCP server, settings command, mod
 # types or user options (each is refused from an unverified organization). Since 2026-12-10
 # the directory also refuses, from an unverified organization, every manifest field outside
