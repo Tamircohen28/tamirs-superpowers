@@ -9,7 +9,7 @@ reach the network only through tools you have already allowed that session to us
 edition starts no process, reads no credential and stores nothing.
 
 No session transcripts, file contents, prompts or identifiers are collected, stored or sent
-by the plugin for its own purposes. Nothing is sent to the plugin's author.
+by the plugin for its own purposes. Nothing is sent to the publisher.
 
 ## Retention
 

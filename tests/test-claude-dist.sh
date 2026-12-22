@@ -89,7 +89,7 @@ for spec in 'creative/field-notebook-ui|#ECE9DF' 'documentation/dark-terminal-do
     bad "$skill visual contract" "missing palette or document output"
   fi
 done
-if grep -Fq 'Tamircohen28 tamirs-superpowers GitHub source repository' "$T/dist/README.md" &&
+if grep -Fq 'Tamircohen28 tamirs-superpowers GitHub project' "$T/dist/README.md" &&
    grep -Fq 'private GitHub Security Advisory' "$T/dist/README.md"; then
   ok "public and private support routes survive in plain language"
 else
@@ -97,9 +97,15 @@ else
 fi
 jq -e 'has("homepage") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
   jq -e 'has("repository") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
   ok "listing explicitly matches the published title and publisher" ||
   bad "listing identity" "slug, exact published title or publisher differs"
+if grep -Fxq '# Tamirs Superpowers' "$T/dist/README.md" &&
+   grep -Fq 'Nothing is sent to the publisher.' "$T/dist/PRIVACY.md"; then
+  ok "README title and privacy publisher wording agree with manifest"
+else
+  bad "listing prose" "public title or privacy publisher wording differs"
+fi
 
 
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
@@ -169,8 +175,15 @@ probe "changing the live author name" "listing identity differs from published t
 probe "adding the formerly refused publisher URL outside author metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".description += \" https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
-probe "restoring the author URL refused in v6.6.3" "directory text policy.*plugin.json.*update-only web address" \
-  'jq ".author.url = \"https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "removing the original author URL" "listing identity differs from published title and publisher" \
+  'jq "del(.author.url)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "duplicating the original author URL in another field" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".author.email = \"https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "copying the publisher URL into a skill" "directory text policy.*retro/SKILL.md.*update-only web address" \
+  'printf "\nhttps://github.com/Tamircohen28\n" >> skills/toolkit/retro/SKILL.md'
+
+probe "duplicate manifest author keys" "directory text policy.*plugin.json.*duplicate manifest key: author" \
+  'sed -i "2i\\  \"author\": {\"name\":\"Impostor\",\"url\":\"https://example.com\"}," .claude-plugin/plugin.json'
 
 probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
   'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'

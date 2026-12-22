@@ -138,6 +138,28 @@ cannot guarantee how the portal compares the complete author object. No
 README, skill, agent, or icon changes are made. The published version is
 not withdrawn or replaced by this candidate until approved.
 
+## Combined live identity and display title (6.6.4 rejection)
+
+The v6.6.4 portal result again refused listing identity, although validation
+and security passed. The portal's remedy says to match the live author object
+and explicitly set the listing title if identity already matches. The
+[PipingToolset release history](https://github.com/pipingtoolset/pipingtoolset-claude/blob/main/CHANGELOG.md#0105--2026-12-10)
+reports the same error and a later passing 0.10.6 version with the original
+identity, including its author URL. This is evidence for a distinct candidate,
+not proof that our portal will accept it. Preserve the full author object
+and the exact public display title together; use the same title in the
+README and ordinary publisher wording in the privacy statement. The
+exception in the text check is restricted to that original author URL at
+that precise manifest field. All other addresses remain prohibited.
+The full skills, agents, icon and support information are unchanged.
+
+The official [directory profile](https://code.claude.com/docs/en/plugins/cli-reference#check-a-plugin-against-anthropics-directory)
+is available in Claude Code 2.1.305 and later. Run the profile against the
+entire generated directory, not merely its manifest. With 2.1.355 the exact
+v6.5.3, v6.6.2, v6.6.3 and v6.6.4 bundles all returned zero directory findings;
+the last three were refused by the actual portal. Therefore a clean result
+does not certify server-side identity acceptance.
+
 ## The two tags
 
 | Tag | Moves? | What it is |
