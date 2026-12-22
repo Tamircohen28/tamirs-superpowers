@@ -6,17 +6,19 @@ the **Codex IDE extension**, is **unverified**: this repo has never installed th
 invoked a skill there, so it has no install guide and no capability claims in either
 direction. See [platform differences](../platform-differences.md#unverified-surfaces).
 
-Skills require Codex **0.40+**; the manifest `hooks` field requires **0.147.0+**. Direct CLI
-validation is **0.172.0** — a live `codex` run on 2026-11-24 installed this plugin through a local
+Skills require Codex **0.40+**; the manifest `hooks` field requires **0.147.0+**. An earlier direct CLI
+validation on **0.172.0** — a live `codex` run on 2026-11-24 — installed this plugin through a local
 marketplace and a recording probe received `SessionStart` and `UserPromptSubmit` with the fixtures'
 payload keys (see [Measurement status](#measurement-status)), as the 0.166.0 run of 2026-11-01 did; the 0.163.0 run of 2026-10-17 installed this plugin through a
 local marketplace, fired every hook in the generated `platforms/codex/hooks.json` on its event
 and captured the payloads into `tests/fixtures/codex/` (see [Hooks on Codex](#hooks-on-codex)).
 An earlier live run on 0.156.0 (2026-09-23) confirmed the install preserves the plugin's
 executable `.sh` files, hooks file, agent definitions and every `SKILL.md`. The official
-release delta is reviewed through **0.177.4**, which is the version tracked by `.codex-version`,
+release delta is reviewed through **0.179.0**, which is the version tracked by `.codex-version`,
 and 0.177.4 got a live run on 2026-12-13: the plugin installs from a local marketplace, its hooks
 file loads, `SessionStart` fires, and `tests/hooks/test-codex-contract.sh` passes 98/0.
+
+**Codex 0.179.0** (2026-12-22): local marketplace installation and listing confirmed version 6.6.1, enabled, with all 30 skills and byte-identical generated hooks; the 98 hook-contract tests pass. This run did not exercise a real model turn or hook firing. In 0.178.0 the JSON event stream includes additional tool and subagent events, and 0.179.0 restores tools after temporary MCP startup failures and requires a separate approval to retry outside the sandbox. No adapter change is needed.
 
 **Codex 0.176.0+ notes.**
 

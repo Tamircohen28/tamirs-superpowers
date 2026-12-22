@@ -28,6 +28,9 @@ The README's platform badge row shows **platform tool versions** directly valida
 
 ## Versions
 
+Validated **2026-12-22** for issue #496 (isolated CLI smoke, not authenticated model turns): **Codex 0.179.0** installed and enabled the local 6.6.1 plugin, preserved all 30 skills and generated hooks, and passed 98 hook-contract tests; **Gemini CLI 0.74.1** validated source and distribution, installed the extension with folder-trust consent, and passed 38 adapter and 91 hook-contract tests; **OpenCode 2.6.6** loaded its guard and all ten agents, with the external-directory approval rule intact (26 adapter checks, 179 V2 checks passed, one SDK typecheck skipped). The three latest-known and reviewed-through pins advance together, with no release-tag or adapter-schema change. The OpenCode 2.6 desktop GUI rewrite is not validated by this CLI run.
+
+
 Validated **2026-12-13** (live run, throwaway npm prefix, empty HOME) — **Gemini CLI** `validated_against` 0.71.1 → **0.73.0** (`reviewed_through`/`latest_known` were already 0.73.0). `gemini extensions validate` passes on the repository and the built distribution (`check-dist.sh` 30/30), the distribution installs with `--consent --skip-settings` after the separate folder-trust question (which lists the 30 skills and 10 agents, not the hooks or policies), `tests/test-gemini-adapter.sh` passes 38/38 and `tests/test-gemini-hooks.sh` 91/0 with that binary on PATH. Hook firing on a real model turn is still not observed.
 
 Validated **2026-12-13** (live run, throwaway npm prefix; issue #482) — **Codex** `validated_against`/`reviewed_through`/`latest_known` 0.175.0 → **0.177.4** (no 0.177.2 was published). Measured on codex-cli 0.177.4: the plugin installs from a local marketplace, its generated hooks file loads and `SessionStart` fires, and `tests/hooks/test-codex-contract.sh` passes 98/0 with that binary on PATH. From the release notes: 0.176.0 drops skill descriptions from the model-facing catalog by default ([openai/codex#65812](https://github.com/openai/codex/pull/65812); `features.omit_skill_descriptions = false` restores them), and sends approval requests to the user by default, so headless `codex exec` rejects them unless `approvals_reviewer="auto_review"` or `approval_policy="never"` is set ([openai/codex#66480](https://github.com/openai/codex/pull/66480)). Nothing in the range breaks this plugin. The same pass corrects this table's Claude Code row, which still read 2.1.317, to the JSON's 2.1.287 / 2.1.346.
@@ -56,9 +59,9 @@ Reviewed **2026-10-06** (changelog/schema only, no live binary; `validated_again
 |----------|---------------|-------------------|------------------|--------------|---------------|
 | Claude Code | 2.1.287 | 2.1.346 | 2.1.346 | 2.1.346 | [claude-code.md](../../user/install/claude-code.md) |
 | Cursor | 3.22.7 | 3.28.7 | 3.34.14 | 3.34.14 | [cursor.md](../../user/install/cursor.md) |
-| Codex | 0.40.0 | 0.177.4 | 0.177.4 | 0.177.4 | [codex.md](../../user/install/codex.md) |
-| Gemini CLI | 0.55.1 | 0.73.0 | 0.73.0 | 0.73.0 | [gemini.md](../../user/install/gemini.md) |
-| OpenCode | 2.2.5 | 2.5.1 | 2.5.1 | 2.5.1 | [opencode.md](../../user/install/opencode.md) |
+| Codex | 0.40.0 | 0.179.0 | 0.179.0 | 0.179.0 | [codex.md](../../user/install/codex.md) |
+| Gemini CLI | 0.55.1 | 0.74.1 | 0.74.1 | 0.74.1 | [gemini.md](../../user/install/gemini.md) |
+| OpenCode | 2.2.5 | 2.6.6 | 2.6.6 | 2.6.6 | [opencode.md](../../user/install/opencode.md) |
 
 
 Two different claims, deliberately kept apart. **Validated against** is the version this repo
@@ -72,7 +75,7 @@ rule compared `validated_against` against `latest_known`, so it reported a gap f
 prose on this page had already closed, and it could only ever be silenced by a live run or by
 inventing a version.
 
-**OpenCode, 2026-10-31:** the target is OpenCode 2 only and moved to **2.2.5** (validated, reviewed and latest known; the support floor is 2.2.5 because it is the only release ever exercised, and 2.2.3/2.2.4 are not validated). The OpenCode 1 review history below (reviewed through 1.18.29, then 1.18.32; `validated_against` 1.18.11) is kept as a dated record only and is no longer a claim about any supported version. Live findings: [`opencode-2.2.5.md`](../roadmap/v5-research/opencode-2.2.5.md).
+**OpenCode, 2026-10-31:** the target is OpenCode 2 only and moved to **2.2.5** (validated, reviewed and latest known; the support floor is 2.2.5 because it was the only release exercised at that time, and 2.2.3/2.2.4 are not validated). The OpenCode 1 review history below (reviewed through 1.18.29, then 1.18.32; `validated_against` 1.18.11) is kept as a dated record only and is no longer a claim about any supported version. Live findings: [`opencode-2.2.5.md`](../roadmap/v5-research/opencode-2.2.5.md).
 
 **OpenCode, 2026-11-07 (#398):** validated, reviewed and latest known move to **2.2.6** after a live run of the same recipe on 2.2.6 (fresh `HOME`/XDG, no provider key) and a read of the 2.2.6 release notes; nothing in them changes the config keys, permission actions, agent format or plugin API this repo generates against. The support floor and `permissions_min` stay **2.2.5**. Details in `platform-targets.json`'s `verification_method`.
 
@@ -182,7 +185,7 @@ generated symlink mirror and `.gemini/skills/` output, neither re-exercised this
 | Cursor | Cursor's plugin docs state **no** minimum version. Rather than invent one, the floor equals the validated version. Older Cursor releases may work; they are simply untested. |
 | Codex | Earliest release this repo has claimed `AGENTS.md` + `.codex-plugin` support for |
 | Gemini CLI | Gemini CLI documents no minimum for extensions; the floor is the version the adapter was actually exercised on (0.55.1) rather than guessed |
-| OpenCode | The only release exercised live (2.2.5), and the only one where the `bash`-to-`shell` tool alias the guard relies on was observed. 2.2.3 is the first whose `@opencode/plugin` peers OpenTUI 0.8, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
+| OpenCode | The earliest live-tested release (2.2.5), which established the support floor and the `bash`-to-`shell` tool alias observation. 2.2.3 is the first whose `@opencode/plugin` peers OpenTUI 0.8, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
 
 ## Capability coverage
 
