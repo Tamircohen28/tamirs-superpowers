@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.7] — 2026-12-22
+
+- **Codex** — Download the full plugin as `*-codex-full.zip` with all 30 skills. The smaller `*-codex-directory.zip` remains the four-skill portal edition.
+
 - **Docs:** add a README badge for the plugin's live listing in the Claude plugin directory, and link the README install note straight to that listing.
 
 ## [6.6.6] — 2026-12-22

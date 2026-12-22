@@ -6,7 +6,7 @@
   <a href="https://github.com/Tamircohen28"><img src="https://img.shields.io/badge/author-Tamir%20Cohen-181717?logo=github" alt="Author" /></a>
   <a href="https://github.com/Tamircohen28/tamirs-superpowers/actions/workflows/ci.yml"><img src="https://github.com/Tamircohen28/tamirs-superpowers/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
-  <a href="plugin-version.json"><img src="https://img.shields.io/badge/version-6.6.6-blue" alt="Version" /></a>
+  <a href="plugin-version.json"><img src="https://img.shields.io/badge/version-6.6.7-blue" alt="Version" /></a>
   <a href="https://claude.ai/customize/plugins/id/b2bea4b3-455e-4b61-a385-116dfd0045bc%40anthropic-plugin-directory"><img src="https://img.shields.io/badge/Claude%20plugin%20directory-listed-D97757" alt="Listed in the Claude plugin directory" /></a>
 </p>
 

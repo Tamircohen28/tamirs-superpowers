@@ -230,6 +230,12 @@ jobs:
             bash scripts/check-dist.sh "$d" --target "$t"
             tar -C "$d" -czf "$out/tamirs-superpowers-${{ needs.resolve.outputs.version }}-$t.tar.gz" .
           done
+          # The full local plugin and the curated portal submission are distinct.
+          full="$out/tamirs-superpowers-${{ needs.resolve.outputs.version }}-codex-full.zip"
+          (cd "$RUNNER_TEMP/dist-codex" && zip -qrX "$full" .)
+          unzip -tq "$full"
+          diff -u <(find skills -mindepth 3 -maxdepth 3 -name SKILL.md | sort) \
+                  <(unzip -Z1 "$full" | grep '/SKILL.md$' | sort)
           # The OpenAI plugin portal takes a ZIP whose root is the plugin root.
           (cd "$RUNNER_TEMP/dist-codex-directory" && zip -qrX "$out/tamirs-superpowers-${{ needs.resolve.outputs.version }}-codex-directory.zip" .)
           cp core/capabilities/platforms.json "$out/platforms-${{ needs.resolve.outputs.version }}.json"
