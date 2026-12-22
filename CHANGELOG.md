@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Claude directory: 6.6.6 needs an appeal, not a new version.** The portal's identity check requires the published author URL and its text check refuses it; all four combinations of that URL and `displayName` have been refused. `directory-distribution.md` records the evidence, a ready-to-send appeal, and the release hold that keeps the appeal valid. No shipped file changes.
+
 ## [6.6.6] — 2026-12-22
 
 - **Claude directory candidate:** omit the optional displayName field to exactly match the published v6.5.3 manifest identity, retaining the original author object and all v6.6.5 listing prose, skills, agents and icon. The generated directory changes only the version and displayName omission; the official directory profile and strict address preflight remain active. Portal approval remains unverified.

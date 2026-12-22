@@ -174,6 +174,60 @@ version and omission of displayName. The full and Codex editions keep their
 existing metadata. This tests the exact live identity together with the
 updated prose; portal approval is not guaranteed.
 
+## Two rules that contradict each other (6.6.6 rejection): appeal, do not re-release
+
+The portal refused v6.6.6 (3f0e9ad) for text changes, naming only the generated
+manifest under "download, web address, or link". Validation passed, and so did the
+security scan. The manifest's one web address is `author.url`, unchanged from the live
+v6.5.3. The `icon` finding (`UNKNOWN_KEY_CROSS_TOOL`) and the image note
+(`ASSETS_PASSED_UNREAD`) need no action; the portal says so for the first.
+
+Every combination of the two identity fields has now been refused:
+
+| `author.url` | `displayName` | Version | Refused for |
+|---|---|---|---|
+| kept | absent (as live) | 6.6.3, 6.6.6 | text change, manifest web address |
+| removed | absent | 6.6.2 | listing identity |
+| removed | set | 6.6.4 | listing identity |
+| kept | set | 6.6.5 | listing identity |
+
+The identity check needs the live URL and the text check refuses it, so no manifest edit
+passes both. **Do not cut another version to try one.** Appeal v6.6.6 instead.
+
+The [appeal rules](https://claude.com/docs/plugins/submit.md#appeal-a-refusal-or-a-rejection)
+set the constraints: each decision can be appealed once, an accepted appeal publishes that
+version, and a new commit replaces the version and voids the appeal. Until the appeal is
+answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**: either
+moves the `claude` tag, even for a change to another platform. Merges that leave
+`plugin-version.json` alone are safe. v6.5.3 stays live meanwhile.
+
+Open the plugin on the [portal](https://claude.ai/directory/manage), select **Appeal this
+decision** on v6.6.6, and send:
+
+> v6.6.6 (3f0e9ad) was refused as AUTO_REFUSED, "Text changed in a plugin with commands",
+> naming only .claude-plugin/plugin.json (download, web address, or link). The only web
+> address in that file is author.url, https://github.com/Tamircohen28. It is my own GitHub
+> profile, it is metadata that no skill or agent uses, and it is identical in the live
+> version, v6.5.3 (69fb187).
+>
+> I cannot remove it. v6.6.2 (2b25eb3) and v6.6.4 (b3443ae) removed it and were refused
+> because the listing identity no longer matched the live version. v6.6.3 (81ff66a) and
+> v6.6.6 keep it and were refused for the address. The two checks contradict each other, so
+> no version that changes any text can pass both.
+>
+> The update removes risk rather than adding it. The homepage and repository links, the
+> links in the README, privacy and security files, and every fenced code block in the live
+> version are gone. It adds six instruction-only skills that work on text the person pastes.
+> The plugin is Markdown, JSON and one PNG icon, with no hooks, MCP servers or scripts.
+> Validation and the security scan both passed.
+>
+> Please approve v6.6.6, or tell me which form of the author field satisfies both checks.
+
+If the page offers no appeal, choose **Get help** in the plugin's menu, or email
+`directory@anthropic.com`. If the appeal is declined, the remaining route is
+[Verified status](https://claude.com/docs/directory/publish.md#prepare-for-review)
+(**Help and appeals**, then **Request verified**), which needs a paid plan and a proven domain.
+
 ## The two tags
 
 | Tag | Moves? | What it is |
