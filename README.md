@@ -1,4 +1,4 @@
-# Tamir’s Superpowers
+# Tamirs Superpowers
 
 Find the first useful next step in a build, a failing test, or a stalled handoff. Share the relevant excerpts directly and get an answer that shows which evidence supports it.
 
@@ -34,4 +34,4 @@ Find the first useful next step in a build, a failing test, or a stalled handoff
 
 The development workflows analyze text you share directly and return results in the conversation. They do not open project files, take actions on your behalf, or change your workspace. The included privacy policy and license explain the scope.
 
-Publisher: Tamir Cohen. For product concerns, open an issue in the Tamircohen28 tamirs-superpowers GitHub source repository. For security concerns, use its private GitHub Security Advisory channel rather than a public issue.
+Publisher: Tamir Cohen. For product concerns, open an issue in the Tamircohen28 tamirs-superpowers GitHub project. For security concerns, use its private GitHub Security Advisory channel rather than a public issue.
