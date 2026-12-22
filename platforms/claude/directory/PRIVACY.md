@@ -19,5 +19,4 @@ you run the plugin in, not by this plugin.
 
 ## Where to ask
 
-Open an issue at <https://github.com/Tamircohen28/tamirs-superpowers/issues>, or see
-[`SECURITY.md`](SECURITY.md) for a private channel.
+Contact the publisher through the support options on the public project listing.

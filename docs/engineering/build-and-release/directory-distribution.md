@@ -68,6 +68,31 @@ against the expectations. A static regression pass is not a behavioral or portal
 pass. A branch-only preview does not change the published version; the existing
 release process governs tagging.
 
+## Update-specific text review (6.6.0 rejection)
+
+On 2026-12-22 the portal refused the 6.6.0 update, listing the privacy policy,
+security policy, two visual skills, and the dark-terminal design reference under
+its address/link category. Three named files were byte-identical to the prior
+approved distribution. The refusal applies to the text in the entire plugin
+when any text changes, not just edited files.
+
+The Claude artifact now contains standalone visual specifications in actual
+prose, with its palettes and layout guidance intact, rather than bundled code
+examples. The decision workflow uses only directly supplied material, and the
+two role/policy examples containing fenced sample content are expressed in
+plain prose. General and private security support links are in the top-level
+README rather than repeated in the policies. The full toolkit and OpenAI
+distribution keep their original content and templates.
+
+The local preflight rejects fenced examples and external addresses over the
+whole emitted tree, with the documented exceptions for top-level listing
+documents and manifest link fields. It also rejects malformed link targets and
+download references outside those listing documents. Regression probes pin the
+observed cases, including previously unchanged files. A green local scan and
+strict CLI run still cannot establish a portal approval. If legitimate
+capability requires content the scanner refuses, use the portal appeal route
+instead of concealing it.
+
 ## The two tags
 
 | Tag | Moves? | What it is |

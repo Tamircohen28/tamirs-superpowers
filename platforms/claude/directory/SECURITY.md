@@ -15,7 +15,7 @@ process, starts no server, stores no data and handles no credentials.
 ## Reporting a vulnerability
 
 Please **do not** open a public GitHub issue for security vulnerabilities. Open a private
-[GitHub Security Advisory](https://github.com/Tamircohen28/tamirs-superpowers/security/advisories/new)
+GitHub Security Advisory
 instead, with a description, steps to reproduce, the potential impact and any suggested fix.
 
 I aim to acknowledge reports within 48 hours and resolve confirmed issues within 14 days.
