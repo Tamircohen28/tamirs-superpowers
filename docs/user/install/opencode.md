@@ -26,16 +26,18 @@ guide. See [platform differences](../platform-differences.md#unverified-surfaces
 
 | | |
 |---|---|
-| **Validated against** | `@opencode/cli` **2.5.1** (npm `latest`, 2026-12-09; 2.4.1, 2.2.6 and 2.2.5 before it), live, without a provider key (see [Verify](#verify)): config loads, all 10 agent adapters resolve with their rules, the guard plugin loads, the `github` MCP server is declared and attempted |
+| **Validated against** | `@opencode/cli` **2.6.6** (2026-12-22, isolated HOME/XDG, no provider key); the guard plugin loads, all ten generated agents resolve, and the implementer external-directory rule is still ask. 26 adapter checks and 179 V2 checks passed (SDK typecheck skipped). MCP connection and per-skill discovery were not revalidated. Prior tested versions include 2.5.1, 2.4.1, 2.2.6, 2.2.5. |
 | **Minimum supported** | **2.2.5** — the only release ever run, and the only one where the `bash`-to-`shell` tool alias the guard relies on was observed (`platform-targets.json` `supported_min`). 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
 | **Manifest** | none — OpenCode has no plugin-manifest bundle; `opencode.json` is the project config |
 | **Config** | `opencode.json` (`skills`, `plugins`, `mcp.servers`, `permissions`) + `.opencode/agents/` + `.opencode/commands/` + `platforms/opencode/plugin/` |
 | **Official docs** | [Skills](https://opencode.ai/v2/docs/skills/) · [Config](https://opencode.ai/v2/docs/config/) · [Agents](https://opencode.ai/v2/docs/agents/) · [Permissions](https://opencode.ai/v2/docs/permissions/) · [Plugins](https://opencode.ai/v2/docs/plugins/) · [Building plugins](https://opencode.ai/v2/docs/build/plugins) · [CLI plugins](https://opencode.ai/v2/docs/build/plugins/cli) · [MCP servers](https://opencode.ai/v2/docs/mcp-servers) · [JSON Schema](https://opencode.ai/config.json) |
 
+OpenCode 2.6 introduces a Rune/Psychoscript desktop GUI plugin platform, greater native subagent nesting, and default gateway/provider discovery and server-provided MCP skills. This adapter remains a CLI server plugin; GUI integration, LiteLLM routing and native MCP skill invocation were not measured. Do not infer desktop compatibility from the CLI run.
+
 Check your version:
 
 ```bash
-opencode --version      # opencode v2.5.1 (2.2.5 or newer)
+opencode --version      # opencode v2.6.6 (2.2.5 or newer)
 ```
 
 ## Where everything lives

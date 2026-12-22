@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Platform drift (#496):** review Codex 0.178–0.179, Gemini CLI 0.74.0–0.74.1, and OpenCode 2.6.0–2.6.6 against existing adapters. Isolated live CLI smoke and contract tests support the three updated target pins; no Marketplace release or new capability claim.
+
 ## [6.6.1] — 2026-12-22
 
 - **Claude directory update repair:** the portal refused 6.6.0 because its update check considers web addresses and code examples throughout the package, including unchanged files. Keep public and private support links in the listing README, provide the two visual styles as prose design specifications or requested static document text, and replace fenced examples in the directory-only decision, role and policy content with plain guidance. The ten skills and nine agent names remain available; the full toolkit retains its original templates and behavior. The local artifact preflight now reproduces the observed update-specific refusal patterns. Actual directory approval remains a separate check.
