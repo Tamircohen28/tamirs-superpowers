@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.2] — 2026-12-22
+
+- **Claude directory listing only:** remove optional URL metadata from the generated manifest and embedded links from the listing README after the 6.6.1 update refusal. Retain publisher name, public and private support routes in plain language, icon, ten skills, nine agents and output style. Expand the local preflight to reject addresses throughout the artifact, including the listing. This is a directory-only change; the full and Codex editions retain their original metadata.
 - **Platform drift (#496):** review Codex 0.178–0.179, Gemini CLI 0.74.0–0.74.1, and OpenCode 2.6.0–2.6.6 against existing adapters. Isolated live CLI smoke and contract tests support the three updated target pins; no Marketplace release or new capability claim.
 
 ## [6.6.1] — 2026-12-22

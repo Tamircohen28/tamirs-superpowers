@@ -89,12 +89,18 @@ for spec in 'creative/field-notebook-ui|#ECE9DF' 'documentation/dark-terminal-do
     bad "$skill visual contract" "missing palette or document output"
   fi
 done
-if grep -Fq 'github.com/Tamircohen28/tamirs-superpowers/security/advisories/new' "$T/dist/README.md" &&
-   grep -Fq 'github.com/Tamircohen28/tamirs-superpowers/issues' "$T/dist/README.md"; then
-  ok "public and private support destinations survive"
+if grep -Fq 'Tamircohen28 tamirs-superpowers GitHub source repository' "$T/dist/README.md" &&
+   grep -Fq 'private GitHub Security Advisory' "$T/dist/README.md"; then
+  ok "public and private support routes survive in plain language"
 else
-  bad "support destinations" "listing links missing"
+  bad "support routes" "publisher support and private reporting information missing"
 fi
+jq -e 'has("homepage") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  jq -e 'has("repository") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  jq -e '.author.name == "Tamir Cohen" and (.author | has("url") | not)' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  ok "listing manifest retains publisher without optional addresses" ||
+  bad "listing manifest address metadata" "unexpected URL field or missing publisher"
+
 
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
 probe() {
@@ -143,6 +149,17 @@ probe "a hook name inside an extensionless text file" "directory text policy.*LI
   'printf "\nOn SessionStart, run the setup.\n" >> LICENSE'
 
 echo "--- update-only text review covers unchanged files as well ---"
+probe "a web address in the top-level listing README" "directory text policy.*README.md.*update-only web address" \
+  'printf "\n[Support](https://example.com/support)\n" >> README.md'
+probe "a relative Markdown link in the listing README" "directory text policy.*README.md.*update-only listing link" \
+  'printf "\n[Privacy](PRIVACY.md)\n" >> README.md'
+probe "a homepage field containing an address" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".homepage = \"https://example.com\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "a repository field containing an address" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".repository = \"https://example.com/repo\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "an author address under manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".author.url = \"https://example.com/author\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+
 probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
   'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'
 probe "a security policy with an external Markdown link" "directory text policy.*SECURITY.md.*update-only web address" \

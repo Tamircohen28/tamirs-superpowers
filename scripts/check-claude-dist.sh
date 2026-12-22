@@ -354,19 +354,18 @@ for path in sorted(root.rglob("*")):
     if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}:
         continue
     rel = path.relative_to(root).as_posix()
-    # The update review evaluates the entire emitted tree, not just the changed
-    # files. Only the top-level listing documents and manifest link fields may
-    # carry external addresses. A local check is conservative, not the portal.
-    listing_doc = rel in {"README.md", "CHANGELOG.md", "LICENSE"}
+    # The 6.6.1 update was refused even with the previously documented
+    # top-level and manifest metadata exceptions. Apply the strict address
+    # check to the whole Claude directory artifact, including the listing.
     for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-        manifest_link = rel == ".claude-plugin/plugin.json" and re.fullmatch(
-            r'\s*"(?:homepage|repository|url)":\s*"https://[^"\s]+",?\s*', line)
-        address = re.search(r"\b(?:https?|ftp|file)://|\bwww\.", line, re.I)
-        if address and not (listing_doc or manifest_link):
-            print(f"{rel}:{n}: update-only web address outside listing metadata")
+        address = re.search(r"\b(?:https?|ftp|file)://|\bwww\.|\bmailto:", line, re.I)
+        if address:
+            print(f"{rel}:{n}: update-only web address")
+        if rel == "README.md" and re.search(r"\]\(", line):
+            print(f"{rel}:{n}: update-only listing link")
         if re.match(r"^\s*(?:`{3,}|~{3,})", line):
             print(f"{rel}:{n}: update-only code block")
-        if re.search(r"\bdownload(?:s|ed|ing)?\b", line, re.I) and not listing_doc:
+        if re.search(r"\bdownload(?:s|ed|ing)?\b", line, re.I):
             print(f"{rel}:{n}: update-only download instruction or reference")
         if re.search(r"\]\([^)]*\s+[^)]*\)", line):
             print(f"{rel}:{n}: update-only malformed link target")

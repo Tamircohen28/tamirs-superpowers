@@ -93,6 +93,23 @@ strict CLI run still cannot establish a portal approval. If legitimate
 capability requires content the scanner refuses, use the portal appeal route
 instead of concealing it.
 
+## Listing metadata refusal (6.6.1)
+
+The portal next refused 6.6.1 with only the generated manifest and listing
+README named in its address/link category. The directory-only manifest now
+omits the optional homepage, repository and author URLs, retaining the name,
+author, license and icon. The README gives the source project identity,
+public issue reporting and private security advisory routes in plain
+language, without embedded links. Ensure the portal's publisher contact
+remains accurate; if a verified link is required, use the appeal channel.
+
+The local whole-artifact checker now rejects external addresses even in
+listing files, and Markdown links in the listing README. This is a
+conservative project-specific constraint derived from the refusal, not an
+assertion about the directory's general rules. The generated artifact's
+ten skills, nine agents, visual specifications, policy content and icon
+are unchanged. The original full and Codex source metadata is retained.
+
 ## The two tags
 
 | Tag | Moves? | What it is |
