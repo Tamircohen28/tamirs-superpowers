@@ -300,7 +300,7 @@ fi
 # the directory also refuses, from an unverified organization, every manifest field outside
 # its allowed list: so the copy keeps only MANIFEST_KEEP, in the source's order. That drops
 # the listing links (documentationUrl, supportUrl, privacyPolicyUrl, which Claude Code does
-# not read), displayName and engines (reported as fields from another tool's manifest), and
+# not read), engines (reported as a field from another tool's manifest), and
 # defaultEnabled (true is the default). The icon is the one listing field kept, at the place
 # the directory asks for: .claude-plugin/icon.png. Written with ensure_ascii=False so the
 # description's em dashes stay readable.
@@ -309,18 +309,21 @@ if [[ "$TARGET" == "claude" && -f "$OUT/.claude-plugin/plugin.json" ]]; then
 import json, sys
 p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
-MANIFEST_KEEP = ("name", "version", "description", "author",
+MANIFEST_KEEP = ("name", "displayName", "version", "description", "author",
                  "license", "keywords", "icon", "skills", "agents", "outputStyles")
 d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
-# Preserve the complete live author identity. The 6.6.2 portal refusal explicitly
-# requires name, displayName and author to match live v6.5.3; the latter has an
-# author URL. Homepage and repository remain omitted; support is plain prose.
+# The v6.6.3 update was refused for its original author URL. The 6.6.2
+# identity guidance also provides a supported displayName remedy. Set the
+# exact existing public listing title from the directory override and keep
+# the publisher name, not the optional URL or other address metadata.
+if isinstance(d.get("author"), dict):
+    d["author"] = {k: v for k, v in d["author"].items() if k == "name"}
 # The listing text: the source description and keywords name 30 skills, hooks, a
 # statusline and MCP stubs, none of which this edition ships, so the directory copy takes
 # them from platforms/claude/directory/manifest.json (passed as argv[2]).
 if len(sys.argv) > 2 and sys.argv[2]:
     over = json.load(open(sys.argv[2], encoding="utf-8"))
-    for k in ("description", "keywords"):
+    for k in ("displayName", "description", "keywords"):
         if k in over:
             d[k] = over[k]
 # Only the skill folders this edition ships: a named folder that is absent is a load

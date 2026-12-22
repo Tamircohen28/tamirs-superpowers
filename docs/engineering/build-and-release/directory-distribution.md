@@ -123,6 +123,21 @@ address refusal may still recur: a local check cannot resolve this conflict
 in server-side policy. If it recurs, seek manual review without withdrawing
 the live listing or removing another capability.
 
+## Explicit published display name (6.6.3 rejection)
+
+The portal refused v6.6.3 (81ff66a) for the restored live author URL,
+with the generated manifest as the only named file. The original public
+listing title is `Tamirs Superpowers`, not the source edition's differently
+punctuated title. The portal's identity guidance recognizes an explicit
+`displayName` matching the listing, and the current manifest reference and
+pre-submission checklist document this field. The next candidate uses this
+exact title and unchanged slug and publisher name, omits the optional
+publisher URL, and restores the whole-artifact no-address gate without any
+exceptions. This tests a distinct supported identity representation; it
+cannot guarantee how the portal compares the complete author object. No
+README, skill, agent, or icon changes are made. The published version is
+not withdrawn or replaced by this candidate until approved.
+
 ## The two tags
 
 | Tag | Moves? | What it is |
