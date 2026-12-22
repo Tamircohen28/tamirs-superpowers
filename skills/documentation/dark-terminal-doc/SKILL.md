@@ -1,9 +1,16 @@
 ---
 name: dark-terminal-doc
 description: >
+  Use when a single-file HTML technical document should carry a dark developer / terminal
+  aesthetic — monospace, terminal-green on near-black. Trigger on: "dark terminal doc",
+  "terminal-style HTML", "make it look like a terminal", or a comparison table, reference sheet,
+  changelog, release notes or API cheatsheet in that look, or one matching a document already in
+  this style. Not for a doc with no stated aesthetic.
 argument-hint: "[document type and topic — e.g. 'comparison table: Claude vs GPT-4', 'reference sheet: git commands', 'release notes: v2.0']"
 disable-model-invocation: false
 user-invocable: true
+allowed-tools:
+- Read
 model: sonnet
 ---
 

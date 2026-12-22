@@ -1,7 +1,7 @@
 {
   "name": "tamirs-superpowers",
-  "version": "6.5.3",
-  "description": "Four instruction-only skills, nine role-based specialist agents and an evidence-first output style: decision menus, session retros and two document styles. Markdown only; it runs, sends and fetches nothing on its own.",
+  "version": "6.6.0",
+  "description": "Map changes to tests, trace failures, and recover stalled work from pasted evidence. Ten focused skills for planning, review, release readiness, handoffs, and documentation.",
   "homepage": "https://github.com/Tamircohen28/tamirs-superpowers",
   "repository": "https://github.com/Tamircohen28/tamirs-superpowers",
   "author": {
@@ -23,6 +23,7 @@
     "./skills/creative",
     "./skills/dev-workflow",
     "./skills/documentation",
-    "./skills/toolkit"
+    "./skills/toolkit",
+    "./skills/directory-workflow"
   ]
 }

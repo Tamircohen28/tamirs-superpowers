@@ -1,9 +1,16 @@
 ---
 name: field-notebook-ui
 description: >
+  Use when a UI, explainer, dashboard, diagram or artifact should carry this repo's engineer's
+  field-notebook look — warm stone-paper, hand-annotated margins, graph-paper grid. Trigger on:
+  "field-notebook style", "warm stone-paper aesthetic", "the usual notebook look", or a second
+  artifact that must match one already built in this style. Not for a generic UI with no stated
+  aesthetic.
 argument-hint: '[what to build — e.g. "k8s glossary", "helm explainer", "auth flow diagram"]'
 disable-model-invocation: false
 user-invocable: true
+allowed-tools:
+- Read
 model: sonnet
 ---
 
