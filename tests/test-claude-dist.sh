@@ -41,6 +41,29 @@ done
 [ ! -e "$T/dist/scripts" ] && ok "no scripts/ folder ships (the prose-only edition)" || bad "scripts/ ships" "an unverified organization may ship no script"
 [ ! -e "$T/dist/skills/repo" ] && ok "no script-backed skill ships" || bad "skills/repo ships" "its skills run scripts"
 
+# Inspect the generated artifact so a source-only addition cannot inflate the listing.
+expected_skills="$(printf '%s\n' dark-terminal-doc decision field-notebook-ui implementation-plan \
+  release-readiness retro review-diff targeted-debug work-handoff)"
+actual_skills="$(find "$T/dist/skills" -name SKILL.md | sed 's|/SKILL.md$||; s|.*/||' | LC_ALL=C sort)"
+[[ "$actual_skills" == "$expected_skills" ]] && ok "exactly the nine listed skills ship" \
+  || bad "expected nine shipped skills" "$(printf '%s' "$actual_skills" | tr '\n' ' ')"
+jq -e '.skills | index("./skills/directory-workflow") != null' "$T/dist/.claude-plugin/plugin.json" >/dev/null \
+  && ok "manifest names the workflow folder" || bad "workflow folder missing from manifest" "not discoverable"
+for name in implementation-plan targeted-debug review-diff release-readiness work-handoff; do
+  skill="$T/dist/skills/directory-workflow/$name/SKILL.md"
+  if [[ -f "$skill" ]] && grep -qx "name: $name" "$skill" && \
+      grep -qx 'user-invocable: true' "$skill" && grep -qx 'disable-model-invocation: true' "$skill" && \
+      ! grep -q '^allowed-tools:' "$skill" && grep -q 'Do not invoke tools' "$skill"; then
+    ok "$name is explicit and response-only"
+  else
+    bad "$name invocation contract" "missing or grants tools or automatic invocation"
+  fi
+done
+for title in 'Plan an implementation' 'Diagnose a failure' 'Review a change'; do
+  grep -Fq "### $title" "$T/dist/README.md" && ok "listing shows $title" \
+    || bad "listing example absent" "$title"
+done
+
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
 probe() {
   local name="$1" expect="$2" mutate="$3" P="$T/probe-$RANDOM"

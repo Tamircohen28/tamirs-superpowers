@@ -266,6 +266,12 @@ fi
 # The Claude directory edition uses report-only variants where the full
 # toolkit can modify configuration or execute a multi-agent workflow.
 if [[ "$TARGET" == "claude" ]]; then
+  # Stage the Claude directory workflows separately; no other target sees them.
+  for workflow in implementation-plan targeted-debug review-diff release-readiness work-handoff; do
+    skill="$OUT/skills/directory-workflow/$workflow"
+    mkdir -p "$skill"
+    cp -L "$SRC/$EDITION_DIR/workflows/$workflow/SKILL.md" "$skill/SKILL.md"
+  done
   cp -L "$SRC/$EDITION_DIR/retro.md" "$OUT/skills/toolkit/retro/SKILL.md"
   cp -L "$SRC/$EDITION_DIR/orchestrator.md" "$OUT/agents/orchestrator.md"
   mkdir -p "$OUT/core/roles"
@@ -305,6 +311,7 @@ import os
 root = os.path.dirname(os.path.dirname(p))
 if isinstance(d.get("skills"), list):
     d["skills"] = [s for s in d["skills"] if os.path.isdir(os.path.join(root, s))]
+    d["skills"].append("./skills/directory-workflow")
 # The source keeps its icon in listing/ (the marketplace copy names it there); the
 # directory reads it from .claude-plugin/icon.png.
 src_icon = os.path.join(root, "listing", "icon.png")
@@ -347,10 +354,13 @@ def blocks(fm):
     for line in fm.split("\n"):
         m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):(.*)$", line)
         if m:
+            if cur is not None:
+                yield cur
             cur = [m.group(1), m.group(2), []]
-            yield cur
         elif cur is not None:
             cur[2].append(line)
+    if cur is not None:
+        yield cur
 
 def tool_list(head, rest):
     items = [l.strip()[2:].strip() for l in rest if l.strip().startswith("- ")]
