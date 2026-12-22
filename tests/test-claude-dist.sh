@@ -35,7 +35,7 @@ done
 [ -f "$T/dist/.claude-plugin/icon.png" ] && ok ".claude-plugin/icon.png ships" || bad ".claude-plugin/icon.png missing" "the directory reads the icon there"
 [ ! -e "$T/dist/listing" ] && ok "no listing/ folder ships (the icon moved)" || bad "listing/ ships" "the icon belongs at .claude-plugin/icon.png"
 [ "$(jq -r '.icon' "$T/dist/.claude-plugin/plugin.json")" = "./.claude-plugin/icon.png" ] && ok "the manifest names ./.claude-plugin/icon.png" || bad "manifest icon path" "$(jq -r '.icon' "$T/dist/.claude-plugin/plugin.json")"
-for k in documentationUrl supportUrl privacyPolicyUrl displayName engines defaultEnabled; do
+for k in documentationUrl supportUrl privacyPolicyUrl engines defaultEnabled; do
   jq -e --arg k "$k" 'has($k) | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null && ok "the built manifest carries no $k" || bad "the built manifest carries $k" "outside the directory's allowed list"
 done
 [ ! -e "$T/dist/scripts" ] && ok "no scripts/ folder ships (the prose-only edition)" || bad "scripts/ ships" "an unverified organization may ship no script"
@@ -97,9 +97,9 @@ else
 fi
 jq -e 'has("homepage") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
   jq -e 'has("repository") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  ok "listing matches the live 6.5.3 plugin identity" ||
-  bad "listing identity" "name, displayName presence or author differs from live 6.5.3"
+  jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  ok "listing explicitly matches the published title and publisher" ||
+  bad "listing identity" "slug, exact published title or publisher differs"
 
 
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
@@ -160,14 +160,17 @@ probe "a repository field containing an address" "directory text policy.*plugin.
 probe "an author address under manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".author.url = \"https://example.com/author\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
-probe "removing the live author URL" "listing identity differs from live v6.5.3" \
-  'jq "del(.author.url)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "changing the live plugin name" "listing identity differs from live v6.5.3" \
+probe "removing the explicit published display name" "listing identity differs from published title and publisher" \
+  'jq "del(.displayName)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "changing the live plugin name" "listing identity differs from published title and publisher" \
   'jq ".name = \"another-plugin\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "changing the live author name" "listing identity differs from live v6.5.3" \
+probe "changing the live author name" "listing identity differs from published title and publisher" \
   'jq ".author.name = \"Another Publisher\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "repeating the publisher URL outside the author field" "directory text policy.*plugin.json.*update-only web address" \
+probe "adding the formerly refused publisher URL outside author metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".description += \" https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+
+probe "restoring the author URL refused in v6.6.3" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".author.url = \"https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
 probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
   'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'
@@ -242,7 +245,7 @@ probe "a listing link back in the manifest (refused from an unverified organizat
 import json
 p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["privacyPolicyUrl"]="https://example.com/p"; json.dump(d,open(p,"w"),indent=2)
 PY'
-probe "displayName back in the manifest (a field from another tool's manifest)" "outside the allowed list" \
+probe "a display name different from the published title" "listing identity differs from published title and publisher" \
   'python3 - <<'"'"'PY'"'"'
 import json
 p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["displayName"]="X"; json.dump(d,open(p,"w"),indent=2)

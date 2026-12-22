@@ -66,21 +66,22 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
   for k in name version description author license; do
     jq -e --arg k "$k" '.[$k] != null and .[$k] != ""' "$M" >/dev/null 2>&1 && ok "plugin.json has $k" || bad "plugin.json lacks $k"
   done
-  # Live v6.5.3 (69fb187) is the confirmed identity baseline. Do not remove its
-  # author URL, or add a displayName that was absent in that version.
-  if jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$M" >/dev/null 2>&1; then
-    ok "listing identity matches live v6.5.3"
-    note "live author URL is immutable identity metadata; portal approval still required"
+  # The published listing is titled Tamirs Superpowers (without apostrophe).
+  # The portal rejected the old URL in 6.6.3; make the public display identity
+  # explicit, while keeping the same slug and publisher name and no URL.
+  if jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen"}' "$M" >/dev/null 2>&1; then
+    ok "listing identity matches published title and publisher"
+    note "explicit displayName follows the portal's identity guidance; portal approval still required"
   else
-    bad "listing identity differs from live v6.5.3" "preserve name, displayName presence and complete author object"
+    bad "listing identity differs from published title and publisher" "preserve slug, exact published title and publisher name"
   fi
   # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
   # field outside its allowed list ("Config file fields outside the allowed list accepted
   # only from Verified organizations"): the fields Claude Code reads, plus categories, tags,
   # contributors, _comment and $comment. The listing links (documentationUrl, supportUrl,
-  # privacyPolicyUrl) were reported as unrecognized, displayName and engines as fields from
-  # another tool's manifest. The build keeps this set and nothing else.
-  extra="$(jq -r 'keys[] | select(IN("name","version","description","author","homepage","repository","license","keywords","icon","skills","agents","outputStyles","categories","tags","contributors","_comment","$comment") | not)' "$M" 2>/dev/null | tr '\n' ' ')"
+  # privacyPolicyUrl) were reported as unrecognized; engines was reported as an
+  # unsupported field. The portal now explicitly advises displayName matching the listing.
+  extra="$(jq -r 'keys[] | select(IN("name","displayName","version","description","author","homepage","repository","license","keywords","icon","skills","agents","outputStyles","categories","tags","contributors","_comment","$comment") | not)' "$M" 2>/dev/null | tr '\n' ' ')"
   [[ -z "$extra" ]] && ok "plugin.json carries only fields on the directory's allowed list" || bad "plugin.json field(s) outside the allowed list (refused from an unverified organization)" "$extra"
   # The listing text has to describe this edition, not the full plugin: a description or
   # keyword that names hooks, a statusline, an MCP server, worktrees or the full plugin's
@@ -342,7 +343,6 @@ echo "--- Claude directory text policy (local preflight) ---"
 # every shipped text file. This is not Anthropic's server-side policy engine.
 if findings="$(python3 - "$DIST" <<'PYSCAN'
 from pathlib import Path
-import json
 import re
 import sys
 
@@ -363,23 +363,12 @@ for path in sorted(root.rglob("*")):
     if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}:
         continue
     rel = path.relative_to(root).as_posix()
-    # The 6.6.2 identity refusal requires preserving the exact live author URL.
-    # Only permit that single occurrence in the author field, not other addresses
-    # or the same URL in a skill, README, description or other manifest field.
-    raw = path.read_text(encoding="utf-8", errors="replace")
-    immutable_author_url = 'https://github.com/Tamircohen28'
-    preserve_author = False
-    if rel == ".claude-plugin/plugin.json":
-        try:
-            manifest = json.loads(raw)
-            preserve_author = (manifest.get("author") == {"name": "Tamir Cohen", "url": immutable_author_url}
-                               and raw.count(immutable_author_url) == 1)
-        except (ValueError, AttributeError):
-            pass
-    for n, line in enumerate(raw.splitlines(), 1):
+    # The v6.6.3 refusal proves even the original publisher URL is held in
+    # a text-changing update. Require a URL-free directory artifact; the exact
+    # published title and publisher are validated above.
+    for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
         address = re.search(r"\b(?:https?|ftp|file)://|\bwww\.|\bmailto:", line, re.I)
-        identity_line = preserve_author and line.strip() == f'"url": "{immutable_author_url}"'
-        if address and not identity_line:
+        if address:
             print(f"{rel}:{n}: update-only web address")
         if rel == "README.md" and re.search(r"\]\(", line):
             print(f"{rel}:{n}: update-only listing link")

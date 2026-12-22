@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.4] — 2026-12-22
+
+- **Claude directory identity repair:** declare the exact existing public display title, Tamirs Superpowers, while retaining the plugin slug and publisher name. Remove the author URL refused in 6.6.3 and require address-free output. Preserve all skills, agents, README, and icon. Portal approval remains unverified.
+
 ## [6.6.3] — 2026-12-22
 
 - **Claude directory identity repair:** preserve the exact live v6.5.3 publisher object, including its original GitHub profile URL, after the v6.6.2 listing identity refusal. The local validator prevents subsequent identity drift and still rejects other addresses. No skill, agent, README, or icon changes; directory approval remains subject to Anthropic review.
