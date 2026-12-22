@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.0] — 2026-12-22
+
+- **Claude Marketplace edition:** expand from four to ten skills, including Diagnose Objective. Implementation Plan and Targeted Debug now connect conclusions to pasted evidence. The new listing shows planning, debugging, and objective recovery with concrete examples. These workflows do not open files, invoke tools, or act on your behalf.
+- **OpenAI directory edition:** add a read-only migration audit that compares a supplied capability inventory against the versioned host registry. It reports compatibility, dated evidence, and fallback guidance without opening repository files.
+
 ## [6.5.3] — 2026-12-22
 
 - **Claude directory edition:** remove full-edition installation instructions from its README. The directory retrospective returns recommendations without editing files, and the directory orchestrator plans without dispatching work. The full GitHub toolkit retains its behavior.
