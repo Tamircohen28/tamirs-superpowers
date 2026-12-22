@@ -273,11 +273,26 @@ if [[ "$TARGET" == "claude" ]]; then
     cp -L "$SRC/$EDITION_DIR/workflows/$workflow/SKILL.md" "$skill/SKILL.md"
   done
   cp -L "$SRC/$EDITION_DIR/retro.md" "$OUT/skills/toolkit/retro/SKILL.md"
+  # The 6.6.0 update was refused even for unchanged policy and visual examples.
+  # Use actual prose-only design and decision variants rather than shipping code
+  # examples, external address strings or instructions that open workspace files.
+  cp -L "$SRC/$EDITION_DIR/decision.md" "$OUT/skills/dev-workflow/decision/SKILL.md"
+  cp -L "$SRC/$EDITION_DIR/design/field-notebook-ui.md" "$OUT/skills/creative/field-notebook-ui/SKILL.md"
+  cp -L "$SRC/$EDITION_DIR/design/dark-terminal-doc.md" "$OUT/skills/documentation/dark-terminal-doc/SKILL.md"
+  for reference in css-design-system html-skeleton; do
+    cp -L "$SRC/$EDITION_DIR/design/$reference.md" "$OUT/skills/documentation/dark-terminal-doc/references/$reference.md"
+  done
+
   cp -L "$SRC/$EDITION_DIR/orchestrator.md" "$OUT/agents/orchestrator.md"
   mkdir -p "$OUT/core/roles"
   cp -L "$SRC/$EDITION_DIR/orchestrator-role.md" "$OUT/core/roles/orchestrator.md"
   mkdir -p "$OUT/core/policies"
   cp -L "$SRC/$EDITION_DIR/safety.md" "$OUT/core/policies/safety.md"
+  cp -L "$SRC/$EDITION_DIR/integrator.md" "$OUT/agents/integrator.md"
+  for policy in git validation; do
+    cp -L "$SRC/$EDITION_DIR/policies/$policy.md" "$OUT/core/policies/$policy.md"
+  done
+
 fi
 
 # The directory's lite build: a manifest with no hooks, MCP server, settings command, mod
@@ -407,94 +422,7 @@ for d, _, fs in os.walk(out):
         elif rel.startswith("output-styles/") and f.endswith(".md"):
             rewrite(p, "style")
 PY
-  # 6.5.2: no shipped instruction reaches a server. On 2026-12-13 the directory refused 6.5.1
-  # again with "Needs a person's approval" (AUTO_REFUSED), naming no file. What was left that
-  # reaches the network: decision looked an issue up with `gh issue view`, field-notebook-ui
-  # and dark-terminal-doc load their faces from Google Fonts, and research-agent (pruned
-  # above) tells Claude to search the web. So this edition asks the person to paste the issue
-  # and names the faces with a system fallback instead of loading them. Each rewrite asserts
-  # its source text, so an edit to the skill fails the build instead of shipping the fetch.
-  python3 - "$OUT" <<'PY'
-import os, sys
-out = sys.argv[1]
 
-def sub(rel, old, new):
-    p = os.path.join(out, rel)
-    text = open(p, encoding="utf-8").read()
-    n = text.count(old)
-    if n != 1:
-        sys.exit(f"build-dist: {rel}: expected the passage once, found {n}: {old[:60]!r}")
-    open(p, "w", encoding="utf-8").write(text.replace(old, new))
-
-dec = "skills/dev-workflow/decision/SKILL.md"
-sub(dec, """1. **Argument looks like a GitHub issue/PR** — a bare number (`57`, `#57`) or a GitHub URL containing `/issues/` or `/pull/`:
-   ```bash
-   # Infer owner/repo from the URL, or from the current repo if none is given
-   gh issue view <number> --json title,body,comments,url -R <owner/repo>
-   ```
-   If that 404s, or the URL/context says `/pull/`, retry with `gh pr view` instead. If no repo can be inferred (not inside a git checkout, ambiguous), ask the user which repo before fetching.
-
-   `gh` is an **optional** capability. If `github_cli` is unavailable on this platform, say so plainly and ask the user to paste the issue text — never silently skip the decision.
-""", """1. **Argument looks like a GitHub issue/PR** — a bare number (`57`, `#57`) or a GitHub URL containing `/issues/` or `/pull/`: ask the user to paste its text (title, description and the comments that matter), then build the summary and the options from what they paste. Never guess an issue's contents from its number.
-""")
-sub(dec, "- **`gh` fetch fails or `gh` is absent**: report it plainly (don't retry silently) and fall back to asking the user to paste the decision directly.\n",
-    "- **Issue or PR named but not pasted**: ask for its text once more, or offer to work from what the conversation already says about it.\n")
-sub(dec, "- Never swallow a `gh` fetch error — surface it and fall back to asking the user directly.\n",
-    "- Never present an issue or PR the user has not pasted as if you had read it.\n")
-sub(dec, "| `gh issue view 57`, summarize plainly, build options from the issue body/discussion. |",
-    "| Ask the user to paste issue #57, summarize it plainly, build options from its body and discussion. |")
-
-fn = "skills/creative/field-notebook-ui/SKILL.md"
-sub(fn, """Always load via Google Fonts in a `useEffect`:
-
-```js
-useEffect(() => {
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap";
-  document.head.appendChild(link);
-}, []);
-```
-""", """Name each face in a stack that ends in a system font, and load nothing from the network: the
-page uses the face where the viewer has it installed and the system face everywhere else.
-
-```js
-const FONT = {
-  display: "'Space Grotesk', system-ui, sans-serif",
-  body: "'Inter', system-ui, sans-serif",
-  mono: "'JetBrains Mono', ui-monospace, monospace",
-};
-```
-""")
-sub(fn, "6. Inject fonts and global CSS at mount", "6. Inject the global CSS at mount")
-sub(fn, "    // Inject fonts + global CSS (focus ring, reduced-motion)", "    // Inject global CSS (focus ring, reduced-motion)")
-sub(fn, """The template injects Google Fonts. That is a **view-time network dependency**, and it fails
-offline and under a strict Content-Security-Policy. Always declare a real fallback stack —
-`'Space Grotesk', system-ui, sans-serif` and `'Inter', system-ui, sans-serif` — so the page
-degrades to system faces rather than to a broken layout. Fonts are the only permitted remote
-asset; everything else is inline.""", """The output loads nothing from the network: no font, script or stylesheet. Always declare a
-real fallback stack — `'Space Grotesk', system-ui, sans-serif` and
-`'Inter', system-ui, sans-serif` — so the page renders in system faces wherever the named
-ones are not installed. Everything is inline.""")
-
-dt = "skills/documentation/dark-terminal-doc/SKILL.md"
-sub(dt, "no CDN scripts (Google Fonts import is the only external call — degrades gracefully offline).",
-    "no CDN scripts, no font import: the file makes no external call.")
-sub(dt, "no CDN scripts beyond the Google Fonts import.", "no CDN scripts, no font import.")
-sub(dt, "keep the page readable when the Google Fonts import is blocked — offline, behind a proxy, or under a strict Content-Security-Policy. The import is the one permitted external call precisely because it degrades; a bare `font-family: 'Syne'` does not.",
-    "keep the page readable on every machine that does not have those faces installed; a bare `font-family: 'Syne'` does not.")
-sub(dt, "no external dependencies except Google Fonts import", "no external dependencies")
-css = "skills/documentation/dark-terminal-doc/references/css-design-system.md"
-sub(css, """## Google Fonts Import
-
-```css
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
-```
-
----
-
-""", "")
-PY
 fi
 
 # The OpenAI directory edition: skills flattened to skills/<skill> (the portal reads only

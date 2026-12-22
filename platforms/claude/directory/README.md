@@ -30,6 +30,6 @@ Find the first useful next step in a build, a failing test, or a stalled handoff
 
 - **Build and ship:** Implementation Plan, Targeted Debug, Diagnose Objective, Review Diff, Release Readiness, and Work Handoff.
 - **Decide and reflect:** Decision turns a tradeoff into a short choice menu. Retro turns a difficult session into a written improvement proposal.
-- **Present findings:** Field Notebook UI and Dark Terminal Doc provide two visual styles; Evidence separates observations from assumptions.
+- **Present findings:** Field Notebook UI and Dark Terminal Doc provide visual specifications in two styles; Evidence separates observations from assumptions.
 
-The development workflows analyze text you share directly and return results in the conversation. They do not open project files, take actions on your behalf, or change your workspace. See the [privacy policy](PRIVACY.md) and [license](LICENSE).
+The development workflows analyze text you share directly and return results in the conversation. They do not open project files, take actions on your behalf, or change your workspace. See the [privacy policy](PRIVACY.md) and [license](LICENSE). For general support, [open an issue](https://github.com/Tamircohen28/tamirs-superpowers/issues). For security concerns, [report privately](https://github.com/Tamircohen28/tamirs-superpowers/security/advisories/new).

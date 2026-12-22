@@ -80,6 +80,22 @@ jq -e '.description | contains("Ten") and contains("pasted") and contains("stall
   "$T/dist/.claude-plugin/plugin.json" >/dev/null && ok "listing description describes ten direct-input workflows" \
   || bad "listing manifest evidence claim" "must describe the ten-skill edition and its inputs"
 
+for spec in 'creative/field-notebook-ui|#ECE9DF' 'documentation/dark-terminal-doc|#0D0D10'; do
+  skill="${spec%%|*}"
+  palette="${spec#*|}"
+  if grep -Fq "$palette" "$T/dist/skills/$skill/SKILL.md" && grep -Fq 'self-contained static document' "$T/dist/skills/$skill/SKILL.md"; then
+    ok "$skill keeps its palette and requested document output"
+  else
+    bad "$skill visual contract" "missing palette or document output"
+  fi
+done
+if grep -Fq 'github.com/Tamircohen28/tamirs-superpowers/security/advisories/new' "$T/dist/README.md" &&
+   grep -Fq 'github.com/Tamircohen28/tamirs-superpowers/issues' "$T/dist/README.md"; then
+  ok "public and private support destinations survive"
+else
+  bad "support destinations" "listing links missing"
+fi
+
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
 probe() {
   local name="$1" expect="$2" mutate="$3" P="$T/probe-$RANDOM"
@@ -125,6 +141,20 @@ probe "package manager name in a manifest value" "directory text policy.*.claude
   'jq ".description += \" Use npm.\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "a hook name inside an extensionless text file" "directory text policy.*LICENSE" \
   'printf "\nOn SessionStart, run the setup.\n" >> LICENSE'
+
+echo "--- update-only text review covers unchanged files as well ---"
+probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
+  'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'
+probe "a security policy with an external Markdown link" "directory text policy.*SECURITY.md.*update-only web address" \
+  'printf "\n[Report](https://example.com/security)\n" >> SECURITY.md'
+probe "a design reference with local-file address" "directory text policy.*dark-terminal-doc/SKILL.md.*update-only web address" \
+  'printf "\nOpen file://example/path.\n" >> skills/documentation/dark-terminal-doc/SKILL.md'
+probe "a fenced code example in a generated design skill" "directory text policy.*field-notebook-ui/SKILL.md.*update-only code block" \
+  'printf "\n\140\140\140js\nconst value = 1;\n\140\140\140\n" >> skills/creative/field-notebook-ui/SKILL.md'
+probe "an address hidden in non-link manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".description += \" https://example.com\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "a malformed link target in a design reference" "directory text policy.*css-design-system.md.*malformed link" \
+  'printf "\n[Reference](two words)\n" >> skills/documentation/dark-terminal-doc/references/css-design-system.md'
 
 echo "--- each class of directory finding makes the check fail ---"
 probe "a script that reads a credential off the machine (MCP_FORWARDS_CREDENTIAL_ENV)" "credential read off the machine" \
