@@ -153,7 +153,7 @@ case "$TARGET" in
     # No Agent Plugins root manifest here: measured on codex-cli 0.163.0, a plugin that
     # carries one has its hook sources emptied before any hooks path is read, so the
     # Codex subset ships the overlay route only.
-    ROOTS=(.codex-plugin/plugin.json .agents/plugins/marketplace.json platforms/codex .codex hooks "${COMMON_ROOTS[@]}")
+    ROOTS=(assets/banner.png .mcp.json .codex-plugin/plugin.json .agents/plugins/marketplace.json platforms/codex .codex hooks "${COMMON_ROOTS[@]}")
     PRUNE_PATHS+=(hooks/hooks.json
       docs/user/install/claude-code.md docs/user/install/claude-desktop.md docs/user/install/cursor.md docs/user/install/gemini.md docs/user/install/opencode.md
       scripts/lib/setup-claude.sh scripts/lib/setup-cursor.sh scripts/lib/setup-gemini.sh scripts/lib/setup-opencode.sh
