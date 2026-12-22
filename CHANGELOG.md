@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-- **Docs:** add a README badge for the plugin's live listing in the Claude plugin directory, and link the README and Claude Code install guide straight to that listing.
+- **Docs:** add a README badge for the plugin's live listing in the Claude plugin directory, and link the README install note straight to that listing.
 
 ## [6.6.6] — 2026-12-22
 
