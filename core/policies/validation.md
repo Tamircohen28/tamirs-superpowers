@@ -7,7 +7,7 @@ or its documented contract. A validation step whose tier is unstated is a bug.
 
 ## Tier 0 — edit-time
 
-- Syntax checks where they are cheap (`jq empty`, YAML parse, `bash -n`).
+- Syntax checks where they are cheap (syntax parsing).
 - Formatter or linter on the touched file, when it is near-instant.
 
 **Goal:** catch a typo before it becomes a failed run. Nothing here may take
@@ -48,13 +48,7 @@ recorded in the task, not a blanket default (`safety.md`, configurable policy).
 
 ## Declaring a tier
 
-Scripts declare the tier in their header comment:
-
-```bash
-#!/usr/bin/env bash
-# validate-roles.sh — role/agent/schema consistency check.
-# Validation tier: 0 (static parse + consistency; no test execution).
-```
+A validation plan names its tier, purpose and scope in plain language.
 
 Skills declare it in their body, in the section that runs validation.
 

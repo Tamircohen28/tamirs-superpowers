@@ -34,10 +34,8 @@ implicit consequence of integration succeeding.
 
 **Output contract:**
 
-```
-## Merged         task id | branch | commits brought in
-## Conflicts      file | both sides | resolution | why
-## Validation     command | tier | result | output excerpt   (only commands actually run)
-## Combined diff  what the objective changes, as one story
-## Blocking       anything still unresolved, with the reason
-```
+- Merged: task identity, branch and commits brought in.
+- Conflicts: file, both sides, resolution and rationale.
+- Validation: check, tier, actual result and supporting excerpt.
+- Combined diff: what the objective changes as one story.
+- Blocking: anything still unresolved and why.

@@ -5,13 +5,7 @@ the work is not part of that identity.
 
 ## Branch model
 
-```text
-<default-branch>              # the objective's base_branch — resolved, never assumed
-└── objective/<slug>          # integration branch — one per objective
-    ├── worker/<slug>/001     # one per task, numbered to match task-001
-    ├── worker/<slug>/002
-    └── worker/<slug>/003
-```
+One integration branch for the objective sits above its numbered task branches. The objective base is resolved, never assumed.
 
 - `<slug>` is the objective `id`: `^[a-z0-9][a-z0-9-]*$`.
 - The worker suffix is the task's three-digit number, so `worker/auth/002`
@@ -21,14 +15,7 @@ the work is not part of that identity.
 
 ## Worktree model
 
-```text
-.agent-worktrees/
-└── <objective>/
-    ├── integration/
-    ├── task-001/
-    ├── task-002/
-    └── task-003/
-```
+Keep an integration workspace and a separate numbered workspace for each task under the same objective.
 
 A user-level equivalent outside the repository is equally valid and is
 preferred when the repository must stay clean — for example
