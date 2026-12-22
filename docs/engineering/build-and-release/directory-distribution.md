@@ -45,16 +45,28 @@ separate from strict CLI validation: a green run is not a portal decision.
 
 ## Claude directory workflow expansion
 
-The next Claude directory build adds five explicit, response-only workflows:
-implementation planning, targeted debugging, diff review, release readiness,
-and work handoff. The build copies their Markdown from
-`platforms/claude/directory/workflows/` into the Claude artifact only. It leaves
-the full toolkit, the OpenAI directory edition, and their workflow behavior intact.
-The directory README leads with three concrete examples instead of a count.
+The ten-skill candidate adds six explicitly invoked directory workflows to the
+four original skills: implementation planning, targeted debugging, objective
+diagnosis, diff review, release readiness, and work handoff. The build copies
+their Markdown from `platforms/claude/directory/workflows/` into the Claude
+artifact only. It leaves the full toolkit and the OpenAI directory edition
+unchanged. The directory README shows what the three evidence workflows return.
 
-Regression tests check the nine shipped skills, the manifest's workflow path,
-the five invocation contracts, and the listing examples. A branch-only preview
-does not change the published version; the existing release process governs tagging.
+The upgraded workflows reason over excerpts pasted directly into the current
+request. They do not open project files, attachments or prior conversations:
+[the directory policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy)
+bars querying or extracting information from user-generated or uploaded files.
+There is no file access grant in the workflow frontmatter. The GitHub edition
+continues to offer its separate workspace-based workflows.
+
+Regression tests check the ten shipped skills, manifest discovery, the invocation
+contracts, and the listing examples. Behavioral scenarios in
+[`tests/fixtures/claude-directory-workflow-evals.json`](../../../tests/fixtures/claude-directory-workflow-evals.json)
+are not shipped. To evaluate them, load the generated bundle in Claude Code,
+invoke each named skill with its input, and check both the answer and tool trace
+against the expectations. A static regression pass is not a behavioral or portal
+pass. A branch-only preview does not change the published version; the existing
+release process governs tagging.
 
 ## The two tags
 

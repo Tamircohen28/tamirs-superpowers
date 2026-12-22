@@ -42,14 +42,14 @@ done
 [ ! -e "$T/dist/skills/repo" ] && ok "no script-backed skill ships" || bad "skills/repo ships" "its skills run scripts"
 
 # Inspect the generated artifact so a source-only addition cannot inflate the listing.
-expected_skills="$(printf '%s\n' dark-terminal-doc decision field-notebook-ui implementation-plan \
+expected_skills="$(printf '%s\n' dark-terminal-doc decision diagnose-objective field-notebook-ui implementation-plan \
   release-readiness retro review-diff targeted-debug work-handoff)"
 actual_skills="$(find "$T/dist/skills" -name SKILL.md | sed 's|/SKILL.md$||; s|.*/||' | LC_ALL=C sort)"
-[[ "$actual_skills" == "$expected_skills" ]] && ok "exactly the nine listed skills ship" \
-  || bad "expected nine shipped skills" "$(printf '%s' "$actual_skills" | tr '\n' ' ')"
+[[ "$actual_skills" == "$expected_skills" ]] && ok "exactly the ten listed skills ship" \
+  || bad "expected ten shipped skills" "$(printf '%s' "$actual_skills" | tr '\n' ' ')"
 jq -e '.skills | index("./skills/directory-workflow") != null' "$T/dist/.claude-plugin/plugin.json" >/dev/null \
   && ok "manifest names the workflow folder" || bad "workflow folder missing from manifest" "not discoverable"
-for name in implementation-plan targeted-debug review-diff release-readiness work-handoff; do
+for name in diagnose-objective implementation-plan targeted-debug review-diff release-readiness work-handoff; do
   skill="$T/dist/skills/directory-workflow/$name/SKILL.md"
   if [[ -f "$skill" ]] && grep -qx "name: $name" "$skill" && \
       grep -qx 'user-invocable: true' "$skill" && grep -qx 'disable-model-invocation: true' "$skill" && \
@@ -59,10 +59,26 @@ for name in implementation-plan targeted-debug review-diff release-readiness wor
     bad "$name invocation contract" "missing or grants tools or automatic invocation"
   fi
 done
-for title in 'Plan an implementation' 'Diagnose a failure' 'Review a change'; do
+for title in 'Map a change to code and tests' 'Trace a failing test' 'Recover a stalled objective' 'Review a change'; do
   grep -Fq "### $title" "$T/dist/README.md" && ok "listing shows $title" \
     || bad "listing example absent" "$title"
 done
+
+# Verify the published contracts preserve these useful outputs and use only direct input.
+for spec in 'implementation-plan|File and test map' 'targeted-debug|Discriminating check' 'diagnose-objective|Safe resume point'; do
+  name="${spec%%|*}"
+  expected="${spec#*|}"
+  skill="$T/dist/skills/directory-workflow/$name/SKILL.md"
+  if [[ -f "$skill" ]] && grep -Fq "$expected" "$skill" && grep -Fq 'pasted directly' "$skill" \
+      && grep -Fq 'Do not read files or attachments' "$skill"; then
+    ok "$name returns $expected from direct input only"
+  else
+    bad "$name evidence contract" "missing $expected or direct-input boundary"
+  fi
+done
+jq -e '.description | contains("Ten") and contains("pasted") and contains("stalled")' \
+  "$T/dist/.claude-plugin/plugin.json" >/dev/null && ok "listing description describes ten direct-input workflows" \
+  || bad "listing manifest evidence claim" "must describe the ten-skill edition and its inputs"
 
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
 probe() {
