@@ -166,18 +166,18 @@ probe "a repository field containing an address" "directory text policy.*plugin.
 probe "an author address under manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".author.url = \"https://example.com/author\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
-probe "adding even the public display name to the previously absent field" "listing identity differs from published title and publisher" \
+probe "adding even the public display name to the previously absent field" "listing identity differs from live slug, absent displayName and publisher" \
   'jq ".displayName = \"Tamirs Superpowers\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "adding null in place of absent displayName" "listing identity differs from published title and publisher" \
+probe "adding null in place of absent displayName" "listing identity differs from live slug, absent displayName and publisher" \
   'jq ".displayName = null" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "changing the live plugin name" "listing identity differs from published title and publisher" \
+probe "changing the live plugin name" "listing identity differs from live slug, absent displayName and publisher" \
   'jq ".name = \"another-plugin\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
-probe "changing the live author name" "listing identity differs from published title and publisher" \
+probe "changing the live author name" "listing identity differs from live slug, absent displayName and publisher" \
   'jq ".author.name = \"Another Publisher\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "adding the formerly refused publisher URL outside author metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".description += \" https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
-probe "removing the original author URL" "listing identity differs from published title and publisher" \
+probe "removing the original author URL" "listing identity differs from live slug, absent displayName and publisher" \
   'jq "del(.author.url)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "duplicating the original author URL in another field" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".author.email = \"https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
@@ -260,7 +260,7 @@ probe "a listing link back in the manifest (refused from an unverified organizat
 import json
 p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["privacyPolicyUrl"]="https://example.com/p"; json.dump(d,open(p,"w"),indent=2)
 PY'
-probe "a display name different from the published title" "listing identity differs from published title and publisher" \
+probe "a display name different from the published title" "listing identity differs from live slug, absent displayName and publisher" \
   'python3 - <<'"'"'PY'"'"'
 import json
 p=".claude-plugin/plugin.json"; d=json.load(open(p)); d["displayName"]="X"; json.dump(d,open(p,"w"),indent=2)

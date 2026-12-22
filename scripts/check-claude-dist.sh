@@ -73,7 +73,7 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
     ok "listing identity matches published slug, absent displayName and publisher"
     note "no displayName matches the live manifest; portal approval still required"
   else
-    bad "listing identity differs from published title and publisher" "preserve slug, absent displayName and complete publisher object"
+    bad "listing identity differs from live slug, absent displayName and publisher" "preserve slug, absent displayName and complete publisher object"
   fi
   # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
   # field outside its allowed list ("Config file fields outside the allowed list accepted
