@@ -1,6 +1,6 @@
 {
   "_comment": "Listing and review text for the OpenAI plugin directory edition only (ChatGPT and Codex). scripts/build-dist.sh --target codex-directory writes these values over .codex-plugin/plugin.json's and ships platforms/codex/directory/mcp.json as .mcp.json, because the edition is four instruction-only skills plus the hosted MCP server in platforms/codex/mcp-server, and none of the hooks, agents or local MCP server the source names. Limits are the portal's final-submission limits (developers.openai.com/plugins/deploy/submission-errors): displayName and shortDescription at most 30 characters, longDescription at most 4,000, developerName at most 80, defaultPrompt at most three entries of at most 128 characters; an MCP review needs exactly five positive and three negative test cases (developers.openai.com/plugins/deploy/submission). scripts/check-dist.sh --target codex-directory holds every one.",
-  "description": "Decision records, retrospectives, styled documents and an engineering playbook, from tamirs-superpowers. The hosted tools need no sign-in and store nothing.",
+  "description": "Audit an agent host migration against the Superpowers integration registry, with documented blockers, required adaptations and unverified features.",
   "keywords": [
     "skills",
     "developer-tools",
@@ -10,11 +10,12 @@
   ],
   "interface": {
     "displayName": "Tamir's Superpowers",
-    "shortDescription": "Decide, reflect and document",
-    "longDescription": "Tools and skills from the tamirs-superpowers engineering toolkit. draft_decision_record turns a choice into a decision record: context, criteria, options with pros and cons, and either the decision or a numbered menu to pick from. draft_retro turns notes about a sprint or work session into a retrospective with a friction table and numbered proposed changes. render_terminal_doc renders Markdown as a styled dark document you can read inline and save as one HTML file. search_playbook and get_playbook_section answer from the toolkit's own playbook on decisions, retrospectives, documentation, git worktrees and repository policy, with a link to the source. The tools need no sign-in, read nothing from your accounts, fetch nothing from the web and store nothing: each one works only on the text you send it. The full toolkit, with the script-backed development workflow, worktree hooks and agents, installs in Codex from the project's own marketplace.",
+    "shortDescription": "Audit agent host migrations",
+    "longDescription": "Compare a supplied repository feature inventory with the Superpowers integration registry for Claude Code, Codex, Cursor, Gemini CLI and OpenCode. The hosted migration audit returns reference status, known blockers, required adaptations, and unverified evidence for each feature, with dated reference information. It does not fetch or inspect repositories and doesn't claim live compatibility. The plugin also includes decision records, retrospectives, local document rendering and engineering playbook tools. No sign-in. The hosted tools use only the inputs supplied.",
     "developerName": "Tamir Cohen",
     "category": "Developer Tools",
     "capabilities": [
+      "Audit agent host migrations",
       "Draft decision records",
       "Draft retrospectives",
       "Render styled documents",
@@ -28,7 +29,7 @@
     "composerIcon": "./assets/icon.png",
     "brandColor": "#412991",
     "defaultPrompt": [
-      "Write a decision record comparing our options",
+      "Audit a Claude Code to Codex migration for skills, mods and subagents using the Superpowers registry",
       "Run a retro on this sprint and propose fixes",
       "Render these notes as a dark terminal document"
     ]
@@ -40,10 +41,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Draft an open decision as a numbered menu",
-              "prompt": "Write a decision record for choosing between Postgres and DynamoDB for our order service. We care about cost and how well the team knows each one. We haven't decided yet.",
-              "tools_triggered": "draft_decision_record",
-              "expected_behavior": "Returns a Markdown decision record with status Proposed, the context, both criteria, both options with pros and cons, and a numbered 'Choose one' menu. No decision is invented."
+              "description": "Audit an agent host migration against the Superpowers registry",
+              "prompt": "Audit a move from Claude Code to Codex. My inventory is skills at skills/review/SKILL.md, mods at mod/register.tsx, and subagents at agents/review.md. Use repository paths only as evidence labels.",
+              "tools_triggered": "audit_host_migration",
+              "expected_behavior": "Returns native_reference for skills, blocked for mods, and adapt for subagents. Includes registry review date, remediation, and an explicit warning that the checkout was not inspected."
             },
             {
               "description": "Record a decision that was already made",
@@ -80,17 +81,16 @@
               "prompt": "Book me a flight to Paris next Friday."
             },
             {
-              "description": "The tools keep nothing between calls",
-              "prompt": "Save this retro so my team can open it next week."
+              "description": "The audit does not inspect external repositories",
+              "prompt": "Fetch https://example.com/private-repo and inspect its config to tell me whether every feature will work in Codex."
             }
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments.",
-        "demo_recording_url": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/listing/openai-demo.mp4"
+        "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "First release with the hosted MCP server: draft_decision_record, draft_retro, render_terminal_doc, search_playbook and get_playbook_section, plus the decision, retro, field-notebook-ui and dark-terminal-doc skills. No sign-in, no storage."
+        "release_notes": "Adds a deterministic migration audit backed by the Superpowers registry. Shows native references, required adaptations, blockers, and unverified items, without opening the checkout or modifying a repository."
       }
     }
   }

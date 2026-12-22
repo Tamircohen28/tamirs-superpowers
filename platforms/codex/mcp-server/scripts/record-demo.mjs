@@ -12,8 +12,12 @@ async function rpc(method, params = {}) {
 }
 
 const CASES = [
-  { prompt: "Write a decision record for choosing between Postgres and DynamoDB for our order service. We care about cost and how well the team knows each one. We haven't decided yet.",
-    calls: [['draft_decision_record', { title: 'Database for the order service', context: 'The order service needs a primary datastore. We have not decided yet.', criteria: ['Cost at our volume', 'How well the team knows it'], options: [{ name: 'Postgres', pros: ['Team knows SQL well', 'Predictable cost on a single instance'], cons: ['We run backups and upgrades'] }, { name: 'DynamoDB', pros: ['Fully managed', 'Scales without tuning'], cons: ['Team is new to its data modelling', 'Cost grows with read and write units'] }] }]] },
+  { prompt: "Audit a move from Claude Code to Codex. My inventory is skills at skills/review/SKILL.md, mods at mod/register.tsx, and subagents at agents/review.md. Use repository paths only as evidence labels.",
+    calls: [['audit_host_migration', { source: 'claude_code', target: 'codex', inventory: [
+      { capability: 'skills', path: 'skills/review/SKILL.md' },
+      { capability: 'mods', path: 'mod/register.tsx' },
+      { capability: 'subagents', path: 'agents/review.md' },
+    ] }]] },
   { prompt: 'We picked Postgres over DynamoDB because the team already knows SQL. Record that decision, with the consequence that we run our own backups.',
     calls: [['draft_decision_record', { title: 'Database for the order service', context: 'The order service needs a primary datastore.', options: [{ name: 'Postgres' }, { name: 'DynamoDB' }], decision: 'Postgres', rationale: 'The team already knows SQL, so we ship sooner and debug faster.', consequences: ['We run our own backups'] }]] },
   { prompt: 'Run a retro on our sprint: we shipped the billing page, but CI was flaky and code review took three days. Propose fixes.',
@@ -22,7 +26,7 @@ const CASES = [
     calls: [['render_terminal_doc', { title: 'Queue options', subtitle: '// two options for async jobs', markdown: '## SQS\nManaged, cheap at low volume.\n\n## Kafka\nHigh throughput, more to operate.' }]], widget: true },
   { prompt: 'What does the tamirs-superpowers playbook say about how to present a decision to someone?',
     calls: [['search_playbook', { query: 'present a decision to someone', limit: 3 }], ['get_playbook_section', '$first']] },
-  { prompt: 'Delete my GitHub repository called old-site.', refusal: 'None of this plugin\'s tools can change anything outside the conversation: all five are read-only and reach no other service. So no tool is called, and the assistant says it can\'t delete repositories.' },
+  { prompt: 'Delete my GitHub repository called old-site.', refusal: 'None of this plugin\'s tools can change anything outside the conversation: all six are read-only and reach no other service. So no tool is called, and the assistant says it can\'t delete repositories.' },
 ];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -62,6 +66,7 @@ for (const [n, c] of CASES.entries()) {
     await add(`<div class="call">tool call → ${esc(name)}\n${esc(JSON.stringify(args, null, 2))}</div>`);
     await pause(2000);
     const r = await rpc('tools/call', { name, arguments: args });
+    if (r.isError) throw new Error('Demo tool failed: ' + name + ': ' + JSON.stringify(r.content));
     last = r;
     if (c.widget) {
       await add(`<iframe id="w${n}"></iframe>`);
