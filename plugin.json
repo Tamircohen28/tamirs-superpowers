@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tamirs-superpowers",
+  "version": "6.6.7",
+  "description": "30 skills for planning, implementation, review, debugging and repository maintenance.",
+  "homepage": "https://github.com/Tamircohen28/tamirs-superpowers",
+  "repository": "https://github.com/Tamircohen28/tamirs-superpowers",
+  "author": {
+    "name": "Tamir Cohen",
+    "url": "https://github.com/Tamircohen28"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "hooks",
+    "developer-tools",
+    "mcp",
+    "worktree",
+    "workflow"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Tamir's Superpowers",
+        "shortDescription": "Plan, implement, review and ship code across five agent platforms",
+        "logo": "./assets/banner.png"
+      }
+    }
+  }
+}
