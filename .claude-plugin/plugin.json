@@ -1,10 +1,10 @@
 {
   "name": "tamirs-superpowers",
-  "version": "6.6.3",
+  "displayName": "Tamirs Superpowers",
+  "version": "6.6.4",
   "description": "Map changes to tests, trace failures, and recover stalled work from pasted evidence. Ten focused skills for planning, review, release readiness, handoffs, and documentation.",
   "author": {
-    "name": "Tamir Cohen",
-    "url": "https://github.com/Tamircohen28"
+    "name": "Tamir Cohen"
   },
   "keywords": [
     "skills",
