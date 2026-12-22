@@ -32,4 +32,6 @@ Find the first useful next step in a build, a failing test, or a stalled handoff
 - **Decide and reflect:** Decision turns a tradeoff into a short choice menu. Retro turns a difficult session into a written improvement proposal.
 - **Present findings:** Field Notebook UI and Dark Terminal Doc provide visual specifications in two styles; Evidence separates observations from assumptions.
 
-The development workflows analyze text you share directly and return results in the conversation. They do not open project files, take actions on your behalf, or change your workspace. See the [privacy policy](PRIVACY.md) and [license](LICENSE). For general support, [open an issue](https://github.com/Tamircohen28/tamirs-superpowers/issues). For security concerns, [report privately](https://github.com/Tamircohen28/tamirs-superpowers/security/advisories/new).
+The development workflows analyze text you share directly and return results in the conversation. They do not open project files, take actions on your behalf, or change your workspace. The included privacy policy and license explain the scope.
+
+Publisher: Tamir Cohen. For product concerns, open an issue in the Tamircohen28 tamirs-superpowers GitHub source repository. For security concerns, use its private GitHub Security Advisory channel rather than a public issue.
