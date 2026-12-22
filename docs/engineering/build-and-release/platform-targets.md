@@ -75,7 +75,7 @@ rule compared `validated_against` against `latest_known`, so it reported a gap f
 prose on this page had already closed, and it could only ever be silenced by a live run or by
 inventing a version.
 
-**OpenCode, 2026-10-31:** the target is OpenCode 2 only and moved to **2.2.5** (validated, reviewed and latest known; the support floor is 2.2.5 because it is the only release ever exercised, and 2.2.3/2.2.4 are not validated). The OpenCode 1 review history below (reviewed through 1.18.29, then 1.18.32; `validated_against` 1.18.11) is kept as a dated record only and is no longer a claim about any supported version. Live findings: [`opencode-2.2.5.md`](../roadmap/v5-research/opencode-2.2.5.md).
+**OpenCode, 2026-10-31:** the target is OpenCode 2 only and moved to **2.2.5** (validated, reviewed and latest known; the support floor is 2.2.5 because it was the only release exercised at that time, and 2.2.3/2.2.4 are not validated). The OpenCode 1 review history below (reviewed through 1.18.29, then 1.18.32; `validated_against` 1.18.11) is kept as a dated record only and is no longer a claim about any supported version. Live findings: [`opencode-2.2.5.md`](../roadmap/v5-research/opencode-2.2.5.md).
 
 **OpenCode, 2026-11-07 (#398):** validated, reviewed and latest known move to **2.2.6** after a live run of the same recipe on 2.2.6 (fresh `HOME`/XDG, no provider key) and a read of the 2.2.6 release notes; nothing in them changes the config keys, permission actions, agent format or plugin API this repo generates against. The support floor and `permissions_min` stay **2.2.5**. Details in `platform-targets.json`'s `verification_method`.
 
@@ -185,7 +185,7 @@ generated symlink mirror and `.gemini/skills/` output, neither re-exercised this
 | Cursor | Cursor's plugin docs state **no** minimum version. Rather than invent one, the floor equals the validated version. Older Cursor releases may work; they are simply untested. |
 | Codex | Earliest release this repo has claimed `AGENTS.md` + `.codex-plugin` support for |
 | Gemini CLI | Gemini CLI documents no minimum for extensions; the floor is the version the adapter was actually exercised on (0.55.1) rather than guessed |
-| OpenCode | The only release exercised live (2.2.5), and the only one where the `bash`-to-`shell` tool alias the guard relies on was observed. 2.2.3 is the first whose `@opencode/plugin` peers OpenTUI 0.8, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
+| OpenCode | The earliest live-tested release (2.2.5), which established the support floor and the `bash`-to-`shell` tool alias observation. 2.2.3 is the first whose `@opencode/plugin` peers OpenTUI 0.8, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
 
 ## Capability coverage
 

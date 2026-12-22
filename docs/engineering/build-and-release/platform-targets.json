@@ -377,7 +377,7 @@
     "opencode": {
       "platform": "opencode",
       "supported_min": "2.2.5",
-      "supported_min_source": "2.2.5 is the only release ever exercised live, and the bash-to-shell tool alias the guard relies on was observed only there. 2.2.3 is the first release whose @opencode/plugin peers @opentui/core and @opentui/solid >=0.8.0, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them.",
+      "supported_min_source": "2.2.5 is the earliest release exercised live and established the support floor; the bash-to-shell tool alias the guard relies on was observed on that release. 2.2.3 is the first release whose @opencode/plugin peers @opentui/core and @opentui/solid >=0.8.0, but 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them.",
       "validated_against": "2.6.6",
       "reviewed_through": "2.6.6",
       "latest_known": "2.6.6",
