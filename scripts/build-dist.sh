@@ -312,12 +312,10 @@ d = json.load(open(p, encoding="utf-8"))
 MANIFEST_KEEP = ("name", "displayName", "version", "description", "author",
                  "license", "keywords", "icon", "skills", "agents", "outputStyles")
 d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
-# The v6.6.3 update was refused for its original author URL. The 6.6.2
-# identity guidance also provides a supported displayName remedy. Set the
-# exact existing public listing title from the directory override and keep
-# the publisher name, not the optional URL or other address metadata.
-if isinstance(d.get("author"), dict):
-    d["author"] = {k: v for k, v in d["author"].items() if k == "name"}
+# Keep the original published author object, including its profile URL, and
+# use the exact existing public display title from the directory override.
+# The portal has refused each identity change separately; this combination
+# follows its explicit displayName remedy without changing the author.
 # The listing text: the source description and keywords name 30 skills, hooks, a
 # statusline and MCP stubs, none of which this edition ships, so the directory copy takes
 # them from platforms/claude/directory/manifest.json (passed as argv[2]).

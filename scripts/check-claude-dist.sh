@@ -67,13 +67,13 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
     jq -e --arg k "$k" '.[$k] != null and .[$k] != ""' "$M" >/dev/null 2>&1 && ok "plugin.json has $k" || bad "plugin.json lacks $k"
   done
   # The published listing is titled Tamirs Superpowers (without apostrophe).
-  # The portal rejected the old URL in 6.6.3; make the public display identity
-  # explicit, while keeping the same slug and publisher name and no URL.
-  if jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen"}' "$M" >/dev/null 2>&1; then
+  # Apply the portal's displayName remedy without changing the published
+  # author object. Portal acceptance remains separate from local checks.
+  if jq -e '.name == "tamirs-superpowers" and .displayName == "Tamirs Superpowers" and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$M" >/dev/null 2>&1; then
     ok "listing identity matches published title and publisher"
     note "explicit displayName follows the portal's identity guidance; portal approval still required"
   else
-    bad "listing identity differs from published title and publisher" "preserve slug, exact published title and publisher name"
+    bad "listing identity differs from published title and publisher" "preserve slug, exact published title and complete publisher object"
   fi
   # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
   # field outside its allowed list ("Config file fields outside the allowed list accepted
@@ -343,6 +343,7 @@ echo "--- Claude directory text policy (local preflight) ---"
 # every shipped text file. This is not Anthropic's server-side policy engine.
 if findings="$(python3 - "$DIST" <<'PYSCAN'
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -363,10 +364,26 @@ for path in sorted(root.rglob("*")):
     if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}:
         continue
     rel = path.relative_to(root).as_posix()
-    # The v6.6.3 refusal proves even the original publisher URL is held in
-    # a text-changing update. Require a URL-free directory artifact; the exact
-    # published title and publisher are validated above.
-    for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    # One owner-approved exception: the exact published author URL and no
+    # other address, in the structured author object only. Parse with duplicate
+    # key rejection, so an ambiguous manifest cannot suppress another URL.
+    if rel == ".claude-plugin/plugin.json":
+        def unique_object(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"duplicate manifest key: {key}")
+                result[key] = value
+            return result
+        try:
+            manifest = json.loads(text, object_pairs_hook=unique_object)
+            if manifest.get("author") == {"name": "Tamir Cohen", "url": "https://github.com/Tamircohen28"}:
+                del manifest["author"]["url"]
+                text = json.dumps(manifest, indent=2, ensure_ascii=False)
+        except (ValueError, AttributeError) as exc:
+            print(f"{rel}: invalid or ambiguous manifest: {exc}")
+    for n, line in enumerate(text.splitlines(), 1):
         address = re.search(r"\b(?:https?|ftp|file)://|\bwww\.|\bmailto:", line, re.I)
         if address:
             print(f"{rel}:{n}: update-only web address")
@@ -430,17 +447,17 @@ fi
 
 echo "--- Claude Code CLI ---"
 if [[ "$USE_CLAUDE" -eq 1 ]] && command -v claude >/dev/null 2>&1; then
-  if out="$(claude plugin validate --strict "$DIST/.claude-plugin/plugin.json" 2>&1)"; then
-    ok "claude plugin validate --strict passes"
+  if out="$(claude plugin validate --profile directory --strict "$DIST" 2>&1)"; then
+    ok "claude plugin validate --profile directory --strict passes"
   else
-    bad "claude plugin validate --strict failed" "$(printf '%s' "$out" | grep -E '^\s*(>|✗|x|error)' | head -3 | tr '\n' ' ')"
+    bad "claude plugin validate --profile directory --strict failed" "$(printf '%s' "$out" | grep -E '^\s*(>|✗|x|error)' | head -3 | tr '\n' ' ')"
   fi
   # The CLI's own account of what the edition runs (2.1.333+: the `Runs` list, and
   # `provides`/`runs` in --json). The file-name checks above are the offline stand-in;
   # this is the loader's answer, so a runnable piece that arrives under a name those
   # checks do not know (a hooks file the manifest names elsewhere, an inline skill
   # shell, a subagent status line, an option default) still fails here.
-  if vj="$(claude plugin validate --json "$DIST/.claude-plugin/plugin.json" 2>/dev/null)" \
+  if vj="$(claude plugin validate --profile directory --json "$DIST" 2>/dev/null)" \
       && jq -e '(.provides | type) == "object" and (.runs | type) == "object"' <<<"$vj" >/dev/null 2>&1; then
     ran="$(jq -r '[(.provides | to_entries[]
                      | select(.key | IN("modules", "hooks", "mcpServers", "lspServers", "monitors", "workflows", "bin"))

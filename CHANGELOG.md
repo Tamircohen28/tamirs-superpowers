@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.5] — 2026-12-22
+
+- **Claude directory candidate:** combine the exact published author object (including its original profile URL) with the exact public display name. Align the README title and privacy wording; preserve the ten skills and nine agents. The whole-artifact policy check permits only that exact author URL and runs the official directory profile. Portal approval remains unverified.
+
 ## [6.6.4] — 2026-12-22
 
 - **Claude directory identity repair:** declare the exact existing public display title, Tamirs Superpowers, while retaining the plugin slug and publisher name. Remove the author URL refused in 6.6.3 and require address-free output. Preserve all skills, agents, README, and icon. Portal approval remains unverified.
