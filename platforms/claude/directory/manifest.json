@@ -1,6 +1,6 @@
 {
   "_comment": "Listing metadata for the generated Claude directory edition. Describe only the shipped workflows.",
-  "description": "Turn rough specs into build plans, failing tests into diagnoses, and diffs into actionable reviews. Nine focused skills for development decisions, handoffs, release readiness, and documentation.",
+  "description": "Map changes to tests, trace failures, and recover stalled work from pasted evidence. Ten focused skills for planning, review, release readiness, handoffs, and documentation.",
   "keywords": [
     "skills",
     "agents",

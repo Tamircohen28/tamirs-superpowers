@@ -267,7 +267,7 @@ fi
 # toolkit can modify configuration or execute a multi-agent workflow.
 if [[ "$TARGET" == "claude" ]]; then
   # Stage the Claude directory workflows separately; no other target sees them.
-  for workflow in implementation-plan targeted-debug review-diff release-readiness work-handoff; do
+  for workflow in implementation-plan targeted-debug diagnose-objective review-diff release-readiness work-handoff; do
     skill="$OUT/skills/directory-workflow/$workflow"
     mkdir -p "$skill"
     cp -L "$SRC/$EDITION_DIR/workflows/$workflow/SKILL.md" "$skill/SKILL.md"
