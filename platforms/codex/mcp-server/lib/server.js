@@ -4,6 +4,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import content from './content.js';
+import { auditHostMigration } from './migration.js';
 import { escapeHtml, renderMarkdown } from './markdown.js';
 import { DOC_CSS } from './styles.js';
 import { WIDGET_HTML } from './widget.js';
@@ -128,6 +129,40 @@ const text = (t) => ({ type: 'text', text: t });
 
 export function buildServer() {
   const server = new McpServer({ name: SERVER_NAME, version: pkg.version });
+
+  const surface = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
+  const auditStatus = z.enum(['native', 'adapter', 'partial', 'unsupported', 'unverified']);
+  server.registerTool(
+    'audit_host_migration',
+    {
+      title: 'Audit an agent host migration',
+      description: 'Compare a supplied feature inventory against the Superpowers versioned integration registry. A reference audit only: report native references, adaptations, blockers and unverified evidence before moving between agent hosts. Does not open paths or fetch repositories.',
+      inputSchema: z.object({
+        source: surface.describe('Source surface ID, e.g. claude_code, codex, cursor, gemini_cli or opencode'),
+        target: surface.describe('Target surface ID. Desktop, IDE and CLI are distinct, e.g. opencode_desktop'),
+        inventory: z.array(z.object({
+          capability: surface.describe('Registry feature ID, e.g. skills, hooks, mcp, mods or subagents'),
+          path: z.string().max(240).optional().describe('Relative path label only; never resolved or read'),
+        }).strict()).max(30),
+      }).strict(),
+      outputSchema: z.object({
+        scope: z.string(), source: surface, target: surface, next_step: z.string(),
+        registry: z.object({ schema_version: z.number(), last_reviewed: z.string(), url: z.string() }),
+        results: z.array(z.object({
+          capability: surface, evidence_path: z.string().optional(),
+          source_status: auditStatus, target_status: auditStatus,
+          disposition: z.enum(['native_reference', 'adapt', 'blocked', 'unverified']),
+          action: z.string(), reference_checked_on: z.string().optional(),
+        })),
+      }),
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      const r = auditHostMigration(args);
+      const rows = r.results.map((row) => row.capability + ': ' + row.disposition + ' — ' + row.action);
+      return { content: [text([r.scope, ...rows, r.next_step, r.registry.url].join('\n'))], structuredContent: r };
+    },
+  );
 
   server.registerTool(
     'search_playbook',

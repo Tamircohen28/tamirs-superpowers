@@ -1,7 +1,8 @@
 # Tamir's Superpowers
 
-Decision records, retrospectives, styled documents and an engineering playbook, for ChatGPT
-and Codex.
+Audit a migration between agent hosts against the Superpowers integration registry. The
+ChatGPT and Codex edition also includes decision records, retrospectives, styled documents
+and the engineering playbook.
 
 This is the OpenAI plugin directory edition, built from the canonical repository by
 `scripts/build-dist.sh --target codex-directory`. It has four instruction-only skills and one
@@ -16,6 +17,9 @@ project's own marketplace (see Install). Source, issues and the full documentati
 Tools, from the hosted server at `https://tamirs-superpowers-mcp.vercel.app/mcp` (source in
 [`platforms/codex/mcp-server`](https://github.com/Tamircohen28/tamirs-superpowers/tree/master/platforms/codex/mcp-server)):
 
+- `audit_host_migration`: compare an explicit inventory with the bundled, dated integration
+  registry. It distinguishes native references from adaptations, blockers, and unverified
+  features. It does not open file paths or test your actual checkout.
 - `draft_decision_record`: a decision record with context, criteria and options, and either
   the decision or a numbered menu to pick from.
 - `draft_retro`: a retrospective with a friction table and numbered proposed changes.

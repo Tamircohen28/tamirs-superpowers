@@ -946,5 +946,654 @@
       "url": "https://github.com/Tamircohen28/tamirs-superpowers/blob/master/rules/dev/user-facing-script-standards.md"
     }
   ],
-  "terminalCss": ":root {\n  /* Backgrounds — three levels of depth */\n  --bg:       #0D0D10;   /* page background */\n  --surface:  #141418;   /* card / thead */\n  --surface2: #1C1C22;   /* section headers, elevated elements */\n\n  /* Borders */\n  --border:   #2A2A32;   /* all dividers and outlines */\n\n  /* Text */\n  --text:     #E8E8EE;   /* primary body text */\n  --muted:    #6B6B7A;   /* labels, secondary text, metadata */\n\n  /* Semantic status */\n  --yes:      #4CAF7D;   /* supported / green */\n  --no:       #E05A5A;   /* not supported / red */\n  --partial:  #D4A843;   /* partial / yellow */\n\n  /* Brand — override per document */\n  --brand-a:  #D97757;   /* warm accent (default) */\n  --brand-b:  #6E7FD9;   /* cool accent (default) */\n}\n\nbody {\n  background: var(--bg);\n  color: var(--text);\n  font-family: 'Syne', sans-serif;\n  font-size: 14px;\n  padding: 48px 24px 80px;\n}\n\n/* All content constrained to 1200px, centered */\nheader, .table-wrap, .summary-row {\n  max-width: 1200px;\n  margin: 0 auto;\n}\n\n/* Header: title left, legend/meta right */\nheader {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 32px;\n  flex-wrap: wrap;\n  margin-bottom: 56px;\n}\n\n.table-wrap {\n  overflow-x: auto;\n  border-radius: 16px;\n  border: 1px solid var(--border);\n}\n\ntable {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 14px;\n}\n\nthead tr {\n  background: var(--surface);\n  border-bottom: 1px solid var(--border);\n}\n\nth {\n  padding: 18px 20px;\n  text-align: left;\n  font-weight: 700;\n  font-size: 13px;\n  letter-spacing: 0.5px;\n  white-space: nowrap;\n}\n\nth.th-brand-a { color: var(--brand-a); }\nth.th-brand-b { color: var(--brand-b); }\nth.th-meta    { color: var(--muted); }\n\n.section-header td {\n  background: var(--surface2);\n  border-top: 1px solid var(--border);\n  border-bottom: 1px solid var(--border);\n  padding: 10px 20px;\n  font-weight: 700;\n  font-size: 11px;\n  letter-spacing: 2px;\n  text-transform: uppercase;\n  color: var(--muted);\n}\n\ntbody tr:not(.section-header) {\n  border-bottom: 1px solid var(--border);\n  transition: background 0.15s;\n}\ntbody tr:not(.section-header):hover {\n  background: rgba(255,255,255,0.025);\n}\n\ntd {\n  padding: 14px 20px;\n  vertical-align: top;\n  line-height: 1.6;\n}\n\ntd.col-label   { font-weight: 600; font-size: 13px; color: var(--text); white-space: nowrap; }\ntd.col-meta    { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }\ntd.col-brand-a { color: #EBA98C; }   /* lightened brand-a for body text */\ntd.col-brand-b { color: #A8B4F0; }   /* lightened brand-b for body text */\ntd.col-notes   { color: var(--muted); font-size: 13px; }\n\n.tag {\n  display: inline-block;\n  padding: 2px 8px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-family: 'IBM Plex Mono', monospace;\n  font-weight: 600;\n  margin-right: 4px;\n  margin-bottom: 2px;\n}\n\n/* 12-15% opacity fill, 25-30% opacity border */\n.tag-yes     { background: rgba(76,175,125,0.15);  color: var(--yes);     border: 1px solid rgba(76,175,125,0.3); }\n.tag-no      { background: rgba(224,90,90,0.12);   color: var(--no);      border: 1px solid rgba(224,90,90,0.25); }\n.tag-partial { background: rgba(212,168,67,0.12);  color: var(--partial); border: 1px solid rgba(212,168,67,0.25); }\n.tag-brand-a { background: rgba(217,119,87,0.15);  color: var(--brand-a); border: 1px solid rgba(217,119,87,0.3); }\n.tag-brand-b { background: rgba(110,127,217,0.15); color: var(--brand-b); border: 1px solid rgba(110,127,217,0.3); }\n\n.winner-badge {\n  display: inline-block;\n  font-size: 10px;\n  font-family: 'IBM Plex Mono', monospace;\n  padding: 1px 6px;\n  border-radius: 3px;\n  vertical-align: middle;\n  margin-left: 4px;\n}\n.winner-brand-a { background: rgba(217,119,87,0.2);  color: var(--brand-a); }\n.winner-brand-b { background: rgba(110,127,217,0.2); color: var(--brand-b); }\n.winner-tie     { background: rgba(255,255,255,0.08); color: var(--muted); }\n\ncode {\n  font-family: 'IBM Plex Mono', monospace;\n  font-size: 11.5px;\n  background: rgba(255,255,255,0.07);\n  padding: 1px 5px;\n  border-radius: 3px;\n  color: #C8C8D8;\n}\n\n.legend { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }\n.legend-item {\n  display: flex; align-items: center; gap: 8px;\n  font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: var(--muted);\n}\n.dot { width: 10px; height: 10px; border-radius: 50%; }\n.dot-yes     { background: var(--yes); }\n.dot-no      { background: var(--no); }\n.dot-partial { background: var(--partial); }"
+  "terminalCss": ":root {\n  /* Backgrounds — three levels of depth */\n  --bg:       #0D0D10;   /* page background */\n  --surface:  #141418;   /* card / thead */\n  --surface2: #1C1C22;   /* section headers, elevated elements */\n\n  /* Borders */\n  --border:   #2A2A32;   /* all dividers and outlines */\n\n  /* Text */\n  --text:     #E8E8EE;   /* primary body text */\n  --muted:    #6B6B7A;   /* labels, secondary text, metadata */\n\n  /* Semantic status */\n  --yes:      #4CAF7D;   /* supported / green */\n  --no:       #E05A5A;   /* not supported / red */\n  --partial:  #D4A843;   /* partial / yellow */\n\n  /* Brand — override per document */\n  --brand-a:  #D97757;   /* warm accent (default) */\n  --brand-b:  #6E7FD9;   /* cool accent (default) */\n}\n\nbody {\n  background: var(--bg);\n  color: var(--text);\n  font-family: 'Syne', sans-serif;\n  font-size: 14px;\n  padding: 48px 24px 80px;\n}\n\n/* All content constrained to 1200px, centered */\nheader, .table-wrap, .summary-row {\n  max-width: 1200px;\n  margin: 0 auto;\n}\n\n/* Header: title left, legend/meta right */\nheader {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 32px;\n  flex-wrap: wrap;\n  margin-bottom: 56px;\n}\n\n.table-wrap {\n  overflow-x: auto;\n  border-radius: 16px;\n  border: 1px solid var(--border);\n}\n\ntable {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 14px;\n}\n\nthead tr {\n  background: var(--surface);\n  border-bottom: 1px solid var(--border);\n}\n\nth {\n  padding: 18px 20px;\n  text-align: left;\n  font-weight: 700;\n  font-size: 13px;\n  letter-spacing: 0.5px;\n  white-space: nowrap;\n}\n\nth.th-brand-a { color: var(--brand-a); }\nth.th-brand-b { color: var(--brand-b); }\nth.th-meta    { color: var(--muted); }\n\n.section-header td {\n  background: var(--surface2);\n  border-top: 1px solid var(--border);\n  border-bottom: 1px solid var(--border);\n  padding: 10px 20px;\n  font-weight: 700;\n  font-size: 11px;\n  letter-spacing: 2px;\n  text-transform: uppercase;\n  color: var(--muted);\n}\n\ntbody tr:not(.section-header) {\n  border-bottom: 1px solid var(--border);\n  transition: background 0.15s;\n}\ntbody tr:not(.section-header):hover {\n  background: rgba(255,255,255,0.025);\n}\n\ntd {\n  padding: 14px 20px;\n  vertical-align: top;\n  line-height: 1.6;\n}\n\ntd.col-label   { font-weight: 600; font-size: 13px; color: var(--text); white-space: nowrap; }\ntd.col-meta    { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }\ntd.col-brand-a { color: #EBA98C; }   /* lightened brand-a for body text */\ntd.col-brand-b { color: #A8B4F0; }   /* lightened brand-b for body text */\ntd.col-notes   { color: var(--muted); font-size: 13px; }\n\n.tag {\n  display: inline-block;\n  padding: 2px 8px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-family: 'IBM Plex Mono', monospace;\n  font-weight: 600;\n  margin-right: 4px;\n  margin-bottom: 2px;\n}\n\n/* 12-15% opacity fill, 25-30% opacity border */\n.tag-yes     { background: rgba(76,175,125,0.15);  color: var(--yes);     border: 1px solid rgba(76,175,125,0.3); }\n.tag-no      { background: rgba(224,90,90,0.12);   color: var(--no);      border: 1px solid rgba(224,90,90,0.25); }\n.tag-partial { background: rgba(212,168,67,0.12);  color: var(--partial); border: 1px solid rgba(212,168,67,0.25); }\n.tag-brand-a { background: rgba(217,119,87,0.15);  color: var(--brand-a); border: 1px solid rgba(217,119,87,0.3); }\n.tag-brand-b { background: rgba(110,127,217,0.15); color: var(--brand-b); border: 1px solid rgba(110,127,217,0.3); }\n\n.winner-badge {\n  display: inline-block;\n  font-size: 10px;\n  font-family: 'IBM Plex Mono', monospace;\n  padding: 1px 6px;\n  border-radius: 3px;\n  vertical-align: middle;\n  margin-left: 4px;\n}\n.winner-brand-a { background: rgba(217,119,87,0.2);  color: var(--brand-a); }\n.winner-brand-b { background: rgba(110,127,217,0.2); color: var(--brand-b); }\n.winner-tie     { background: rgba(255,255,255,0.08); color: var(--muted); }\n\ncode {\n  font-family: 'IBM Plex Mono', monospace;\n  font-size: 11.5px;\n  background: rgba(255,255,255,0.07);\n  padding: 1px 5px;\n  border-radius: 3px;\n  color: #C8C8D8;\n}\n\n.legend { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }\n.legend-item {\n  display: flex; align-items: center; gap: 8px;\n  font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: var(--muted);\n}\n.dot { width: 10px; height: 10px; border-radius: 50%; }\n.dot-yes     { background: var(--yes); }\n.dot-no      { background: var(--no); }\n.dot-partial { background: var(--partial); }",
+  "migrationRegistry": {
+    "schema_version": 2,
+    "last_reviewed": "2026-12-09",
+    "capability_definitions": {
+      "skills": {
+        "degradation": "None possible — a target without skills is not a supported target."
+      },
+      "skill_auto_invocation": {
+        "degradation": "Document the explicit invocation form (slash command or 'use the X skill') in the install guide."
+      },
+      "subagents": {
+        "degradation": "Run the role inline in the main session, sequentially, with a narrowed scope."
+      },
+      "parallel_subagents": {
+        "degradation": "Fan out sequentially; the task graph still holds, only wall-clock time changes."
+      },
+      "agent_teams": {
+        "degradation": "Use one-shot subagents plus files under session-files/ as the message bus."
+      },
+      "hooks": {
+        "degradation": "Move the guard into the skill body as an explicit step, and into CI as a check."
+      },
+      "mcp": {
+        "degradation": "Use the equivalent CLI (gh, curl) through the shell capability."
+      },
+      "statusline": {
+        "degradation": "Purely cosmetic — omit it. Never make a skill depend on it."
+      },
+      "shell": {
+        "degradation": "Emit the commands for the user to run and wait for pasted output."
+      },
+      "git": {
+        "degradation": "Skip branch/commit/worktree workflows; skills that need them declare git as required."
+      },
+      "github_cli": {
+        "degradation": "Optional feature dependency. Fall back to printing the PR/issue body for the user to file manually."
+      },
+      "background_tasks": {
+        "degradation": "Run in the foreground with a bounded timeout."
+      },
+      "worktree_isolation": {
+        "degradation": "Single checkout, one task at a time; the orchestrator serializes writes."
+      },
+      "plugin_marketplace": {
+        "degradation": "Document a direct install path (git clone plus a local plugin/extension link)."
+      },
+      "extension_install": {
+        "degradation": "Use the platform's own install path; this is not a universal mechanism."
+      },
+      "slash_commands": {
+        "degradation": "Users invoke the skill by describing it in prose."
+      },
+      "ask_user_question": {
+        "degradation": "Ask in prose and stop for a free-text reply."
+      },
+      "artifacts": {
+        "degradation": "Write the same content to a file in the repo and tell the user the path."
+      },
+      "session_transcripts": {
+        "degradation": "Usage analytics (session-report) are unavailable; say so rather than reporting zeros."
+      },
+      "dynamic_workflows": {
+        "degradation": "Achieve the same result with sequential subagent orchestration driven by the main session."
+      },
+      "mods": {
+        "degradation": "Every feature the mod adds has a settings-hook or skill fallback that still runs (docs/engineering/architecture/mods.md, 'What it does'); nothing may depend on the mod having loaded."
+      }
+    },
+    "platforms": {
+      "claude": {
+        "surfaces": {
+          "claude_code": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "skill_auto_invocation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "parallel_subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "agent_teams": {
+                "status": "native-experimental",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "statusline": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "native",
+                "last_verified": "2026-11-05"
+              },
+              "extension_install": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "slash_commands": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "dynamic_workflows": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              }
+            }
+          },
+          "claude_desktop": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "skill_auto_invocation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "parallel_subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "agent_teams": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "statusline": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "native",
+                "last_verified": "2026-11-05"
+              },
+              "extension_install": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "slash_commands": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "dynamic_workflows": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              }
+            }
+          },
+          "claude_vscode": {
+            "support": "unverified",
+            "capabilities": {}
+          }
+        }
+      },
+      "codex": {
+        "surfaces": {
+          "codex": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "skill_auto_invocation": {
+                "status": "unknown",
+                "last_verified": "2026-12-13"
+              },
+              "subagents": {
+                "status": "partial",
+                "last_verified": "2026-12-13"
+              },
+              "parallel_subagents": {
+                "status": "partial",
+                "last_verified": "2026-12-13"
+              },
+              "agent_teams": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "statusline": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "emulated",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "native",
+                "last_verified": "2026-11-05"
+              },
+              "extension_install": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "slash_commands": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "partial",
+                "last_verified": "2026-12-13"
+              },
+              "dynamic_workflows": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              }
+            }
+          },
+          "codex_ide": {
+            "support": "unverified",
+            "capabilities": {}
+          }
+        }
+      },
+      "cursor": {
+        "surfaces": {
+          "cursor": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "skill_auto_invocation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "parallel_subagents": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "agent_teams": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "statusline": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "native",
+                "last_verified": "2026-11-05"
+              },
+              "extension_install": {
+                "status": "unknown",
+                "last_verified": "2026-11-03"
+              },
+              "slash_commands": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "dynamic_workflows": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              }
+            }
+          },
+          "cursor_cli": {
+            "support": "unverified",
+            "capabilities": {}
+          }
+        }
+      },
+      "gemini": {
+        "surfaces": {
+          "gemini_cli": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "adapter",
+                "last_verified": "2026-12-09"
+              },
+              "skill_auto_invocation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "subagents": {
+                "status": "adapter",
+                "last_verified": "2026-12-09"
+              },
+              "parallel_subagents": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "agent_teams": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "unknown",
+                "last_verified": "2026-10-17"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-10-17"
+              },
+              "statusline": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "emulated",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "extension_install": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "slash_commands": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "dynamic_workflows": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "unsupported",
+                "last_verified": "2026-12-09"
+              }
+            }
+          },
+          "gemini_code_assist": {
+            "support": "unverified",
+            "capabilities": {}
+          },
+          "antigravity_cli": {
+            "support": "unverified",
+            "capabilities": {}
+          }
+        }
+      },
+      "opencode": {
+        "surfaces": {
+          "opencode": {
+            "support": "supported",
+            "capabilities": {
+              "skills": {
+                "status": "native",
+                "last_verified": "2026-10-31"
+              },
+              "skill_auto_invocation": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "subagents": {
+                "status": "adapter",
+                "last_verified": "2026-10-31"
+              },
+              "parallel_subagents": {
+                "status": "unknown",
+                "last_verified": "2026-10-16"
+              },
+              "agent_teams": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "hooks": {
+                "status": "adapter",
+                "last_verified": "2026-10-31"
+              },
+              "mcp": {
+                "status": "native",
+                "last_verified": "2026-10-31"
+              },
+              "statusline": {
+                "status": "adapter",
+                "last_verified": "2026-10-17"
+              },
+              "shell": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "git": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "github_cli": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "background_tasks": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "worktree_isolation": {
+                "status": "partial",
+                "last_verified": "2026-12-09"
+              },
+              "plugin_marketplace": {
+                "status": "unsupported",
+                "last_verified": "2026-11-05"
+              },
+              "extension_install": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "slash_commands": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "ask_user_question": {
+                "status": "native",
+                "last_verified": "2026-12-09"
+              },
+              "artifacts": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "session_transcripts": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "dynamic_workflows": {
+                "status": "unknown",
+                "last_verified": "2026-12-09"
+              },
+              "mods": {
+                "status": "adapter",
+                "last_verified": "2026-10-17"
+              }
+            }
+          },
+          "opencode_desktop": {
+            "support": "unverified",
+            "capabilities": {}
+          }
+        }
+      }
+    }
+  }
 }

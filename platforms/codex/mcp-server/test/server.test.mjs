@@ -34,7 +34,7 @@ test('initialize advertises tools and resources', async () => {
 
 test('every tool is read-only, non-destructive and closed-world', async () => {
   const { tools } = await rpc('tools/list');
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['draft_decision_record', 'draft_retro', 'get_playbook_section', 'render_terminal_doc', 'search_playbook']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['audit_host_migration', 'draft_decision_record', 'draft_retro', 'get_playbook_section', 'render_terminal_doc', 'search_playbook']);
   for (const t of tools) {
     assert.equal(t.annotations.readOnlyHint, true, t.name);
     assert.equal(t.annotations.destructiveHint, false, t.name);
@@ -125,4 +125,15 @@ test('pure renderer keeps tables and code', () => {
   const { bodyHtml } = terminalDoc({ title: 't', markdown: '| a | b |\n|---|---|\n| 1 | 2 |\n\n```js\nx<1\n```' });
   assert.match(bodyHtml, /<table>/);
   assert.match(bodyHtml, /x&lt;1/);
+});
+
+
+test('MCP migration audit distinguishes blocked and unverified results', async () => {
+  const inventory = [{ capability: 'mods', path: 'mod/register.tsx' }, { capability: 'example_adapter' }];
+  const r = await call('audit_host_migration', { source: 'claude_code', target: 'codex', inventory });
+  assert.deepEqual(r.structuredContent.results.map((x) => x.disposition), ['blocked', 'unverified']);
+  assert.equal(r.structuredContent.results[0].evidence_path, 'mod/register.tsx');
+  const invalid = await call('audit_host_migration', { source: 'claude_code', target: 'codex',
+    inventory: [{ capability: 'hooks', path: 'https://example.com/repo' }] });
+  assert.equal(invalid.isError, true);
 });
