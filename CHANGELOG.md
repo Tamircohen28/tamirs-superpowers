@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.6.3] — 2026-12-22
+
+- **Claude directory identity repair:** preserve the exact live v6.5.3 publisher object, including its original GitHub profile URL, after the v6.6.2 listing identity refusal. The local validator prevents subsequent identity drift and still rejects other addresses. No skill, agent, README, or icon changes; directory approval remains subject to Anthropic review.
+
 ## [6.6.2] — 2026-12-22
 
 - **Claude directory listing only:** remove optional URL metadata from the generated manifest and embedded links from the listing README after the 6.6.1 update refusal. Retain publisher name, public and private support routes in plain language, icon, ten skills, nine agents and output style. Expand the local preflight to reject addresses throughout the artifact, including the listing. This is a directory-only change; the full and Codex editions retain their original metadata.

@@ -66,6 +66,14 @@ if [[ -f "$M" ]] && jq -e . "$M" >/dev/null 2>&1; then
   for k in name version description author license; do
     jq -e --arg k "$k" '.[$k] != null and .[$k] != ""' "$M" >/dev/null 2>&1 && ok "plugin.json has $k" || bad "plugin.json lacks $k"
   done
+  # Live v6.5.3 (69fb187) is the confirmed identity baseline. Do not remove its
+  # author URL, or add a displayName that was absent in that version.
+  if jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$M" >/dev/null 2>&1; then
+    ok "listing identity matches live v6.5.3"
+    note "live author URL is immutable identity metadata; portal approval still required"
+  else
+    bad "listing identity differs from live v6.5.3" "preserve name, displayName presence and complete author object"
+  fi
   # Since 2026-12-10 the directory refuses, from an unverified organization, any manifest
   # field outside its allowed list ("Config file fields outside the allowed list accepted
   # only from Verified organizations"): the fields Claude Code reads, plus categories, tags,
@@ -334,6 +342,7 @@ echo "--- Claude directory text policy (local preflight) ---"
 # every shipped text file. This is not Anthropic's server-side policy engine.
 if findings="$(python3 - "$DIST" <<'PYSCAN'
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -354,12 +363,23 @@ for path in sorted(root.rglob("*")):
     if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}:
         continue
     rel = path.relative_to(root).as_posix()
-    # The 6.6.1 update was refused even with the previously documented
-    # top-level and manifest metadata exceptions. Apply the strict address
-    # check to the whole Claude directory artifact, including the listing.
-    for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+    # The 6.6.2 identity refusal requires preserving the exact live author URL.
+    # Only permit that single occurrence in the author field, not other addresses
+    # or the same URL in a skill, README, description or other manifest field.
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    immutable_author_url = 'https://github.com/Tamircohen28'
+    preserve_author = False
+    if rel == ".claude-plugin/plugin.json":
+        try:
+            manifest = json.loads(raw)
+            preserve_author = (manifest.get("author") == {"name": "Tamir Cohen", "url": immutable_author_url}
+                               and raw.count(immutable_author_url) == 1)
+        except (ValueError, AttributeError):
+            pass
+    for n, line in enumerate(raw.splitlines(), 1):
         address = re.search(r"\b(?:https?|ftp|file)://|\bwww\.|\bmailto:", line, re.I)
-        if address:
+        identity_line = preserve_author and line.strip() == f'"url": "{immutable_author_url}"'
+        if address and not identity_line:
             print(f"{rel}:{n}: update-only web address")
         if rel == "README.md" and re.search(r"\]\(", line):
             print(f"{rel}:{n}: update-only listing link")

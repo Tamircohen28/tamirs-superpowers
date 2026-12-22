@@ -110,6 +110,19 @@ assertion about the directory's general rules. The generated artifact's
 ten skills, nine agents, visual specifications, policy content and icon
 are unchanged. The original full and Codex source metadata is retained.
 
+## Live identity constraint (6.6.2 rejection)
+
+The portal confirmed live v6.5.3 (69fb187) and refused v6.6.2 (2b25eb3)
+under its listing-identity category. The generated `author` object had lost
+the GitHub profile URL while `name` and absence of `displayName` were unchanged.
+The next candidate restores the exact live identity object; no homepage or
+repository URL returns, and the README and all workflows remain unchanged.
+The local validator pins the complete live identity and permits only its
+single metadata URL. All other address checks remain active. The previous
+address refusal may still recur: a local check cannot resolve this conflict
+in server-side policy. If it recurs, seek manual review without withdrawing
+the live listing or removing another capability.
+
 ## The two tags
 
 | Tag | Moves? | What it is |

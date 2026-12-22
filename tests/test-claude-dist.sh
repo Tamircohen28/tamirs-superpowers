@@ -97,9 +97,9 @@ else
 fi
 jq -e 'has("homepage") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
   jq -e 'has("repository") | not' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  jq -e '.author.name == "Tamir Cohen" and (.author | has("url") | not)' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
-  ok "listing manifest retains publisher without optional addresses" ||
-  bad "listing manifest address metadata" "unexpected URL field or missing publisher"
+  jq -e '.name == "tamirs-superpowers" and (has("displayName") | not) and .author == {"name":"Tamir Cohen","url":"https://github.com/Tamircohen28"}' "$T/dist/.claude-plugin/plugin.json" >/dev/null &&
+  ok "listing matches the live 6.5.3 plugin identity" ||
+  bad "listing identity" "name, displayName presence or author differs from live 6.5.3"
 
 
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
@@ -159,6 +159,15 @@ probe "a repository field containing an address" "directory text policy.*plugin.
   'jq ".repository = \"https://example.com/repo\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 probe "an author address under manifest metadata" "directory text policy.*plugin.json.*update-only web address" \
   'jq ".author.url = \"https://example.com/author\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+
+probe "removing the live author URL" "listing identity differs from live v6.5.3" \
+  'jq "del(.author.url)" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "changing the live plugin name" "listing identity differs from live v6.5.3" \
+  'jq ".name = \"another-plugin\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "changing the live author name" "listing identity differs from live v6.5.3" \
+  'jq ".author.name = \"Another Publisher\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
+probe "repeating the publisher URL outside the author field" "directory text policy.*plugin.json.*update-only web address" \
+  'jq ".description += \" https://github.com/Tamircohen28\"" .claude-plugin/plugin.json > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
 probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
   'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'

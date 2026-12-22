@@ -312,11 +312,9 @@ d = json.load(open(p, encoding="utf-8"))
 MANIFEST_KEEP = ("name", "version", "description", "author",
                  "license", "keywords", "icon", "skills", "agents", "outputStyles")
 d = {k: v for k, v in d.items() if k in MANIFEST_KEEP}
-# The 6.6.1 update was refused for the listing itself. Keep the publisher name
-# but omit optional URL metadata from this directory target. Support routes
-# remain documented in plain language; the source manifest is unchanged.
-if isinstance(d.get("author"), dict):
-    d["author"] = {k: v for k, v in d["author"].items() if k == "name"}
+# Preserve the complete live author identity. The 6.6.2 portal refusal explicitly
+# requires name, displayName and author to match live v6.5.3; the latter has an
+# author URL. Homepage and repository remain omitted; support is plain prose.
 # The listing text: the source description and keywords name 30 skills, hooks, a
 # statusline and MCP stubs, none of which this edition ships, so the directory copy takes
 # them from platforms/claude/directory/manifest.json (passed as argv[2]).
