@@ -160,6 +160,20 @@ v6.5.3, v6.6.2, v6.6.3 and v6.6.4 bundles all returned zero directory findings;
 the last three were refused by the actual portal. Therefore a clean result
 does not certify server-side identity acceptance.
 
+## Exact live identity (6.6.5 rejection)
+
+The directory refused v6.6.5 (c3703a9) for identity alone; validation and
+security passed, and no address finding was reported. This does not prove
+the scanner would accept every address if it got past the identity check.
+The published v6.5.3 manifest has no displayName, and v6.6.5's explicit display
+title thus differs from the published manifest even though it matches the
+listing. The next candidate omits displayName and pins the complete live
+author object, preserving v6.6.5's title and privacy wording, skills,
+agent files and icon. The generated bundle changes only the manifest
+version and omission of displayName. The full and Codex editions keep their
+existing metadata. This tests the exact live identity together with the
+updated prose; portal approval is not guaranteed.
+
 ## The two tags
 
 | Tag | Moves? | What it is |
