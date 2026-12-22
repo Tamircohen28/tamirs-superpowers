@@ -43,6 +43,19 @@ README and JSON manifests, for known policy findings and reports paths and line
 numbers. The negative probes reproduce the reported cases. This preflight is
 separate from strict CLI validation: a green run is not a portal decision.
 
+## Claude directory workflow expansion
+
+The next Claude directory build adds five explicit, response-only workflows:
+implementation planning, targeted debugging, diff review, release readiness,
+and work handoff. The build copies their Markdown from
+`platforms/claude/directory/workflows/` into the Claude artifact only. It leaves
+the full toolkit, the OpenAI directory edition, and their workflow behavior intact.
+The directory README leads with three concrete examples instead of a count.
+
+Regression tests check the nine shipped skills, the manifest's workflow path,
+the five invocation contracts, and the listing examples. A branch-only preview
+does not change the published version; the existing release process governs tagging.
+
 ## The two tags
 
 | Tag | Moves? | What it is |

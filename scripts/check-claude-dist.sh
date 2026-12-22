@@ -308,7 +308,9 @@ fi
 
 echo "--- skills ---"
 if [[ -f "$HERE/validate-skill-frontmatter.py" ]]; then
-  if (cd "$DIST" && python3 "$HERE/validate-skill-frontmatter.py" skills/*/*/SKILL.md >/tmp/claude-dist-skills.$$ 2>&1); then
+  # The validator resolves relative arguments against the source repository.
+  # Give it the generated paths, including names absent from the full edition.
+  if python3 "$HERE/validate-skill-frontmatter.py" "$DIST"/skills/*/*/SKILL.md >/tmp/claude-dist-skills.$$ 2>&1; then
     ok "every shipped SKILL.md passes frontmatter validation (broad allowed-tools included)"
   else
     bad "SKILL.md frontmatter validation failed" "$(grep -E 'FAIL|too broad' /tmp/claude-dist-skills.$$ | head -3 | tr '\n' ' ')"
