@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Claude Code 2.1.357 (#513):** advance validated, reviewed and latest-known host pins from 2.1.346 after reviewing 2.1.347–2.1.357 and validating 2.1.355 and 2.1.357 locally (root and guard manifests, root directory, mod 55/55 and guard 19/19). Document config-root, permission, gateway and hook changes without adopting optional attachment or app-only MCP functionality. Documentation and host pin only; no plugin version or distribution tag change.
+
 ## [6.6.7] — 2026-12-22
 
 - **ChatGPT** — Upload `*-chatgpt.zip` under Plugins → Add. It contains all 30 skills in the portable layout and omits local hooks and MCP configuration.
