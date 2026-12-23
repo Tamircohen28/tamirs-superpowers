@@ -28,6 +28,8 @@ The README's platform badge row shows **platform tool versions** directly valida
 
 ## Versions
 
+Validated **2026-12-23** — **Claude Code** `validated_against`/`reviewed_through`/`latest_known` 2.1.346 → **2.1.357** (#513; isolated npm CLI validation on 2.1.355 and 2.1.357). Root and guard manifests validate, as does the root directory; mod 55/55 and guard 19/19 on both versions. The supported minimum remains 2.1.287. No authenticated model turn or plugin release. See [host notes](../host-notes/claude-code.md) for the 2.1.347–2.1.357 changelog review.
+
 Validated **2026-12-22** for issue #496 (isolated CLI smoke, not authenticated model turns): **Codex 0.179.0** installed and enabled the local 6.6.1 plugin, preserved all 30 skills and generated hooks, and passed 98 hook-contract tests; **Gemini CLI 0.74.1** validated source and distribution, installed the extension with folder-trust consent, and passed 38 adapter and 91 hook-contract tests; **OpenCode 2.6.6** loaded its guard and all ten agents, with the external-directory approval rule intact (26 adapter checks, 179 V2 checks passed, one SDK typecheck skipped). The three latest-known and reviewed-through pins advance together, with no release-tag or adapter-schema change. The OpenCode 2.6 desktop GUI rewrite is not validated by this CLI run.
 
 
@@ -57,7 +59,7 @@ Reviewed **2026-10-06** (changelog/schema only, no live binary; `validated_again
 
 | Surface | Min supported | Validated against | Reviewed through | Latest known | Install guide |
 |----------|---------------|-------------------|------------------|--------------|---------------|
-| Claude Code | 2.1.287 | 2.1.346 | 2.1.346 | 2.1.346 | [claude-code.md](../../user/install/claude-code.md) |
+| Claude Code | 2.1.287 | 2.1.357 | 2.1.357 | 2.1.357 | [claude-code.md](../../user/install/claude-code.md) |
 | Cursor | 3.22.7 | 3.28.7 | 3.34.14 | 3.34.14 | [cursor.md](../../user/install/cursor.md) |
 | Codex | 0.40.0 | 0.179.0 | 0.179.0 | 0.179.0 | [codex.md](../../user/install/codex.md) |
 | Gemini CLI | 0.55.1 | 0.74.1 | 0.74.1 | 0.74.1 | [gemini.md](../../user/install/gemini.md) |
