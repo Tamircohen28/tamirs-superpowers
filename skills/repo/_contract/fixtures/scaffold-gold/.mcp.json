@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "example": {
+      "type": "stdio",
+      "command": "true"
+    }
+  }
+}
