@@ -4,6 +4,9 @@ How this repository ships to [Anthropic's plugin directory](https://claude.ai/di
 becoming a Claude-only repository: a generated, tagged subset of `master`, rebuilt on every
 release, that nobody edits by hand.
 
+This is the *directory* edition only. The full plugin that the marketplace installs is a
+different generated tree, on the tag `claude-full`: see [distributions](distributions.md).
+
 ## Why a separate tree at all
 
 The directory reads one plugin folder from one tracked branch or tag and runs its own checks on
