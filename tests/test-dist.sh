@@ -85,6 +85,31 @@ probe claude-full "a hook script missing from the full edition" "is not the full
 probe claude-full "an agent missing from the full edition" "is not the full plugin" 'rm agents/implementer.md'
 probe claude-full "a manifest stripped of its hooks" "is not the full plugin" \
   'python3 -c "import json;p=\".claude-plugin/plugin.json\";d=json.load(open(p));d.pop(\"hooks\");json.dump(d,open(p,\"w\"))"'
+probe claude-full "a hook field the Claude app may refuse (onFailure)" "may refuse" \
+  'python3 -c "import json;p=\"hooks/hooks.json\";d=json.load(open(p));d[\"hooks\"][\"PreToolUse\"][0][\"hooks\"][0][\"onFailure\"]=\"block\";json.dump(d,open(p,\"w\"))"'
+probe claude-full "a guard that no longer fails closed" "does not fail closed" \
+  'python3 -c "import json;p=\"hooks/hooks.json\";d=json.load(open(p))
+for g in d[\"hooks\"][\"PreToolUse\"]:
+  for h in g[\"hooks\"]: h[\"command\"]=h[\"command\"].split(\"; rc=\")[0]
+json.dump(d,open(p,\"w\"))"'
+# Run the shipped guard commands: exit 0 passes, 2 blocks, and a missing or crashing guard blocks.
+guards="$(python3 - "$T/claude-full/hooks/hooks.json" <<'PY'
+import json, subprocess, sys, tempfile, os
+cmds = {h["command"] for g in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in g["hooks"] if "rc=$?" in h["command"]}
+bad = [] if len(cmds) >= 4 else ["only %d fail-closed guards" % len(cmds)]
+for c in cmds:
+    rel = "hooks/" + c.split("/hooks/")[1].split("; ")[0].strip('"')
+    for code, want in ((0, 0), (2, 2), (1, 2), (None, 2)):
+        with tempfile.TemporaryDirectory(prefix="a b") as root:
+            os.mkdir(root + "/hooks")
+            if code is not None:
+                open(os.path.join(root, rel), "w").write("import sys; sys.exit(%d)" % code if rel.endswith(".py") else "exit %d" % code)
+            got = subprocess.run(["sh", "-c", c], env=dict(os.environ, CLAUDE_PLUGIN_ROOT=root), stdin=subprocess.DEVNULL, capture_output=True).returncode
+        if got != want: bad.append("%s: guard exit %s gives %s, want %s" % (rel, code, got, want))
+print("; ".join(bad))
+PY
+)"
+[[ -z "$guards" ]] && ok "claude-full: each guard command passes 0, blocks on 2, and blocks when the guard crashes or is missing" || bad "claude-full: a guard command does not fail closed" "$guards"
 # The marketplace must install that edition, never the repository root: the root holds
 # plugins/guard's manifest below its own, which is the shape the Claude app skips.
 src_ref="$(jq -r '.plugins[] | select(.name=="tamirs-superpowers") | .source | if type=="object" then .ref else . end' "$ROOT/.claude-plugin/marketplace.json")"

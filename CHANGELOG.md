@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.7.2] — 2026-12-30
+
+- **Claude app import:** the full Claude edition (tag `claude-full`) no longer uses the hook field `onFailure`. The app refuses a plugin whose hooks have a field its approval screen cannot display, and that field is newer than the ones seen to pass. The core-safety guards still block when they cannot start or crash, now through their command. If a guard times out, the action goes ahead in this edition. Other editions are unchanged.
+
 ## [6.7.1] — 2026-12-30
 
 - **Claude install:** the marketplace now installs a generated full edition (tag `claude-full`) instead of the repository root. The root holds a second plugin manifest (`plugins/guard`) and scaffold fixtures with more, a layout the Claude app's GitHub import has been reported to skip while the CLI accepts it. The new edition has every skill, agent, hook, the mod, the output style and the GitHub MCP server, and one manifest. It is separate from the smaller edition in Anthropic's directory, which is unchanged.
