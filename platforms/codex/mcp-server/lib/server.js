@@ -12,6 +12,9 @@ import pkg from '../package.json' with { type: 'json' };
 
 export const SERVER_NAME = 'tamirs-superpowers';
 export const WIDGET_URI = 'ui://widget/terminal-doc.html';
+// Same answer for every caller and changed only by a deploy, so 2026-07-28 clients may
+// cache it. Older clients never see these fields.
+const CACHE = { ttlMs: 300_000, cacheScope: 'public' };
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
 // ---------- search_playbook / get_playbook_section ----------
@@ -128,7 +131,13 @@ export function terminalDoc({ title, subtitle, markdown }) {
 const text = (t) => ({ type: 'text', text: t });
 
 export function buildServer() {
-  const server = new McpServer({ name: SERVER_NAME, version: pkg.version });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: pkg.version },
+    {
+      capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
+      cacheHints: { 'tools/list': CACHE, 'resources/list': CACHE, 'resources/read': CACHE },
+    },
+  );
 
   const surface = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
   const auditStatus = z.enum(['native', 'adapter', 'partial', 'emulated', 'unsupported', 'unverified']);

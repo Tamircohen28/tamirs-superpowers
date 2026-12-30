@@ -34,14 +34,15 @@ if [[ "$LANG" == "ts" ]]; then
   "name": "$PROJECT",
   "version": "1.0.0",
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.22.0"
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "typescript": "^5.3.0",
@@ -71,7 +72,7 @@ TSCJSON
   cat > "$PROJECT/README.md" <<README
 # $PROJECT MCP Server
 
-An MCP server that exposes $PROJECT as Claude tools.
+An MCP server that exposes $PROJECT as tools for any MCP client.
 
 ## Required environment variables
 
@@ -95,19 +96,14 @@ $ACCESS_VAR=your-token node dist/index.js
 ## Test with MCP Inspector
 
 \`\`\`bash
-npx @modelcontextprotocol/inspector@2.12.0 dist/index.js
+npx @modelcontextprotocol/inspector@2.21.0 dist/index.js
 \`\`\`
 README
 
   cat > "$PROJECT/src/index.ts" <<'TSEOF'
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
-
-const server = new McpServer({
-  name: "PROJECT_NAME",
-  version: "1.0.0",
-});
 
 // TODO: Replace with real API base URL
 const API_BASE = ""; // TODO: set the API base URL (scheme and host)
@@ -122,88 +118,96 @@ function accessValue(): string {
   return token;
 }
 
-// --- List tool: replace with real implementation ---
-server.registerTool(
-  "PREFIX_list_items",
-  {
-    description:
-      "Returns a paginated list of items. Supply cursor from a previous response to fetch the next page.",
-    inputSchema: {
-      limit: z
-        .number()
-        .int()
-        .min(1)
-        .max(100)
-        .default(20)
-        .describe("Max items to return (1–100). Default 20."),
-      cursor: z
-        .string()
-        .optional()
-        .describe("Pagination cursor from a previous response."),
+// One factory serves every client: serveStdio and createMcpHandler build a fresh server
+// from it, so keep state that must outlive a request outside the server object.
+function buildServer(): McpServer {
+  const server = new McpServer({ name: "PROJECT_NAME", version: "1.0.0" });
+
+  // --- List tool: replace with real implementation ---
+  server.registerTool(
+    "PREFIX_list_items",
+    {
+      description:
+        "Returns a paginated list of items. Supply cursor from a previous response to fetch the next page.",
+      inputSchema: z.object({
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(100)
+          .default(20)
+          .describe("Max items to return (1–100). Default 20."),
+        cursor: z
+          .string()
+          .optional()
+          .describe("Pagination cursor from a previous response."),
+      }),
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  },
-  async ({ limit, cursor }) => {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (cursor) params.set("cursor", cursor);
+    async ({ limit, cursor }) => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (cursor) params.set("cursor", cursor);
 
-    const res = await fetch(`${API_BASE}/items?${params}`, {
-      headers: { Authorization: `Bearer ${accessValue()}` },
-    });
+      const res = await fetch(`${API_BASE}/items?${params}`, {
+        headers: { Authorization: `Bearer ${accessValue()}` },
+      });
 
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(
-        `PROJECT_NAME API error ${res.status}: ${body.slice(0, 200)}. ` +
-          `Check the ${ACCESS_ENV} env var and verify permissions.`
-      );
+      if (!res.ok) {
+        const body = await res.text();
+        throw new Error(
+          `PROJECT_NAME API error ${res.status}: ${body.slice(0, 200)}. ` +
+            `Check the ${ACCESS_ENV} env var and verify permissions.`
+        );
+      }
+
+      const data = (await res.json()) as { items: unknown[]; next_cursor?: string };
+      return {
+        content: [{ type: "text", text: JSON.stringify(data.items, null, 2) }],
+        structuredContent: {
+          items: data.items,
+          next_cursor: data.next_cursor ?? null,
+        },
+      };
     }
+  );
 
-    const data = (await res.json()) as { items: unknown[]; next_cursor?: string };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data.items, null, 2) }],
-      structuredContent: {
-        items: data.items,
-        next_cursor: data.next_cursor ?? null,
-      },
-    };
-  }
-);
-
-// --- Get-by-ID tool: replace with real implementation ---
-server.registerTool(
-  "PREFIX_get_item",
-  {
-    description: "Returns a single item by ID.",
-    inputSchema: {
-      id: z.string().describe("The item ID to retrieve."),
+  // --- Get-by-ID tool: replace with real implementation ---
+  server.registerTool(
+    "PREFIX_get_item",
+    {
+      description: "Returns a single item by ID.",
+      inputSchema: z.object({
+        id: z.string().describe("The item ID to retrieve."),
+      }),
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  },
-  async ({ id }) => {
-    const res = await fetch(`${API_BASE}/items/${encodeURIComponent(id)}`, {
-      headers: { Authorization: `Bearer ${accessValue()}` },
-    });
+    async ({ id }) => {
+      const res = await fetch(`${API_BASE}/items/${encodeURIComponent(id)}`, {
+        headers: { Authorization: `Bearer ${accessValue()}` },
+      });
 
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(
-        `PROJECT_NAME API error ${res.status}: ${body.slice(0, 200)}. ` +
-          `Verify item ID '${id}' exists and check ${ACCESS_ENV}.`
-      );
+      if (!res.ok) {
+        const body = await res.text();
+        throw new Error(
+          `PROJECT_NAME API error ${res.status}: ${body.slice(0, 200)}. ` +
+            `Verify item ID '${id}' exists and check ${ACCESS_ENV}.`
+        );
+      }
+
+      const item = await res.json();
+      return {
+        content: [{ type: "text", text: JSON.stringify(item, null, 2) }],
+        structuredContent: { item },
+      };
     }
+  );
 
-    const item = await res.json();
-    return {
-      content: [{ type: "text", text: JSON.stringify(item, null, 2) }],
-      structuredContent: { item },
-    };
-  }
-);
+  return server;
+}
 
-// Start server
-const transport = new StdioServerTransport();
-await server.connect(transport);
+// Answers 2026-07-28 clients and older (initialize) clients on the same pipe.
+// StdioServerTransport + server.connect() would serve only the older ones.
+serveStdio(buildServer);
 TSEOF
 
   # Replace placeholders
@@ -223,7 +227,7 @@ TSEOF
   echo "Next steps:"
   echo "  1. Replace API_BASE and implement real tools in src/index.ts"
   echo "  2. Run: cd $PROJECT && npm install --ignore-scripts && npm run build"
-  echo "  3. Test: npx @modelcontextprotocol/inspector@2.12.0 dist/index.js"
+  echo "  3. Test: npx @modelcontextprotocol/inspector@2.21.0 dist/index.js"
 
 elif [[ "$LANG" == "py" ]]; then
   # --- Python skeleton ---
@@ -308,7 +312,7 @@ if __name__ == "__main__":
 PYEOF
 
   cat > "$PROJECT/requirements.txt" <<REQS
-fastmcp>=2.0.0
+fastmcp>=4.0.0,<5
 pydantic>=2.0.0
 httpx>=0.27.0
 REQS
@@ -316,7 +320,7 @@ REQS
   cat > "$PROJECT/README.md" <<README
 # $PROJECT MCP Server
 
-An MCP server that exposes $PROJECT as Claude tools.
+An MCP server that exposes $PROJECT as tools for any MCP client.
 
 ## Required environment variables
 
@@ -340,7 +344,7 @@ $ACCESS_VAR=your-token python server.py
 ## Test with MCP Inspector
 
 \`\`\`bash
-fastmcp dev server.py
+fastmcp dev inspector server.py
 \`\`\`
 README
 
@@ -348,7 +352,7 @@ README
   echo "Next steps:"
   echo "  1. Replace API_BASE and implement real tools in server.py"
   echo "  2. Run: cd $PROJECT && pip install --only-binary=:all: -r requirements.txt"
-  echo "  3. Test: fastmcp dev server.py"
+  echo "  3. Test: fastmcp dev inspector server.py"
 
 else
   echo "Unknown language: $LANG (use 'ts' or 'py')" >&2

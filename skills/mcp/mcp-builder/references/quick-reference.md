@@ -6,11 +6,12 @@ Loaded on demand during Phase 1 and Phase 3. This is a condensed cheatsheet — 
 
 | Resource | URL |
 |----------|-----|
-| MCP spec (Markdown) | https://modelcontextprotocol.io/specification/draft.md |
+| MCP spec, current revision | https://modelcontextprotocol.io/specification/2026-07-28/changelog.md |
+| TS SDK v2: serving 2026-07-28 | https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/migration/support-2026-07-28.md |
 | TS SDK README | https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md |
 | Python SDK README | https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md |
 | FastMCP docs | https://gofastmcp.com/getting-started/welcome |
-| MCP Inspector | npx @modelcontextprotocol/inspector@2.12.0 |
+| MCP Inspector | npx @modelcontextprotocol/inspector@2.21.0 |
 
 ---
 
