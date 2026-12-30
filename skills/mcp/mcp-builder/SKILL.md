@@ -27,7 +27,7 @@ metadata:
     category: mcp
     role: implementer
     validation-tier: 1
-    updated-date: '2026-08-19'
+    updated-date: '2026-12-30'
     capabilities:
       required:
         - skills
@@ -41,7 +41,7 @@ metadata:
       - developer-tools
       - portable
   capability: mcp-development
-  updated-date: '2026-08-19'
+  updated-date: '2026-12-30'
 ---
 
 # MCP Server Development Guide
@@ -102,11 +102,30 @@ Skip invocation only when the server has **zero** list, search, or bulk-read ope
 | Criterion | TypeScript | Python |
 |---|---|---|
 | Recommended default | Yes | If team is Python-only |
-| SDK maturity | High (first-party) | High (FastMCP) |
-| Remote HTTP servers | `@modelcontextprotocol/sdk` | FastMCP |
-| Local stdio servers | Same SDK | Same SDK |
+| SDK | `@modelcontextprotocol/server` v2 (first-party) | FastMCP 4 |
+| Remote HTTP servers | `createMcpHandler` | `mcp.run(transport="http")` |
+| Local stdio servers | `serveStdio` | `mcp.run()` |
 | Type safety | Static (Zod + tsc) | Pydantic v2 |
 | Compilation check | `npm run build` | `python -m py_compile` |
+
+## Protocol revision
+
+Target **2026-07-28** and keep older clients working. That revision drops the `initialize`
+handshake and protocol sessions: each request is self-contained, so any instance can answer it.
+Hosts moved at different times, so a new server answers both eras until every host it targets
+has been *tested* on the new one.
+
+- **The SDK version alone does not do it.** A TypeScript v2 server that still calls
+  `server.connect(new StdioServerTransport())` serves older clients only. Use `serveStdio` or
+  `createMcpHandler`; entry points for both languages are in `references/tool-templates.md`.
+- **Keep no state per connection.** Return an explicit handle and take it back as a tool argument.
+- **Do not build on roots, sampling, logging or HTTP+SSE** — all deprecated. Take paths as
+  arguments, log to stderr, use Streamable HTTP.
+- **Slow job (minutes)?** Return a job ID from one tool and read it with another; that works on
+  every host. The Tasks extension (`io.modelcontextprotocol/tasks`) and MCP Apps UI need host
+  support: add them only for a host verified to have it, and keep the plain-tool path.
+- **Wrapping a service that already has a maintained MCP server?** Check first; register that one
+  instead of building another.
 
 ---
 
@@ -123,8 +142,7 @@ Read("<skill-dir>/references/quick-reference.md")   # $CLAUDE_SKILL_DIR on Claud
 Then fetch authoritative SDK docs with WebFetch:
 
 ```
-WebFetch("https://modelcontextprotocol.io/specification/draft.md")
-WebFetch("https://modelcontextprotocol.io/docs/concepts/tools.md")
+WebFetch("https://modelcontextprotocol.io/specification/2026-07-28/changelog.md")
 ```
 
 **TypeScript SDK:**
@@ -193,7 +211,7 @@ its scripts or a build, stop and say which.
 ```bash
 mkdir my-mcp-server && cd my-mcp-server
 npm init -y
-npm install --ignore-scripts @modelcontextprotocol/sdk zod
+npm install --ignore-scripts @modelcontextprotocol/server zod
 npm install --ignore-scripts -D typescript @types/node ts-node
 ./node_modules/.bin/tsc --init --target ES2022 --module NodeNext --moduleResolution NodeNext --outDir dist --rootDir src --strict
 mkdir src
@@ -204,7 +222,7 @@ mkdir src
 ```bash
 mkdir my-mcp-server && cd my-mcp-server
 python -m venv .venv && source .venv/bin/activate
-pip install --only-binary=:all: fastmcp pydantic httpx
+pip install --only-binary=:all: 'fastmcp>=4,<5' pydantic httpx
 ```
 
 ---
@@ -242,17 +260,26 @@ Start each tool from the TypeScript (`McpServer.registerTool` + Zod) or Python (
 ```bash
 # TypeScript
 npm run build          # must pass with zero errors
-npx @modelcontextprotocol/inspector@2.12.0 dist/index.js
+npx @modelcontextprotocol/inspector@2.21.0 dist/index.js
 
 # Python
 python -m py_compile my_server.py
-fastmcp dev my_server.py   # opens Inspector UI (fetches and runs the Inspector)
+fastmcp dev inspector my_server.py   # opens Inspector UI (fetches and runs the Inspector)
 ```
 
 Test each tool in the MCP Inspector before declaring done. The Inspector is host-neutral — it speaks the protocol directly, so a server that passes there works for every client. Check:
 - `list_*` tools return `next_cursor` when truncated
 - Error messages include the HTTP status, response body snippet, and a suggested fix
 - Tool descriptions are concise (under 120 chars for the summary line)
+
+Then check both protocol eras on the built server. Each command must print a `result`, not an `error`:
+
+```bash
+discover='{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}'
+initialize='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}'
+(echo "$discover"; sleep 2) | node dist/index.js     # 2026-07-28; Python: python my_server.py
+(echo "$initialize"; sleep 2) | node dist/index.js   # older clients
+```
 
 ### 4.1 Pagination audit (mcp-pagination)
 
@@ -378,15 +405,16 @@ over declarations.
 6. **Compilation must pass before shipping.** `npm run build` (TypeScript) or `python -m py_compile` (Python) must exit 0.
 7. **Tool descriptions must state what the tool returns**, not just what it does. Bad: "Gets issues." Good: "Returns a paginated list of open GitHub issues with title, labels, and assignee."
 8. **Phase 4 pagination audit must pass** before marking the server done.
-9. **Never assume a host.** The server implementation must not branch on which client is
+9. **Serve both protocol eras.** `server/discover` and `initialize` must both answer (Phase 4) before you call the server done; drop the older one only when the user says so.
+10. **Never assume a host.** The server implementation must not branch on which client is
    calling it. Host differences belong in Phase 6 config generation only.
-10. **Never emit a client config for a target whose `mcp` capability is `unsupported` or
+11. **Never emit a client config for a target whose `mcp` capability is `unsupported` or
    `unknown`** in `core/capabilities/platforms.json`. Report the gap instead.
-11. **Every generated config must be validated** by a parse check and a server-start check
+12. **Every generated config must be validated** by a parse check and a server-start check
    before you claim the target works.
-12. **Installs default to `--ignore-scripts` / `--only-binary=:all:`**, and a client config
+13. **Installs default to `--ignore-scripts` / `--only-binary=:all:`**, and a client config
    outside the project directory is written only when the user asks for it.
-13. **The server's README and docs follow `rules/dev/documentation-standards.md`.** Every
+14. **The server's README and docs follow `rules/dev/documentation-standards.md`.** Every
    human-facing doc ends with the canonical footer (`bash scripts/check-doc-standards.sh --fix`
    when the repo ships it), every diagram is a Mermaid block opening with the canonical init
    line from `config/docs/mermaid-init.txt` — never box-drawing.

@@ -139,3 +139,65 @@ test('MCP migration audit distinguishes blocked, unverified and emulated results
     inventory: [{ capability: 'hooks', path: 'https://example.com/repo' }] });
   assert.equal(invalid.isError, true);
 });
+
+// ---------- protocol revision 2026-07-28 ----------
+
+const MODERN = '2026-07-28';
+async function modern(method, params = {}, { version = MODERN, headers = {} } = {}) {
+  const name = params.name ?? params.uri;
+  const r = await fetch(`${url}/mcp`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',
+      'MCP-Protocol-Version': version, 'Mcp-Method': method, ...(name ? { 'Mcp-Name': name } : {}), ...headers,
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params: { ...params, _meta: {
+      'io.modelcontextprotocol/protocolVersion': version,
+      'io.modelcontextprotocol/clientCapabilities': {},
+      'io.modelcontextprotocol/clientInfo': { name: 'test', version: '0' },
+    } } }),
+  });
+  assert.equal(r.headers.get('mcp-session-id'), null);
+  return { status: r.status, type: r.headers.get('content-type'), body: await r.json() };
+}
+
+test('2026-07-28: server/discover works with no initialize', async () => {
+  const { status, body } = await modern('server/discover');
+  assert.equal(status, 200, JSON.stringify(body));
+  assert.ok(body.result.supportedVersions.includes(MODERN));
+  assert.equal(body.result.resultType, 'complete');
+  assert.equal(body.result.capabilities.tools.listChanged, false);
+});
+
+test('2026-07-28: tools/list is cacheable and lists what older clients see', async () => {
+  const { body } = await modern('tools/list');
+  assert.equal(body.result.resultType, 'complete');
+  assert.equal(body.result.ttlMs, 300_000);
+  assert.equal(body.result.cacheScope, 'public');
+  const old = await rpc('tools/list');
+  assert.deepEqual(body.result.tools, old.tools);
+  assert.equal(old.ttlMs, undefined);
+});
+
+test('2026-07-28: a tool call and the widget read are plain JSON', async () => {
+  const c = await modern('tools/call', { name: 'draft_retro', arguments: { went_well: ['shipped'] } });
+  assert.equal(c.status, 200, JSON.stringify(c.body));
+  assert.match(c.type, /^application\/json/);
+  assert.equal(c.body.result.structuredContent.actionCount, 0);
+  const w = await modern('resources/read', { uri: 'ui://widget/terminal-doc.html' });
+  assert.equal(w.body.result.contents[0].mimeType, 'text/html;profile=mcp-app');
+});
+
+test('2026-07-28: an unknown revision and a header that contradicts the body are refused', async () => {
+  const v = await modern('tools/list', {}, { version: '2099-01-01' });
+  assert.equal(v.body.error.code, -32022);
+  assert.ok(v.body.error.data.supported.includes(MODERN));
+  const h = await modern('tools/list', {}, { headers: { 'Mcp-Method': 'tools/call' } });
+  assert.equal(h.status, 400);
+  assert.equal(h.body.error.code, -32020);
+});
+
+test('2026-07-28: subscriptions/listen is refused instead of holding a function open', async () => {
+  const { body } = await modern('subscriptions/listen', { notifications: { toolsListChanged: true } });
+  assert.ok(body.error, JSON.stringify(body));
+});
