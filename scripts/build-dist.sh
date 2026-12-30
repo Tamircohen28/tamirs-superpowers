@@ -27,7 +27,7 @@
 #   broken on master); a link to a file outside the target's allowed set (another
 #   host's docs, the changelog, docs/engineering/) is left out and listed.
 #
-# Usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins>
+# Usage: build-dist.sh <out-dir> --target <claude|claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins>
 #                      [--source <repo-root>] [--force] [--quiet]
 #   <out-dir> must not exist, or be empty, unless --force (then it is emptied).
 #   --list-targets prints the target names and exits.
@@ -40,12 +40,12 @@ while [[ $# -gt 0 ]]; do
     --source) SRC="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --quiet) QUIET=1; shift ;;
-    --list-targets) echo "claude codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins"; exit 0 ;;
+    --list-targets) echo "claude claude-full codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins"; exit 0 ;;
     -h|--help) sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//; $d'; exit 0 ;;
     *) if [[ -z "$OUT" ]]; then OUT="$1"; shift; else echo "unexpected argument: $1" >&2; exit 2; fi ;;
   esac
 done
-usage() { echo "usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
+usage() { echo "usage: build-dist.sh <out-dir> --target <claude|claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
 [[ -n "$OUT" && -n "$TARGET" ]] || usage
 
 SRC="${SRC:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -112,6 +112,35 @@ case "$TARGET" in
     # 6.5.2: research-agent tells Claude to search and fetch from the web, which the
     # directory holds for a person's review (see the rewrites after the frontmatter step).
     PRUNE_PATHS+=(agents/research-agent.md core/roles/research-agent.md)
+    ;;
+  claude-full)
+    # The full Claude plugin, the edition .claude-plugin/marketplace.json installs. The
+    # Claude app (claude.ai, Desktop, Cowork) imports a marketplace with a stricter reader
+    # than the CLI: given a plugin folder that also holds ANOTHER plugin's
+    # .claude-plugin/plugin.json below its root, it skips the plugin with "plugin.json must
+    # be at .claude-plugin/plugin.json at the plugin root; found nested: ..."
+    # (career-ops-hq/career-ops#6387, a valid root manifest with one nested below it). This
+    # repository's root holds plugins/guard and the scaffold fixtures, so an account that
+    # added the marketplace got the guard and not the core plugin, while `claude plugin
+    # install` of the same commit worked. Here everything Claude runs ships, and nothing
+    # else: no second plugin manifest, no symlink, no other host's adapter, no tests.
+    # Unlike `claude` (the directory's prose-only edition) nothing is rewritten.
+    ROOTS=(.claude-plugin/plugin.json .mcp.json listing/icon.png hooks mod agents output-styles
+      platforms/claude/setup.conf platforms/claude/capture.conf platforms/claude/settings.d
+      platforms/codex/setup.conf platforms/codex/capture.conf
+      platforms/cursor/setup.conf platforms/cursor/capture.conf platforms/cursor/templates
+      platforms/gemini/setup.conf platforms/gemini/capture.conf platforms/gemini/templates
+      platforms/opencode/setup.conf platforms/opencode/capture.conf platforms/opencode/templates
+      "${COMMON_ROOTS[@]}")
+    # skill-creator runs eval-viewer/, and repo-scaffold copies from the two gold banners, so
+    # this edition keeps what the other subsets prune by folder name. A gold tree that is
+    # itself a plugin stays out (its manifest is the nested one the app refuses), except the
+    # banner file.
+    PRUNE_DIRS=(evals __pycache__ .pytest_cache node_modules)
+    PRUNE_PATHS=(docs/engineering docs/changelog scripts/ci mod/mods.test.tsx hooks/REVIEW.md)
+    while IFS= read -r nested; do PRUNE_PATHS+=("${nested#"$SRC"/}"); done < <(
+      find "$SRC/skills" -path '*/fixtures/*' -name '.claude-plugin' -type d -print \
+        | sed -E 's|(/fixtures/[^/]+)/.*|\1|' | sort -u)
     ;;
   codex-directory)
     # OpenAI's plugin directory (ChatGPT and Codex): four skills plus the hosted MCP server
@@ -500,6 +529,12 @@ fi
 if [[ "$TARGET" == "agent-plugins" && -d "$OUT/platforms/agent-plugins" ]]; then
   mv "$OUT/platforms/agent-plugins/plugin.json" "$OUT/plugin.json"
   mv "$OUT/platforms/agent-plugins/mcp.json" "$OUT/mcp.json"
+fi
+
+# The one file repo-scaffold reads out of a plugin-shaped gold tree.
+if [[ "$TARGET" == "claude-full" ]]; then
+  banner="skills/repo/_contract/fixtures/scaffold-plugin-gold/assets/banner.svg"
+  if [[ -f "$SRC/$banner" ]]; then mkdir -p "$OUT/$(dirname "$banner")"; cp -L "$SRC/$banner" "$OUT/$banner"; fi
 fi
 
 # Gemini reads only <extension>/hooks/hooks.json: the generated file and the policies.

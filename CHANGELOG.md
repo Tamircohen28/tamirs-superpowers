@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.7.1] — 2026-12-30
+
+- **Claude install:** the marketplace now installs a generated full edition (tag `claude-full`) instead of the repository root. The root holds a second plugin manifest (`plugins/guard`) and scaffold fixtures with more, a layout the Claude app's GitHub import has been reported to skip while the CLI accepts it. The new edition has every skill, agent, hook, the mod, the output style and the GitHub MCP server, and one manifest. It is separate from the smaller edition in Anthropic's directory, which is unchanged.
+- **Upload plugin:** each release also attaches `*-claude-full.zip` for **Customize → Plugins → Add → Upload plugin** in the Claude app.
+- **CI:** `check-dist.sh --target claude-full` fails a build that has a second manifest, a symlink, a top-level `bin/`, or a missing hook, agent or script.
+
 ## [6.7.0] — 2026-12-30
 
 - **Hosted MCP server:** `/mcp` now answers protocol revision 2026-07-28 (`server/discover`, self-contained requests, cacheable lists) as well as the older `initialize` clients. It already used the v2 SDK, but its entry point refused 2026-07-28 requests. Tools and their results are unchanged, and older clients still get plain JSON. It no longer advertises list-change notifications, which it never sent.

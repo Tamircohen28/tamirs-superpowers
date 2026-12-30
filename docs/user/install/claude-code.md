@@ -63,9 +63,14 @@ forms above stay the ones to use when you want `/plugin update` to follow releas
 Every form refuses a host older than **2.1.287**: the manifest declares that floor in
 `engines["claude-code"]` (honoured since 2.1.323).
 
-**From Anthropic's directory** (claude.ai → Directory → tamirs-superpowers): the listing is
-the Claude-only distribution the repository builds on every release; it reaches your Claude
-Code sessions through account sync and updates on its own.
+**From the Claude app:** a marketplace added there reaches your Claude Code sessions through
+account sync. Steps: [Claude Desktop](claude-desktop.md#install).
+
+**From Anthropic's directory** (claude.ai → Directory → tamirs-superpowers): this is **not the
+full plugin**. The directory refuses hooks, mods, local MCP servers and scripts from
+unverified publishers, so the listing carries only the instruction-only skills, the agents
+and the output style. Use one of the forms above for everything. If you installed the
+directory listing first, remove it, so the two do not load the same agents twice.
 
 Either form, the marketplace source differs between the two (`--marketplace` above, the `@`
 suffix in the two-step forms) — using the wrong one is the most common install error.

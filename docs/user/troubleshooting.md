@@ -23,6 +23,25 @@ readable only on Claude Code.
 
 ## Install and updates
 
+### The Claude app says "Marketplace sync failed", or only the Guard plugin appears
+
+**Cause:** before 6.7.1 the marketplace pointed at the repository root, which holds a second
+plugin manifest. The Claude app's import is stricter than the CLI's and has been reported to
+skip a plugin with that layout.
+
+**Fix:** update the marketplace in **Customize → Plugins**, or remove and add
+`Tamircohen28/tamirs-superpowers` again. If it still fails, upload the release's
+`*-claude-full.zip` ([steps](install/claude-desktop.md#install)). The app hides the real reason;
+on a Mac it is in `~/Library/Logs/Claude/claude.ai-web.log`, on the line with
+`REMOTE_SYNC_FAILED`. Include that line if you open an issue.
+
+### Most skills or the hooks are missing on Claude
+
+**Cause:** the copy from Anthropic's plugin directory is installed. It is a smaller edition by
+the directory's rules.
+
+**Fix:** remove it and install from the marketplace ([steps](install/claude-code.md#install)).
+
 ### Skills do not appear after installing
 
 **Cause:** the plugin installed but the session has not picked it up, or the marketplace
