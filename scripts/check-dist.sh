@@ -131,7 +131,20 @@ for key in ("icon", "types", "mcpServers", "hooks", "skills", "agents", "outputS
         if not os.path.exists(os.path.join(dist, path)): bad.append("%s names %s, which is not shipped" % (key, path))
 hooks_file = os.path.join(dist, "hooks", "hooks.json")
 if not os.path.isfile(hooks_file): bad.append("hooks/hooks.json is not shipped")
-elif load(dist, "hooks/hooks.json") != load(src, "hooks/hooks.json"): bad.append("hooks/hooks.json differs from the source")
+else:
+    # Same hooks as the source, with only the fields the Claude app's import is known to
+    # accept, and every guard the source marks onFailure: "block" failing closed by itself.
+    FIELDS = {"type", "command", "timeout", "statusMessage"}
+    flat = lambda r: [(ev, g.get("matcher"), h) for ev, gs in load(r, "hooks/hooks.json")["hooks"].items() for g in gs for h in g["hooks"]]
+    ours, theirs = flat(dist), flat(src)
+    if len(ours) != len(theirs): bad.append("hooks/hooks.json has %d hooks, the source %d" % (len(ours), len(theirs)))
+    for (ev, m1, h), (ev2, m2, s) in zip(ours, theirs):
+        if set(h) - FIELDS: bad.append("hook field(s) the Claude app may refuse: %s in %s" % (", ".join(sorted(set(h) - FIELDS)), ev))
+        if (ev, m1) != (ev2, m2) or not h["command"].startswith(s["command"]) or any(h.get(k) != s.get(k) for k in ("type", "timeout", "statusMessage")):
+            bad.append("a %s hook differs from the source" % ev)
+        closed = h["command"].endswith("rc=2; }; exit $rc")
+        if closed != (s.get("onFailure") == "block"): bad.append("a %s guard does not fail closed" % ev)
+        if not closed and h["command"] != s["command"]: bad.append("a %s hook command differs from the source" % ev)
 for f in ("hooks/hooks.json", ".mcp.json", ".claude-plugin/plugin.json"):
     p = os.path.join(dist, f)
     if not os.path.isfile(p): bad.append(f + " is not shipped"); continue

@@ -124,7 +124,8 @@ case "$TARGET" in
     # added the marketplace got the guard and not the core plugin, while `claude plugin
     # install` of the same commit worked. Here everything Claude runs ships, and nothing
     # else: no second plugin manifest, no symlink, no other host's adapter, no tests.
-    # Unlike `claude` (the directory's prose-only edition) nothing is rewritten.
+    # Unlike `claude` (the directory's prose-only edition) only hooks/hooks.json is
+    # rewritten, below: the app's import refuses hook fields it cannot display.
     ROOTS=(.claude-plugin/plugin.json .mcp.json listing/icon.png hooks mod agents output-styles
       platforms/claude/setup.conf platforms/claude/capture.conf platforms/claude/settings.d
       platforms/codex/setup.conf platforms/codex/capture.conf
@@ -535,6 +536,29 @@ fi
 if [[ "$TARGET" == "claude-full" ]]; then
   banner="skills/repo/_contract/fixtures/scaffold-plugin-gold/assets/banner.svg"
   if [[ -f "$SRC/$banner" ]]; then mkdir -p "$OUT/$(dirname "$banner")"; cp -L "$SRC/$banner" "$OUT/$banner"; fi
+fi
+
+# The Claude app's import refuses a plugin with "Unknown hook field(s) [...]. Hooks must only
+# use fields the approval UI can display" (DietrichGebert/ponytail#593). `onFailure` is newer
+# than the fields seen to pass (type, command, timeout, statusMessage), so this edition does
+# not carry it. The guards that set it to "block" keep failing closed through their command:
+# any exit but 0 or 2 (cannot start, crash) becomes 2, which blocks. A guard that times out
+# is the one case the command cannot cover, and there the action goes ahead.
+if [[ "$TARGET" == "claude-full" && -f "$OUT/hooks/hooks.json" ]]; then
+  python3 - "$OUT/hooks/hooks.json" <<'PY'
+import json, re, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+for groups in d["hooks"].values():
+    for g in groups:
+        for h in g["hooks"]:
+            if h.pop("onFailure", None) == "block":
+                name = re.search(r"([A-Za-z0-9_-]+)\.(?:sh|py)", h["command"]).group(1)
+                h["command"] += ("; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 2 ] || { echo \"%s failed (exit $rc), "
+                                 "so the action is blocked.\" >&2; rc=2; }; exit $rc" % name)
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2, ensure_ascii=False); f.write("\n")
+PY
 fi
 
 # Gemini reads only <extension>/hooks/hooks.json: the generated file and the policies.
