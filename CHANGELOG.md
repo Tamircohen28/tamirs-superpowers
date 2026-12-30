@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Hosted MCP server:** `/mcp` now answers protocol revision 2026-07-28 (`server/discover`, self-contained requests, cacheable lists) as well as the older `initialize` clients. It already used the v2 SDK, but its entry point refused 2026-07-28 requests. Tools and their results are unchanged, and older clients still get plain JSON. It no longer advertises list-change notifications, which it never sent.
 - **mcp-builder:** the scaffold, templates and guide target the v2 TypeScript SDK (`serveStdio`, `createMcpHandler`) and FastMCP 4, and one server definition answers both 2026-07-28 and older clients. Phase 4 checks both. The Inspector pin moves to 2.21.0 and the Python command is `fastmcp dev inspector`.
 - **GitHub MCP server:** reviewed, no change. The official `github-mcp-server` 1.14.0 answers both revisions through `scripts/github-mcp.sh`.
+- **CI:** pin the HOL plugin scanner to 3.62.0. Three new findings in 3.63.0 are false alarms and failed every branch.
 
 ## [6.6.7] — 2026-12-22
 
