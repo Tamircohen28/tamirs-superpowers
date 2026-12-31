@@ -210,7 +210,7 @@ Until then, copy or symlink generated files manually from `dist/` after `npm run
 | Detection | Profile |
 |-----------|---------|
 | `canonical/rules/` exists | `plugin-gold` |
-| `.claude-plugin/marketplace.json` exists and no root `.claude-plugin/plugin.json` | `marketplace-gold` ([marketplace repos](marketplace.md)) |
+| `.claude-plugin/marketplace.json` exists, with no root `.claude-plugin/plugin.json` and no root build file (`Cargo.toml`, `go.mod`, a `package.json` with workspaces, …) | `marketplace-gold` ([marketplace repos](marketplace.md)) |
 | Otherwise | `app-gold` |
 
 ```text
