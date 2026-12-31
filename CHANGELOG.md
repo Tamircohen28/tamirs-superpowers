@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [6.7.4] — 2026-12-31
+
+- **Claude directory listing:** the portal refused 6.7.3 because the listing said less than the package does. The README, description, privacy and security texts of the directory edition now say that six agents only read project files and the other three (Implementer, Test Engineer, Integrator) can also edit and delete files, run commands, commit and merge, under your permission settings. A test fails when an agent or an action is left out. The skills and agents in that edition are unchanged.
+- **Codex 0.180.0 (#509):** validated with a live install in an isolated home (30 skills, identical hooks, 98 hook-contract tests). No adapter change.
+- **OpenCode 2.7.0 (#509):** `research-agent` is allowed to fetch web pages again (a real fetch was not tested). 2.7.0 moved fetching into Code Mode, which the generated agent denied. All ten agents now also deny the new `opencode_api` permission, so none can call OpenCode's own API.
+
 - **Claude Code 2.1.358 (#513, #519):** advance the validated, reviewed and latest-known host pins from 2.1.346 after reviewing 2.1.347–2.1.358 and a live run of 2.1.358 (both manifests and the marketplace validate, mod 55/55, guard 19/19). Nothing in the range breaks the plugin. The new `attachments` field of `UserPromptSubmit` hooks is reviewed and not adopted; the host notes give the reason. Documentation and host pin only; no plugin version or distribution tag change.
 - **Claude directory: the 6.6.6 refusal needs an appeal, not a new version.** The portal's identity check requires the published author URL and its text check refuses it; all four combinations of that URL and `displayName` have been refused. `directory-distribution.md` records the evidence, an appeal to send for the newest refused version, and the release hold that keeps the appeal valid. No shipped file changes.
 

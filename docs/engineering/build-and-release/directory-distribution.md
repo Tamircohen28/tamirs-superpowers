@@ -71,6 +71,19 @@ against the expectations. A static regression pass is not a behavioral or portal
 pass. A branch-only preview does not change the published version; the existing
 release process governs tagging.
 
+## Listing says less than the package does (6.7.3 rejection)
+
+On 2026-12-31 the portal's latest check, with the `claude` tag at 6.7.3, reported "Directory policy failed: Listing says less than
+the product does". The README promised that the workflows read only pasted text, take no
+action and change nothing, and did not mention that three agents inherit every tool of the
+session. From 6.7.4 the README, the description, the privacy text and the security text state
+what each agent reads, writes and runs. `tests/test-claude-dist.sh` fails when an agent is
+not named, or an action is left out.
+
+This finding is about our own text, so the answer is a new version. The identity and link
+contradiction in the 6.6.6 section below is not among the findings that need action in this
+result. If an appeal was sent and is still unanswered, the release hold there still applies.
+
 ## Update-specific text review (6.6.0 rejection)
 
 On 2026-12-22 the portal refused the 6.6.0 update, listing the privacy policy,

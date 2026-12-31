@@ -1,6 +1,6 @@
 {
   "_comment": "Listing metadata for the generated Claude directory edition. Describe only the shipped workflows.",
-  "description": "Map changes to tests, trace failures, and recover stalled work from pasted evidence. Ten focused skills for planning, review, release readiness, handoffs, and documentation.",
+  "description": "Ten skills that plan, debug, review and recover stalled work from pasted text, and nine agents. Six agents only read your project files. The other three also edit and delete files, run commands, and commit and merge with git, under your permission settings.",
   "keywords": [
     "skills",
     "agents",

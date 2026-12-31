@@ -108,6 +108,30 @@ else
 fi
 
 
+# The portal refused 6.7.3 because the listing said less than the package does: it promised
+# to work on pasted text only, while its agents read, edit and commit.
+README="$T/dist/README.md"
+for agent in "$T"/dist/agents/*.md; do
+  title="$(basename "$agent" .md | awk -F- '{for(i=1;i<=NF;i++)$i=toupper(substr($i,1,1)) substr($i,2)}1' OFS=' ')"
+  if grep -Fq "$title" "$README"; then
+    ok "listing names the $title agent"
+  else
+    bad "listing omits an agent" "$title"
+  fi
+  # No tool list means every tool in the session.
+  if ! grep -q '^tools:' "$agent" && [[ "$(grep -F 'can change things' "$README")" != *"$title"* ]]; then
+    bad "listing hides that an agent can change things" "$title"
+  fi
+done
+for phrase in 'edit' 'delete files' 'run commands' 'commit' 'merge' 'push'; do
+  if grep -qi "$phrase" "$README"; then ok "listing states: $phrase"; else bad "listing silent about an action" "$phrase"; fi
+done
+if grep -qiE 'do not open project files|take actions on your behalf|change your workspace' "$README"; then
+  bad "listing still denies what the agents do" "read-only claim in README"
+else
+  ok "listing makes no read-only claim for the whole plugin"
+fi
+
 # probe <name> <rule-text-expected-in-FAIL-line> <shell that mutates $P>
 probe() {
   local name="$1" expect="$2" mutate="$3" P="$T/probe-$RANDOM"

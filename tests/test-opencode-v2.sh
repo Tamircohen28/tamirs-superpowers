@@ -48,8 +48,9 @@ PLUGIN="$ROOT/platforms/opencode/plugin"
 # `experimental_image_generate` (on by default since 2.2.2). Pinned here
 # independently of the generator and of scripts/check-opencode-permission-keys.sh,
 # so a drift in either shows up as a disagreement rather than as two copies of one
-# mistake.
-V2_ACTIONS=" read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate external_directory execute "
+# mistake. `opencode_api` is from the 2.7.0 release notes and the 2.7.0 binary
+# (`action:"opencode_api"`); the docs table did not list it on 2026-12-31.
+V2_ACTIONS=" read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate external_directory execute opencode_api "
 V1_ONLY=" bash task doom_loop lsp list todowrite write "
 
 # frontmatter <file> — the YAML block between the first two `---` lines.
@@ -104,15 +105,21 @@ for f in "$AGENTS"/*.md; do
     # The translation itself: a canonical tool not granted must be a deny; a
     # granted one must NOT be denied.
     tools="$(frontmatter "$ROOT/agents/$b.md" | sed -n 's/^tools:[[:space:]]*//p' | tr ',' ' ' | tr '[:upper:]' '[:lower:]')"
-    has_bash=no; has_edit=no
+    has_bash=no; has_edit=no; has_fetch=no
     for t in $tools; do
-      case "$t" in bash) has_bash=yes ;; edit|write|multiedit) has_edit=yes ;; esac
+      case "$t" in bash) has_bash=yes ;; edit|write|multiedit) has_edit=yes ;; webfetch) has_fetch=yes ;; esac
     done
     denied="$(printf '%s\n' "$fm" | tr '\n' ' ' | grep -oE 'action: [a-z_]+ *resource: "\*" *effect: deny' | sed 's/action: \([a-z_]*\).*/\1/' | tr '\n' ' ')"
     if [ "$has_bash" = yes ]; then judge "$b: Bash granted -> shell is not denied" no "$(has " $denied " " shell ")"
     else judge "$b: no Bash -> shell is denied" yes "$(has " $denied " " shell ")"; fi
     if [ "$has_edit" = yes ]; then judge "$b: Edit/Write granted -> edit is not denied" no "$(has " $denied " " edit ")"
     else judge "$b: no Edit/Write -> edit is denied" yes "$(has " $denied " " edit ")"; fi
+    # Since 2.7.0 fetching is fetch() inside Code Mode: a webfetch grant is dead without execute.
+    if [ "$has_fetch" = yes ]; then
+      judge "$b: WebFetch granted -> webfetch is not denied" no "$(has " $denied " " webfetch ")"
+      judge "$b: WebFetch granted -> execute is not denied" no "$(has " $denied " " execute ")"
+    else judge "$b: no WebFetch -> execute is denied" yes "$(has " $denied " " execute ")"; fi
+    judge "$b: opencode_api is denied (no canonical tool grants it)" yes "$(has " $denied " " opencode_api ")"
   fi
 done
 

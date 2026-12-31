@@ -30,6 +30,9 @@ permissions:
   - action: execute
     resource: "*"
     effect: deny
+  - action: opencode_api
+    resource: "*"
+    effect: deny
   - action: external_directory
     resource: "*"
     effect: ask

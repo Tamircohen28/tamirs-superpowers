@@ -21,7 +21,7 @@ permissions:
   - action: experimental_image_generate
     resource: "*"
     effect: deny
-  - action: execute
+  - action: opencode_api
     resource: "*"
     effect: deny
   - action: external_directory

@@ -30,6 +30,8 @@ The README's platform badge row shows **platform tool versions** directly valida
 
 Validated **2026-12-31** — **Claude Code** `validated_against`/`reviewed_through`/`latest_known` 2.1.346 → **2.1.358** (#513; live run of the installed CLI). Root and guard manifests validate, as does the root directory; mod 55/55 and guard 19/19. The supported minimum remains 2.1.287. No authenticated model turn or plugin release. See [host notes](../host-notes/claude-code.md) for the 2.1.347–2.1.358 changelog review.
 
+Validated **2026-12-31** for issue #509 (isolated CLI run, no login or model turn) — **Codex** 0.179.0 → **0.180.0**: the plugin installs as 6.7.4, enabled, with 30 skills and identical hooks, and 98 hook-contract tests pass. No adapter change. **OpenCode** 2.6.6 → **2.7.0**: 26 adapter and 201 V2 checks pass with regenerated agents. `research-agent` keeps `execute`, because fetching moved into Code Mode, and all ten agents deny the new `opencode_api` action. A real fetch was not tested.
+
 Validated **2026-12-22** for issue #496 (isolated CLI smoke, not authenticated model turns): **Codex 0.179.0** installed and enabled the local 6.6.1 plugin, preserved all 30 skills and generated hooks, and passed 98 hook-contract tests; **Gemini CLI 0.74.1** validated source and distribution, installed the extension with folder-trust consent, and passed 38 adapter and 91 hook-contract tests; **OpenCode 2.6.6** loaded its guard and all ten agents, with the external-directory approval rule intact (26 adapter checks, 179 V2 checks passed, one SDK typecheck skipped). The three latest-known and reviewed-through pins advance together, with no release-tag or adapter-schema change. The OpenCode 2.6 desktop GUI rewrite is not validated by this CLI run.
 
 
@@ -61,9 +63,9 @@ Reviewed **2026-10-06** (changelog/schema only, no live binary; `validated_again
 |----------|---------------|-------------------|------------------|--------------|---------------|
 | Claude Code | 2.1.287 | 2.1.358 | 2.1.358 | 2.1.358 | [claude-code.md](../../user/install/claude-code.md) |
 | Cursor | 3.22.7 | 3.28.7 | 3.34.14 | 3.34.14 | [cursor.md](../../user/install/cursor.md) |
-| Codex | 0.40.0 | 0.179.0 | 0.179.0 | 0.179.0 | [codex.md](../../user/install/codex.md) |
+| Codex | 0.40.0 | 0.180.0 | 0.180.0 | 0.180.0 | [codex.md](../../user/install/codex.md) |
 | Gemini CLI | 0.55.1 | 0.74.1 | 0.74.1 | 0.74.1 | [gemini.md](../../user/install/gemini.md) |
-| OpenCode | 2.2.5 | 2.6.6 | 2.6.6 | 2.6.6 | [opencode.md](../../user/install/opencode.md) |
+| OpenCode | 2.2.5 | 2.7.0 | 2.7.0 | 2.7.0 | [opencode.md](../../user/install/opencode.md) |
 
 
 Two different claims, deliberately kept apart. **Validated against** is the version this repo
