@@ -3,7 +3,9 @@
 ## Scope
 
 This edition contains Markdown instruction files and JSON metadata only. It runs no
-process, starts no server, stores no data and handles no credentials.
+process of its own, starts no server, stores no data and handles no credentials. Three of
+its agents can edit and delete files, run commands, and commit and merge with git through
+your session's tools, under your permission settings.
 
 **In scope for reports:**
 - Instructions that would lead the model to run a dangerous command without asking you
