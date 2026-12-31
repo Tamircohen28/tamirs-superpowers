@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Claude Code 2.1.358 (#513, #519):** advance the validated, reviewed and latest-known host pins from 2.1.346 after reviewing 2.1.347–2.1.358 and a live run of 2.1.358 (both manifests and the marketplace validate, mod 55/55, guard 19/19). Nothing in the range breaks the plugin. The new `attachments` field of `UserPromptSubmit` hooks is reviewed and not adopted; the host notes give the reason. Documentation and host pin only; no plugin version or distribution tag change.
+
 ## [6.7.2] — 2026-12-30
 
 - **Claude app import:** the full Claude edition (tag `claude-full`) no longer uses the hook field `onFailure`. The app refuses a plugin whose hooks have a field its approval screen cannot display, and that field is newer than the ones seen to pass. The core-safety guards still block when they cannot start or crash, now through their command. If a guard times out, the action goes ahead in this edition. Other editions are unchanged.
