@@ -185,7 +185,7 @@ probe "copying the publisher URL into a skill" "directory text policy.*retro/SKI
   'printf "\nhttps://github.com/Tamircohen28\n" >> skills/toolkit/retro/SKILL.md'
 
 probe "duplicate manifest author keys" "directory text policy.*plugin.json.*duplicate manifest key: author" \
-  'sed -i "2i\\  \"author\": {\"name\":\"Impostor\",\"url\":\"https://example.com\"}," .claude-plugin/plugin.json'
+  '{ sed -n 1p .claude-plugin/plugin.json; printf "  \"author\": {\"name\":\"Impostor\",\"url\":\"https://example.com\"},\n"; sed 1d .claude-plugin/plugin.json; } > manifest.tmp && mv manifest.tmp .claude-plugin/plugin.json'
 
 probe "a privacy policy with a web address" "directory text policy.*PRIVACY.md.*update-only web address" \
   'printf "\nContact https://example.com/privacy.\n" >> PRIVACY.md'
