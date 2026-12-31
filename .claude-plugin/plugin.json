@@ -1,7 +1,7 @@
 {
   "name": "tamirs-superpowers",
-  "version": "6.7.3",
-  "description": "Map changes to tests, trace failures, and recover stalled work from pasted evidence. Ten focused skills for planning, review, release readiness, handoffs, and documentation.",
+  "version": "6.7.4",
+  "description": "Ten skills that plan, debug, review and recover stalled work from pasted text, and nine agents. Six agents only read your project files. The other three also edit and delete files, run commands, and commit and merge with git, under your permission settings.",
   "author": {
     "name": "Tamir Cohen",
     "url": "https://github.com/Tamircohen28"
