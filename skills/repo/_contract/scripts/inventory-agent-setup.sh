@@ -11,6 +11,7 @@ set -euo pipefail
 usage() { sed -n '2,9p' "$0" | sed 's/^# \?//'; exit "${1:-0}"; }
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage 0; fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${1:-.}"
 ROOT="$(cd "$ROOT" 2>/dev/null && pwd || { echo "{\"error\":\"not a directory: $1\"}"; exit 0; })"
 
@@ -47,8 +48,12 @@ elif [[ -f "$ROOT/.claude-plugin/plugin.json" ]]; then
   fi
 elif [[ -f "$ROOT/.claude-plugin/marketplace.json" ]]; then
   # A catalog of plugins, not a plugin: its skills live inside the plugins it lists, so
-  # neither the app skill bridge (E1/L4) nor the plugin-manifest parity (E2) applies.
-  repo_type="marketplace"
+  # neither the app skill bridge (E1/L4) nor the plugin-manifest parity (E2) applies. A
+  # product that also ships plugins has the same file and stays an app; the profile
+  # detector decides which one this is, so that the two answers cannot differ.
+  if [[ "$(bash "$SCRIPT_DIR/detect-contract-profile.sh" "$ROOT")" == "marketplace-gold" ]]; then
+    repo_type="marketplace"
+  fi
 elif [[ -d "$ROOT/skills" ]] && [[ "$(count_skills "$ROOT/skills")" -gt 0 ]]; then
   if [[ -f "$ROOT/hooks/hooks.json" || -d "$ROOT/.claude-plugin" ]]; then
     repo_type="claude-plugin"
