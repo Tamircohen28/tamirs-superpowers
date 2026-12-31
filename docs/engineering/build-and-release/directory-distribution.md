@@ -195,27 +195,33 @@ Every combination of the two identity fields has now been refused:
 | kept | set | 6.6.5 | listing identity |
 
 The identity check needs the live URL and the text check refuses it, so no manifest edit
-passes both. **Do not cut another version to try one.** Appeal v6.6.6 instead.
+passes both. **Do not cut another version to try one.** Appeal the newest refused version.
+
+Releases 6.6.7 to 6.7.3 have since moved the `claude` tag. Their directory trees differ from
+v6.6.6 only in the manifest's `version`, so the same argument applies to them, but an appeal
+of v6.6.6 no longer does. What the portal decided on them is not recorded here.
 
 The [appeal rules](https://claude.com/docs/plugins/submit.md#appeal-a-refusal-or-a-rejection)
 set the constraints: each decision can be appealed once, an accepted appeal publishes that
-version, and a new commit replaces the version and voids the appeal. Until the appeal is
-answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**: either
+version, and a new commit replaces the version and voids the appeal. From sending the appeal
+until it is answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**: either
 moves the `claude` tag, even for a change to another platform. Merges that leave
 `plugin-version.json` alone are safe. v6.5.3 stays live meanwhile.
 
 Open the plugin on the [portal](https://claude.ai/directory/manage), select **Appeal this
-decision** on v6.6.6, and send:
+decision** on the newest refused version, and send this with its version and commit filled in
+(`git rev-parse --short 'v<version>-claude^{}'`; v6.7.3 is e18db35). Check first that the
+portal refused it for the same finding:
 
-> v6.6.6 (3f0e9ad) was refused as AUTO_REFUSED, "Text changed in a plugin with commands",
+> v<version> (<commit>) was refused as AUTO_REFUSED, "Text changed in a plugin with commands",
 > naming only .claude-plugin/plugin.json (download, web address, or link). The only web
 > address in that file is author.url, https://github.com/Tamircohen28. It is my own GitHub
 > profile, it is metadata that no skill or agent uses, and it is identical in the live
 > version, v6.5.3 (69fb187).
 >
 > I cannot remove it. v6.6.2 (2b25eb3) and v6.6.4 (b3443ae) removed it and were refused
-> because the listing identity no longer matched the live version. v6.6.3 (81ff66a) and
-> v6.6.6 keep it and were refused for the address. The two checks contradict each other, so
+> because the listing identity no longer matched the live version. v6.6.3 (81ff66a),
+> v6.6.6 (3f0e9ad) and this version keep it and were refused for the address. The two checks contradict each other, so
 > no version that changes any text can pass both.
 >
 > The update removes risk rather than adding it. The homepage and repository links, the
@@ -224,7 +230,7 @@ decision** on v6.6.6, and send:
 > The plugin is Markdown, JSON and one PNG icon, with no hooks, MCP servers or scripts.
 > Validation and the security scan both passed.
 >
-> Please approve v6.6.6, or tell me which form of the author field satisfies both checks.
+> Please approve this version, or tell me which form of the author field satisfies both checks.
 
 If the page offers no appeal, choose **Get help** in the plugin's menu, or email
 `directory@anthropic.com`. If the appeal is declined, the remaining route is

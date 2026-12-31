@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-- **Claude directory: 6.6.6 needs an appeal, not a new version.** The portal's identity check requires the published author URL and its text check refuses it; all four combinations of that URL and `displayName` have been refused. `directory-distribution.md` records the evidence, a ready-to-send appeal, and the release hold that keeps the appeal valid. No shipped file changes.
+- **Claude directory: the 6.6.6 refusal needs an appeal, not a new version.** The portal's identity check requires the published author URL and its text check refuses it; all four combinations of that URL and `displayName` have been refused. `directory-distribution.md` records the evidence, an appeal to send for the newest refused version, and the release hold that keeps the appeal valid. No shipped file changes.
 
 ## [6.7.3] — 2026-12-31
 
