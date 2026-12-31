@@ -106,7 +106,7 @@ mkdir -p "$DEST"
 # scripts/check-opencode-permission-keys.sh rather than fetched: a misspelt action
 # is a deny rule that denies nothing, and nothing would notice.
 #
-# Two actions no canonical tool maps onto, so every restricted agent denies them:
+# Three actions no canonical tool maps onto, so every restricted agent denies them:
 #   - `experimental_image_generate` — on by default since 2.2.2 when the provider
 #     has image models (#60258). Under the allow-all base policy an agent that does
 #     not deny it can generate images, which no canonical allowlist grants.
@@ -116,13 +116,19 @@ mkdir -p "$DEST"
 #     OpenCode exposes the Code Mode MCP tools directly when `execute` is denied,
 #     and those stay under their own `<server>_<tool>` rules. Evidence for both:
 #     docs/engineering/research/permissions/platforms/opencode.md, "Repo drift" 1-2.
+#     Exception: an agent granted WebFetch keeps `execute`. OpenCode 2.7.0 removed
+#     the `webfetch` tool; fetching is now `fetch()` inside Code Mode, still gated
+#     by the `webfetch` action (#75741).
+#   - `opencode_api` — since 2.7.0 a Code Mode script can call OpenCode's own API
+#     (`fetch("opencode:///api/...")`, #76688), for example to start a session. No
+#     canonical tool names that, so every allowlisted agent denies it.
 #
 # Deliberately absent: `external_directory` (emitted separately, always `ask`),
 # the MCP `<server>_<tool>` family
 # (no canonical equivalent — see map_tool), and every name that is NOT a Core action: `bash`
 # (the tool alias runs as `shell`), `task` (`subagent`), `doom_loop`, `lsp`, `list`,
 # `todowrite`, `write`.
-OPENCODE_ACTIONS=(read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate execute)
+OPENCODE_ACTIONS=(read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate execute opencode_api)
 
 # Canonical Claude tool name -> OpenCode 2 permission action. Unlisted canonical
 # tools (notably `mcp__*` server tools, and LS — V2 has no `list` action; `glob`
@@ -218,6 +224,8 @@ for f in "$SRC"/*.md; do
     # printf with a trailing newline, not bare '%s': `read` discards a final
     # unterminated line, which silently dropped the LAST tool of every allowlist.
     done < <(printf '%s\n' "$tools" | tr ',' '\n')
+    # Fetching runs inside Code Mode since OpenCode 2.7.0 (see OPENCODE_ACTIONS).
+    [[ "$granted" != *" webfetch "* ]] || granted="${granted}execute "
   fi
 
   {

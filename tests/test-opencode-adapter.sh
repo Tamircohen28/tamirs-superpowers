@@ -184,7 +184,9 @@ nodeny=()
 # restricted adapter must deny each one. `experimental_image_generate` is on by
 # default since OpenCode 2.2.2 and `execute` is Code Mode; an adapter missing
 # either leaves that capability allowed by the base policy.
-UNGRANTABLE="experimental_image_generate execute"
+# One exception: OpenCode 2.7.0 runs fetch() inside Code Mode, so an agent whose
+# canonical allowlist names WebFetch keeps `execute`. No other agent may.
+UNGRANTABLE="experimental_image_generate opencode_api execute"
 nodeny_ungrantable=()
 restricted=0
 for f in "$SRC"/*.md; do
@@ -197,7 +199,9 @@ for f in "$SRC"/*.md; do
   grep -q '^permissions:' "$DEST/$b" || { noperm+=("$b"); continue; }
   grep -qE '^    effect: deny$' "$DEST/$b" || nodeny+=("$b")
   rules="$(awk 'NR==1&&/^---/{fm=1;next} fm&&/^---/{exit} fm{print}' "$DEST/$b" | tr '\n' ' ')"
+  fetches="$(awk 'NR==1&&/^---/{fm=1;next} fm&&/^---/{exit} fm&&/^tools:/&&/WebFetch/{print "yes"}' "$f")"
   for act in $UNGRANTABLE; do
+    [ "$act" = execute ] && [ "$fetches" = yes ] && continue
     grep -qE "action: $act +resource: \"\*\" +effect: deny" <<<"$rules" \
       || nodeny_ungrantable+=("$b:$act")
   done
@@ -213,11 +217,11 @@ else
   bad "adapters deny non-granted actions explicitly" "no deny rules in: ${nodeny[*]}"
 fi
 if [ "$restricted" -eq 0 ]; then
-  bad "restricted adapters deny experimental_image_generate and execute" "no canonical agent declares tools: — nothing was checked"
+  bad "restricted adapters deny experimental_image_generate, opencode_api and execute (unless WebFetch)" "no canonical agent declares tools: — nothing was checked"
 elif [ "${#nodeny_ungrantable[@]}" -eq 0 ]; then
-  ok "restricted adapters deny experimental_image_generate and execute ($restricted checked)"
+  ok "restricted adapters deny experimental_image_generate, opencode_api and execute (unless WebFetch) ($restricted checked)"
 else
-  bad "restricted adapters deny experimental_image_generate and execute" "missing deny: ${nodeny_ungrantable[*]}"
+  bad "restricted adapters deny experimental_image_generate, opencode_api and execute (unless WebFetch)" "missing deny: ${nodeny_ungrantable[*]}"
 fi
 
 # The V1 map is deprecated and V2 only auto-translates it; this repo targets V2.

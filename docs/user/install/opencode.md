@@ -26,18 +26,20 @@ guide. See [platform differences](../platform-differences.md#unverified-surfaces
 
 | | |
 |---|---|
-| **Validated against** | `@opencode/cli` **2.6.6** (2026-12-22, isolated HOME/XDG, no provider key); the guard plugin loads, all ten generated agents resolve, and the implementer external-directory rule is still ask. 26 adapter checks and 179 V2 checks passed (SDK typecheck skipped). MCP connection and per-skill discovery were not revalidated. Prior tested versions include 2.5.1, 2.4.1, 2.2.6, 2.2.5. |
+| **Validated against** | OpenCode **2.7.0** (2026-12-31, isolated HOME, no provider key); the guard plugin loads, all ten generated agents resolve, and the implementer external-directory rule is still ask. 26 adapter checks and 201 V2 checks passed. A real web fetch, MCP connection and per-skill discovery were not tested. Prior tested versions include 2.6.6, 2.5.1, 2.4.1, 2.2.6, 2.2.5. |
 | **Minimum supported** | **2.2.5** — the earliest live-tested release and the one that established the floor; the `bash`-to-`shell` tool alias the guard relies on was observed on that release (`platform-targets.json` `supported_min`). 2.2.3 and 2.2.4 are not validated; the floor can be lowered by validating them |
 | **Manifest** | none — OpenCode has no plugin-manifest bundle; `opencode.json` is the project config |
 | **Config** | `opencode.json` (`skills`, `plugins`, `mcp.servers`, `permissions`) + `.opencode/agents/` + `.opencode/commands/` + `platforms/opencode/plugin/` |
 | **Official docs** | [Skills](https://opencode.ai/v2/docs/skills/) · [Config](https://opencode.ai/v2/docs/config/) · [Agents](https://opencode.ai/v2/docs/agents/) · [Permissions](https://opencode.ai/v2/docs/permissions/) · [Plugins](https://opencode.ai/v2/docs/plugins/) · [Building plugins](https://opencode.ai/v2/docs/build/plugins) · [CLI plugins](https://opencode.ai/v2/docs/build/plugins/cli) · [MCP servers](https://opencode.ai/v2/docs/mcp-servers) · [JSON Schema](https://opencode.ai/config.json) |
+
+OpenCode 2.7.0 removed the `webfetch` tool: fetching now runs inside Code Mode. `research-agent` therefore keeps the `execute` action, while the other nine agents deny it. All ten deny `opencode_api`, so none of them can call OpenCode's own API.
 
 OpenCode 2.6 introduces a Rune/Psychoscript desktop GUI plugin platform, greater native subagent nesting, and default gateway/provider discovery and server-provided MCP skills. This adapter remains a CLI server plugin; GUI integration, LiteLLM routing and native MCP skill invocation were not measured. Do not infer desktop compatibility from the CLI run.
 
 Check your version:
 
 ```bash
-opencode --version      # opencode v2.6.6 (2.2.5 or newer)
+opencode --version      # opencode v2.7.0 (2.2.5 or newer)
 ```
 
 ## Where everything lives

@@ -52,11 +52,13 @@ DEST="$ROOT/.opencode/agents"
 # The MCP family (`<server>_<tool>`, `opencode_list_mcp_resources`,
 # `opencode_read_mcp_resource`) is excluded: those are per-server names, not a fixed
 # vocabulary.
+# `opencode_api` was added 2026-12-31 from the 2.7.0 release notes and the 2.7.0
+# binary (`action:"opencode_api"`); the docs table did not list it that day.
 #
 # --refresh can only tell that a pinned action is still MENTIONED; it cannot see a
 # NEW one, which is how `experimental_image_generate` went unpinned for a release.
 # When OpenCode ships, re-read the docs table itself.
-V2_ACTIONS="read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate external_directory execute"
+V2_ACTIONS="read edit glob grep shell subagent skill question webfetch websearch experimental_image_generate external_directory execute opencode_api"
 
 # Names that are not Core actions (legacy `permission` map keys, or never real).
 # Any of these in generator output is a regression.
