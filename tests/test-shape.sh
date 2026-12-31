@@ -356,6 +356,59 @@ judge "the marketplace-gold fixture detects as marketplace-gold (catalog, no roo
   "$(bash "$SHAPE" "$ROOT/skills/repo/_contract/fixtures/scaffold-marketplace-gold")"
 judge "  ... and is a plugin repo by shape (it ships a marketplace manifest)" true \
   "$(bash "$SHAPE" "$ROOT/skills/repo/_contract/fixtures/scaffold-marketplace-gold" --json | jq -r .is_plugin_repo)"
+# A product can ship plugins too: a catalog file at the root, and an app next to it. Grading
+# that repo as a catalog demanded a "## Catalog" README and docs/user/catalog.md of an app.
+INVENTORY="$ROOT/skills/repo/_contract/scripts/inventory-agent-setup.sh"
+
+# catalog_with <name> [<file> <content>] — a root catalog listing one local plugin, plus one file.
+catalog_with() {
+  local d
+  d="$(new_repo "$1")"
+  mkdir -p "$d/.claude-plugin" "$d/plugins/p/.claude-plugin"
+  printf '{"name":"m","owner":{"name":"o"},"plugins":[{"name":"p","source":"./plugins/p"}]}\n' \
+    > "$d/.claude-plugin/marketplace.json"
+  printf '{"name":"p","version":"1.0.0"}\n' > "$d/plugins/p/.claude-plugin/plugin.json"
+  if [[ $# -ge 3 ]]; then printf '%s\n' "$3" > "$d/$2"; fi
+  printf '%s' "$d"
+}
+repo_type() { bash "$INVENTORY" "$1" 2>/dev/null | jq -r .repo_type; }
+
+n=0
+while IFS='|' read -r file content why; do
+  n=$((n + 1))
+  d="$(catalog_with "product-$n" "$file" "$content")"
+  judge "a product that ships plugins is an app: $why" app-gold "$(bash "$SHAPE" "$d")"
+  judge "  ... and the agent inventory agrees" app "$(repo_type "$d")"
+  judge "  ... and it is still a plugin repo by shape" true \
+    "$(bash "$SHAPE" "$d" --json | jq -r .is_plugin_repo)"
+done <<'CASES'
+Cargo.toml|[workspace]|Cargo.toml
+go.mod|module x|go.mod
+Package.swift|// swift-tools-version:6.0|Package.swift
+pom.xml|<project/>|pom.xml
+build.gradle.kts|plugins {}|build.gradle.kts
+pyproject.toml|[build-system]|pyproject.toml that builds a package
+pyproject.toml|[tool.uv.workspace]|pyproject.toml with a uv workspace
+package.json|{"private":true,"workspaces":["packages/*"]}|package.json with workspaces
+package.json|{"name":"x","bin":{"x":"x.js"}}|package.json with a command
+package.json|{"scripts":{"start":"node server.js"}}|package.json that starts an app
+CASES
+
+# POSITIVE CONTROL — a catalog stays a catalog, also when it keeps tooling for its own checks.
+# Without these, "never answer marketplace-gold" would pass every case above.
+n=0
+while IFS='|' read -r file content why; do
+  n=$((n + 1))
+  if [[ -n "$file" ]]; then d="$(catalog_with "catalog-$n" "$file" "$content")"; else d="$(catalog_with "catalog-$n")"; fi
+  judge "a catalog is still marketplace-gold: $why" marketplace-gold "$(bash "$SHAPE" "$d")"
+  judge "  ... and the agent inventory agrees" marketplace "$(repo_type "$d")"
+done <<'CASES'
+||no build file
+pyproject.toml|[tool.ruff]|pyproject.toml that only configures a linter
+package.json|{"private":true,"scripts":{"lint":"x","test":"y"}}|package.json with only checks
+package.json|{ not json|unreadable package.json
+CASES
+
 judge "a plain repo is not a plugin repo" false \
   "$(bash "$SHAPE" "$plain" --json | jq -r .is_plugin_repo)"
 judge "a plain repo reports no CI" none "$(bash "$SHAPE" "$plain" --json | jq -r .ci_system)"

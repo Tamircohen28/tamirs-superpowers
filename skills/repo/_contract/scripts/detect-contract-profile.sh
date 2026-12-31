@@ -15,13 +15,15 @@
 #   is how those answers stop drifting apart.
 #
 #   The PROFILE selects which assertion set a repo is graded against, so it is
-#   decided by two narrow facts and nothing else: `canonical/rules` means
+#   decided by narrow facts and nothing else: `canonical/rules` means
 #   plugin-gold (an agent-kit build), and a `.claude-plugin/marketplace.json`
-#   WITHOUT a root `.claude-plugin/plugin.json` means marketplace-gold (a repo
-#   that is a catalog, not a plugin — a plugin that self-hosts its marketplace,
-#   like tamirs-superpowers, keeps its root plugin.json and stays app-gold).
-#   Widening either test would silently re-grade existing repos. Shape facts
-#   are additive and score nothing.
+#   means marketplace-gold when the repo is nothing BUT a catalog. Two kinds of
+#   repo carry that file and are not catalogs, so they stay app-gold: a plugin
+#   that self-hosts its marketplace, like tamirs-superpowers (it has a root
+#   `.claude-plugin/plugin.json`), and a product that also ships plugins (its
+#   root has a build file, see builds_a_product).
+#   Widening a test would silently re-grade existing repos. Shape facts are
+#   additive and score nothing.
 set -euo pipefail
 
 ROOT="${1:-.}"
@@ -42,10 +44,29 @@ if ! ROOT="$(cd "$ROOT" 2>/dev/null && pwd)"; then
   exit 0
 fi
 
+# builds_a_product — does the root build or run something of its own? A catalog
+# has nothing to build, but may keep a pyproject.toml or package.json for its own
+# checks, so those two count only when they declare a package, workspace, command
+# or app. Without jq a package.json is not counted: the answer stays "catalog".
+builds_a_product() {
+  local f
+  for f in Cargo.toml go.mod Package.swift pom.xml build.gradle build.gradle.kts; do
+    [[ -f "$ROOT/$f" ]] && return 0
+  done
+  if [[ -f "$ROOT/pyproject.toml" ]] \
+     && grep -qE '^[[:space:]]*\[(build-system|project\.scripts|tool\.uv\.workspace)\]' "$ROOT/pyproject.toml"; then
+    return 0
+  fi
+  [[ -f "$ROOT/package.json" ]] && command -v jq >/dev/null 2>&1 \
+    && jq -e '.workspaces or .bin or .exports or .scripts.start or .scripts.dev' \
+         "$ROOT/package.json" >/dev/null 2>&1
+}
+
 # --- profile --------------------------------------------------------------------
 if [[ -d "$ROOT/canonical/rules" ]]; then
   PROFILE="plugin-gold"
-elif [[ -f "$ROOT/.claude-plugin/marketplace.json" && ! -f "$ROOT/.claude-plugin/plugin.json" ]]; then
+elif [[ -f "$ROOT/.claude-plugin/marketplace.json" && ! -f "$ROOT/.claude-plugin/plugin.json" ]] \
+     && ! builds_a_product; then
   PROFILE="marketplace-gold"
 else
   PROFILE="app-gold"
