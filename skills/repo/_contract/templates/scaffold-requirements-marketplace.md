@@ -81,7 +81,7 @@ Must include paths: `plugins/`, `scripts/`, `.claude-plugin/`, `.cursor-plugin/`
 Exit gate: `assert-contract.sh <root> marketplace-gold` (P1=P2=P3=0 offline; every
 GitHub-API check — S4-02, S4-04…S4-14 — is skipped by id). Detected by
 `detect-contract-profile.sh` when `.claude-plugin/marketplace.json` exists without a root
-`.claude-plugin/plugin.json` and without `canonical/rules/`.
+`.claude-plugin/plugin.json`, without a root build file and without `canonical/rules/`.
 
 Apply `enable-repo-merge-settings.sh`, then `scripts/github-policy.sh apply --repo <owner/name>`,
 in polish phase 4 (same as app-gold).

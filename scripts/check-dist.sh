@@ -14,7 +14,7 @@
 #   from a real host failure goes here with the failure quoted, the way the Claude
 #   checker does, and tests/test-dist.sh plants the shape to prove the rule fires.
 #
-# Usage: check-dist.sh <dist-dir> --target <codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]
+# Usage: check-dist.sh <dist-dir> --target <claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]
 #   For --target claude use check-claude-dist.sh.
 # shellcheck disable=SC2015,SC2016  # `test && ok || bad` is the intended shape: ok() never fails; the single-quoted xargs bodies are literal shell
 set -uo pipefail
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
     *) DIST="$1"; shift ;;
   esac
 done
-[[ -n "$DIST" && -d "$DIST" && -n "$TARGET" ]] || { echo "usage: check-dist.sh <dist-dir> --target <codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]" >&2; exit 2; }
+[[ -n "$DIST" && -d "$DIST" && -n "$TARGET" ]] || { echo "usage: check-dist.sh <dist-dir> --target <claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>]" >&2; exit 2; }
 [[ "$TARGET" != "claude" ]] || { echo "check-dist: use check-claude-dist.sh for the Claude tree" >&2; exit 2; }
 DIST="$(cd "$DIST" && pwd)"
 SRC="${SRC:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -60,7 +60,7 @@ leak="$(grep -rnE '(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z
 echo "--- version [$TARGET] ---"
 ver="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$DIST/plugin-version.json" 2>/dev/null)"
 [[ -n "$ver" ]] && ok "plugin-version.json says $ver" || bad "plugin-version.json unreadable"
-for m in plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json gemini-extension.json; do
+for m in plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json gemini-extension.json; do
   has "$m" || continue
   # Antigravity's plugin.json is a closed {name, description} schema with no version field.
   [[ "$TARGET" == "antigravity" && "$m" == "plugin.json" ]] && continue
@@ -103,6 +103,63 @@ PY
 }
 
 case "$TARGET" in
+  claude-full)
+    echo "--- claude-full (what the Claude app and the CLI install from the marketplace) ---"
+    has .claude-plugin/plugin.json && ok ".claude-plugin/plugin.json present" || bad ".claude-plugin/plugin.json missing" "the app reads the manifest from there only"
+    # claude.ai skipped a plugin whose valid root manifest had a second one below it:
+    # "plugin.json must be at .claude-plugin/plugin.json at the plugin root; found nested:
+    # claude-directory/.claude-plugin/plugin.json" (career-ops-hq/career-ops#6387).
+    nested="$(cd "$DIST" && find . -path '*/.claude-plugin/*' \( -name plugin.json -o -name marketplace.json \) ! -path './.claude-plugin/plugin.json' | head -3)"
+    [[ -z "$nested" ]] && ok "one plugin manifest in the tree, and no marketplace manifest" || bad "a second Claude manifest is shipped" "the Claude app skips the plugin: $(echo "$nested" | tr '\n' ' ')"
+    # claude.com/docs/plugins/build: "A top-level bin/ directory stops claude.ai and Cowork
+    # from installing the plugin at all."
+    has bin && bad "a top-level bin/ is shipped" "claude.ai and Cowork refuse the whole plugin" || ok "no top-level bin/"
+    for absent in plugins .codex-plugin .cursor-plugin .cursor .gemini .opencode .agents gemini-extension.json opencode.json; do
+      has "$absent" && bad "$absent is shipped" "it belongs to another host or another plugin" || ok "$absent is not shipped"
+    done
+    if has .claude-plugin/plugin.json; then
+      full_err="$(python3 - "$DIST" "$SRC" <<'PY'
+import json, os, re, sys
+dist, src = sys.argv[1], sys.argv[2]
+load = lambda r, p: json.load(open(os.path.join(r, p), encoding="utf-8"))
+m = load(dist, ".claude-plugin/plugin.json"); bad = []
+# The full edition is the full plugin: the manifest is the source's, unedited.
+if m != load(src, ".claude-plugin/plugin.json"): bad.append("the manifest differs from the source manifest")
+for key in ("icon", "types", "mcpServers", "hooks", "skills", "agents", "outputStyles"):
+    v = m.get(key)
+    for path in ([v] if isinstance(v, str) else v if isinstance(v, list) else []):
+        if not os.path.exists(os.path.join(dist, path)): bad.append("%s names %s, which is not shipped" % (key, path))
+hooks_file = os.path.join(dist, "hooks", "hooks.json")
+if not os.path.isfile(hooks_file): bad.append("hooks/hooks.json is not shipped")
+else:
+    # Same hooks as the source, with only the fields the Claude app's import is known to
+    # accept, and every guard the source marks onFailure: "block" failing closed by itself.
+    FIELDS = {"type", "command", "timeout", "statusMessage"}
+    flat = lambda r: [(ev, g.get("matcher"), h) for ev, gs in load(r, "hooks/hooks.json")["hooks"].items() for g in gs for h in g["hooks"]]
+    ours, theirs = flat(dist), flat(src)
+    if len(ours) != len(theirs): bad.append("hooks/hooks.json has %d hooks, the source %d" % (len(ours), len(theirs)))
+    for (ev, m1, h), (ev2, m2, s) in zip(ours, theirs):
+        if set(h) - FIELDS: bad.append("hook field(s) the Claude app may refuse: %s in %s" % (", ".join(sorted(set(h) - FIELDS)), ev))
+        if (ev, m1) != (ev2, m2) or not h["command"].startswith(s["command"]) or any(h.get(k) != s.get(k) for k in ("type", "timeout", "statusMessage")):
+            bad.append("a %s hook differs from the source" % ev)
+        closed = h["command"].endswith("rc=2; }; exit $rc")
+        if closed != (s.get("onFailure") == "block"): bad.append("a %s guard does not fail closed" % ev)
+        if not closed and h["command"] != s["command"]: bad.append("a %s hook command differs from the source" % ev)
+for f in ("hooks/hooks.json", ".mcp.json", ".claude-plugin/plugin.json"):
+    p = os.path.join(dist, f)
+    if not os.path.isfile(p): bad.append(f + " is not shipped"); continue
+    for ref in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}(?:\\")?/([A-Za-z0-9_./-]+)', open(p, encoding="utf-8").read()):
+        if not os.path.exists(os.path.join(dist, ref)): bad.append("%s runs %s, which is not shipped" % (f, ref))
+for d in ("agents", "output-styles", "mod"):
+    want = {f for f in os.listdir(os.path.join(src, d)) if ".test." not in f}
+    have = set(os.listdir(os.path.join(dist, d))) if os.path.isdir(os.path.join(dist, d)) else set()
+    if want - have: bad.append("%s/ is missing %s" % (d, ", ".join(sorted(want - have))))
+print("; ".join(bad[:4]))
+PY
+)" || full_err="${full_err:-the manifest could not be read}"
+      [[ -z "$full_err" ]] && ok "the source's own manifest and hooks, and every file they name is shipped" || bad "the full edition is not the full plugin" "$full_err"
+    fi
+    ;;
   codex)
     echo "--- codex ---"
     # Measured on codex-cli 0.163.0 (tests/hooks/test-codex-contract.sh provenance): a plugin

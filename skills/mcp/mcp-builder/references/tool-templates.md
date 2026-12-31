@@ -5,44 +5,49 @@ Starting points for Phase 3 — one paginated list tool per language. Both follo
 ## TypeScript tool template
 
 ```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-service", version: "1.0.0" });
+export function buildServer(): McpServer {
+  const server = new McpServer({ name: "my-service", version: "1.0.0" });
 
-server.registerTool(
-  "myservice_list_items",
-  {
-    description: "List items from MyService. Supports cursor-based pagination.",
-    inputSchema: {
-      limit: z.number().int().min(1).max(100).default(20).describe("Max items to return (1–100)."),
-      cursor: z.string().optional().describe("Pagination cursor from a previous response."),
-      filter: z.string().optional().describe("Filter by status: 'active' | 'archived'"),
+  server.registerTool(
+    "myservice_list_items",
+    {
+      description: "List items from MyService. Supports cursor-based pagination.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(100).default(20).describe("Max items to return (1–100)."),
+        cursor: z.string().optional().describe("Pagination cursor from a previous response."),
+        filter: z.string().optional().describe("Filter by status: 'active' | 'archived'"),
+      }),
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  },
-  async ({ limit, cursor, filter }) => {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (cursor) params.set("cursor", cursor);
-    if (filter) params.set("status", filter);
+    async ({ limit, cursor, filter }) => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (cursor) params.set("cursor", cursor);
+      if (filter) params.set("status", filter);
 
-    const res = await fetch(`https://api.myservice.com/items?${params}`, {
-      headers: { Authorization: `Bearer ${process.env.MYSERVICE_ACCESS}` },
-    });
+      const res = await fetch(`https://api.myservice.com/items?${params}`, {
+        headers: { Authorization: `Bearer ${process.env.MYSERVICE_ACCESS}` },
+      });
 
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(`MyService API error ${res.status}: ${body}. Check MYSERVICE_ACCESS env var and API quota.`);
+      if (!res.ok) {
+        const body = await res.text();
+        throw new Error(`MyService API error ${res.status}: ${body}. Check MYSERVICE_ACCESS env var and API quota.`);
+      }
+
+      const data = await res.json();
+      return {
+        content: [{ type: "text", text: JSON.stringify(data.items, null, 2) }],
+        structuredContent: { items: data.items, next_cursor: data.next_cursor ?? null },
+      };
     }
-
-    const data = await res.json();
-    return {
-      content: [{ type: "text", text: JSON.stringify(data.items, null, 2) }],
-      structuredContent: { items: data.items, next_cursor: data.next_cursor ?? null },
-    };
-  }
-);
+  );
+  return server;
+}
 ```
+
+The tools live in a **factory** because both v2 entry points build a server from it (see below).
 
 ## Python tool template (FastMCP)
 
@@ -71,3 +76,44 @@ async def myservice_list_items(params: ListItemsInput) -> dict:
     data = res.json()
     return {"items": data["items"], "next_cursor": data.get("next_cursor")}
 ```
+
+## Entry points — serve both protocol eras
+
+Each of these answers 2026-07-28 clients and older (`initialize`) clients from one definition.
+
+**TypeScript, stdio:**
+
+```typescript
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+
+serveStdio(buildServer);
+```
+
+**TypeScript, HTTP** (`npm install --ignore-scripts @modelcontextprotocol/node` for the Node adapter):
+
+```typescript
+import { createServer } from "node:http";
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { localhostHostValidation, localhostOriginValidation, toNodeHandler } from "@modelcontextprotocol/node";
+
+const mcp = toNodeHandler(createMcpHandler(buildServer));
+const hostOk = localhostHostValidation(); // createMcpHandler checks neither Host nor Origin itself
+const originOk = localhostOriginValidation();
+
+createServer((req, res) => {
+  if (hostOk(req, res) && originOk(req, res)) void mcp(req, res);
+}).listen(3000, "127.0.0.1");
+```
+
+A deployed server swaps the localhost guards for `hostHeaderValidation([...])` /
+`originValidation([...])` with its own hostnames, and adds authentication.
+
+**Python (FastMCP 4):**
+
+```python
+mcp.run()                                                             # stdio
+mcp.run(transport="http", host="127.0.0.1", port=3000, stateless_http=True)  # HTTP
+```
+
+`stateless_http=True` concerns older clients only: without it they get a session held in one
+process, which breaks behind a load balancer. 2026-07-28 requests are always stateless.

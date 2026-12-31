@@ -365,15 +365,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install pipx
         run: pip install pipx && pipx ensurepath
+      # Pinned: 3.63.0 rejects a `skills` array (Codex CLI honours one), reads `file.md#anchor`
+      # as a file name and `[Topic](URL)` in a template as a link. Re-check those three to move it.
       - name: Lint plugin structure
-        run: pipx run plugin-scanner lint .
+        run: pipx run --spec plugin-scanner==3.62.0 plugin-scanner lint .
       - name: Verify plugin publish-readiness
         # `verify` reports FAIL whenever it skips executing an MCP stdio server, which it
         # always does in CI for safety (classification "safety-skip"), and this plugin ships
         # one (`github`). Gate on every other check rather than ignoring the step: a
         # continue-on-error here left a permanent red annotation and could never fail.
         run: |
-          pipx run plugin-scanner verify . --format json > verify.json || true
+          pipx run --spec plugin-scanner==3.62.0 plugin-scanner verify . --format json > verify.json || true
           jq -e '.cases | length > 0' verify.json >/dev/null \
             || { echo "::error::plugin-scanner verify wrote no cases"; cat verify.json; exit 1; }
           jq -r '.cases[] | "\(if .passed then "ok  " elif .classification == "safety-skip" then "skip" else "FAIL" end) \(.component): \(.name) - \(.message)"' verify.json

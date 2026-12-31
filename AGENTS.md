@@ -71,7 +71,7 @@ These are true of *this* repository and are not in `core/`:
 - Never add `runs-on: [self-hosted]` to a workflow — use `ubuntu-latest`.
 - Never commit secrets — `.mcp.json` uses `${ENV_VAR}` placeholders only.
 - Never add employer-internal references (internal domains, private orgs, internal tooling names).
-- Never add a `marketplace.json` here — publication goes through the separate `Tamircohen28/tamirs-marketplace` catalog.
+- `.claude-plugin/marketplace.json` installs the generated `claude-full` tag. Never point it back at `./`: the Claude app reads the whole folder and the root holds a second plugin manifest. The `Tamircohen28/tamirs-marketplace` catalog lists the same plugin.
 - Never modify `hooks/lib/worktree-common.sh` without running shellcheck and testing both `capture-task-slug.sh` and `worktree-create.sh`.
 - Never hand-write a `SKILL.md` — use the `skill-creator` skill.
 - No install step for plugin **content**; `make install` only bootstraps machine settings and agents.

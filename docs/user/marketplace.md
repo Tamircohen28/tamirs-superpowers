@@ -107,8 +107,12 @@ the generated repo's `docs/user/catalog.md`.
 | Detection | Profile |
 |-----------|---------|
 | `canonical/rules/` exists | `plugin-gold` |
-| `.claude-plugin/marketplace.json` exists and no root `.claude-plugin/plugin.json` | `marketplace-gold` |
+| `.claude-plugin/marketplace.json` exists, with no root `.claude-plugin/plugin.json` and no root build file (`Cargo.toml`, `go.mod`, a `package.json` with workspaces, …) | `marketplace-gold` |
 | Otherwise | `app-gold` |
+
+A product that also ships plugins has a catalog file and a build file at its root. It is graded
+as `app-gold`. A `pyproject.toml` or `package.json` that only runs a catalog's own checks does not
+count as a build file.
 
 **Marketplace-gold extras** (MK* gap checks): the three manifests exist and validate,
 the README has a `## Catalog` table and says what happens on OpenCode, `docs/user/catalog.md`

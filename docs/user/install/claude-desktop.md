@@ -16,7 +16,23 @@ table below is Desktop's own, and it differs from the CLI's in several rows.
 
 ## Install
 
-Install the plugin from the same marketplace listing used by Claude Code:
+**In the Claude app (Desktop or claude.ai):**
+
+1. Open **Customize → Plugins → Add → Add marketplace** and enter
+   `Tamircohen28/tamirs-superpowers`. If you added it before 6.7.1, update it, or remove and
+   add it again.
+2. Install **Tamir's Superpowers**. **Tamir's Superpowers Guard** is a separate, optional
+   add-on and holds none of the skills.
+
+If the marketplace import fails, download `tamirs-superpowers-<version>-claude-full.zip` from
+the [latest release](https://github.com/Tamircohen28/tamirs-superpowers/releases/latest) and use
+**Add → Upload plugin**. An uploaded copy does not update on its own. GitHub's own "Download
+ZIP" is the source repository, not the plugin, so do not upload that.
+
+The listing in Anthropic's directory is a smaller edition without hooks, the mod or most
+skills. Install it only if that is what you want.
+
+**From the Claude Code CLI**, the same marketplace:
 
 ```text
 /plugin marketplace add Tamircohen28/tamirs-superpowers

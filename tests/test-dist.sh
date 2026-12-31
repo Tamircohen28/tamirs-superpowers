@@ -22,7 +22,7 @@ bad(){ FAIL=$((FAIL+1)); FAILED+=("$1"); echo "  FAIL $1 — $2"; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
 echo "--- every target builds and passes its check ---"
-for t in codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins; do
+for t in claude-full codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins; do
   if bash "$BUILD" "$T/$t" --target "$t" --quiet >"$T/$t.build.log" 2>&1; then ok "$t builds"; else bad "$t builds" "$(tail -2 "$T/$t.build.log" | tr '\n' ' ')"; continue; fi
   if bash "$CHECK" "$T/$t" --target "$t" >"$T/$t.check.log" 2>&1; then ok "$t passes its check"; else bad "$t passes its check" "$(grep FAIL "$T/$t.check.log" | head -2 | tr '\n' ' ')"; fi
 done
@@ -74,6 +74,48 @@ probe() {
 }
 
 echo "--- each class of host finding makes the check fail ---"
+probe claude-full "a second plugin manifest below the root (the Claude app then skips the plugin)" "a second Claude manifest is shipped" \
+  'mkdir -p plugins-x/guard/.claude-plugin && cp .claude-plugin/plugin.json plugins-x/guard/.claude-plugin/plugin.json'
+probe claude-full "a marketplace manifest inside the plugin" "a second Claude manifest is shipped" \
+  'printf "{}\n" > .claude-plugin/marketplace.json'
+probe claude-full "a top-level bin/ (claude.ai and Cowork refuse the plugin)" "a top-level bin/ is shipped" \
+  'mkdir bin && printf "x\n" > bin/x.sh'
+probe claude-full "a symbolic link in the tree" "symbolic link" 'ln -s README.md LINK.md'
+probe claude-full "a hook script missing from the full edition" "is not the full plugin" 'rm hooks/session-init.sh'
+probe claude-full "an agent missing from the full edition" "is not the full plugin" 'rm agents/implementer.md'
+probe claude-full "a manifest stripped of its hooks" "is not the full plugin" \
+  'python3 -c "import json;p=\".claude-plugin/plugin.json\";d=json.load(open(p));d.pop(\"hooks\");json.dump(d,open(p,\"w\"))"'
+probe claude-full "a hook field the Claude app may refuse (onFailure)" "may refuse" \
+  'python3 -c "import json;p=\"hooks/hooks.json\";d=json.load(open(p));d[\"hooks\"][\"PreToolUse\"][0][\"hooks\"][0][\"onFailure\"]=\"block\";json.dump(d,open(p,\"w\"))"'
+probe claude-full "a guard that no longer fails closed" "does not fail closed" \
+  'python3 -c "import json;p=\"hooks/hooks.json\";d=json.load(open(p))
+for g in d[\"hooks\"][\"PreToolUse\"]:
+  for h in g[\"hooks\"]: h[\"command\"]=h[\"command\"].split(\"; rc=\")[0]
+json.dump(d,open(p,\"w\"))"'
+# Run the shipped guard commands: exit 0 passes, 2 blocks, and a missing or crashing guard blocks.
+guards="$(python3 - "$T/claude-full/hooks/hooks.json" <<'PY'
+import json, subprocess, sys, tempfile, os
+cmds = {h["command"] for g in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in g["hooks"] if "rc=$?" in h["command"]}
+bad = [] if len(cmds) >= 4 else ["only %d fail-closed guards" % len(cmds)]
+for c in cmds:
+    rel = "hooks/" + c.split("/hooks/")[1].split("; ")[0].strip('"')
+    for code, want in ((0, 0), (2, 2), (1, 2), (None, 2)):
+        with tempfile.TemporaryDirectory(prefix="a b") as root:
+            os.mkdir(root + "/hooks")
+            if code is not None:
+                open(os.path.join(root, rel), "w").write("import sys; sys.exit(%d)" % code if rel.endswith(".py") else "exit %d" % code)
+            got = subprocess.run(["sh", "-c", c], env=dict(os.environ, CLAUDE_PLUGIN_ROOT=root), stdin=subprocess.DEVNULL, capture_output=True).returncode
+        if got != want: bad.append("%s: guard exit %s gives %s, want %s" % (rel, code, got, want))
+print("; ".join(bad))
+PY
+)"
+[[ -z "$guards" ]] && ok "claude-full: each guard command passes 0, blocks on 2, and blocks when the guard crashes or is missing" || bad "claude-full: a guard command does not fail closed" "$guards"
+# The marketplace must install that edition, never the repository root: the root holds
+# plugins/guard's manifest below its own, which is the shape the Claude app skips.
+src_ref="$(jq -r '.plugins[] | select(.name=="tamirs-superpowers") | .source | if type=="object" then .ref else . end' "$ROOT/.claude-plugin/marketplace.json")"
+[[ "$src_ref" == "claude-full" ]] && ok "the marketplace installs the claude-full tag" || bad "the marketplace does not install the full Claude edition" "$src_ref"
+grep -q 'refs/tags/claude-full' "$ROOT/.github/workflows/release.yml" && ok "release.yml moves the claude-full tag" || bad "nothing moves the claude-full tag" "release.yml"
+
 probe codex "the Claude hooks file shipped to Codex (its modules key fails Codex's parser)" "hooks/hooks.json is shipped" \
   'cp platforms/codex/hooks.json hooks/hooks.json'
 probe codex "a root Agent Plugins manifest shipped to Codex (its loader then empties every hook source)" "root plugin.json is shipped" \

@@ -7,6 +7,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Claude directory: 6.6.6 needs an appeal, not a new version.** The portal's identity check requires the published author URL and its text check refuses it; all four combinations of that URL and `displayName` have been refused. `directory-distribution.md` records the evidence, a ready-to-send appeal, and the release hold that keeps the appeal valid. No shipped file changes.
 
+## [6.7.3] — 2026-12-31
+
+- **repo-standards:** a product that also ships plugins is graded as an app (`app-gold`) again. A `.claude-plugin/marketplace.json` without a root `plugin.json` used to be enough to grade the whole repository as a plugin catalog, which asked an app for a `## Catalog` table and `docs/user/catalog.md`. A root build file (`Cargo.toml`, `go.mod`, `Package.swift`, Maven or Gradle, a Python package or workspace, a `package.json` with workspaces, a command or a start script) now says it is a product. Catalogs keep their grade, also when they have a `pyproject.toml` or `package.json` only for their own checks.
+- **multi-agent-repo:** the agent inventory asks the same detector, so the two can no longer disagree.
+
+## [6.7.2] — 2026-12-30
+
+- **Claude app import:** the full Claude edition (tag `claude-full`) no longer uses the hook field `onFailure`. The app refuses a plugin whose hooks have a field its approval screen cannot display, and that field is newer than the ones seen to pass. The core-safety guards still block when they cannot start or crash, now through their command. If a guard times out, the action goes ahead in this edition. Other editions are unchanged.
+
+## [6.7.1] — 2026-12-30
+
+- **Claude install:** the marketplace now installs a generated full edition (tag `claude-full`) instead of the repository root. The root holds a second plugin manifest (`plugins/guard`) and scaffold fixtures with more, a layout the Claude app's GitHub import has been reported to skip while the CLI accepts it. The new edition has every skill, agent, hook, the mod, the output style and the GitHub MCP server, and one manifest. It is separate from the smaller edition in Anthropic's directory, which is unchanged.
+- **Upload plugin:** each release also attaches `*-claude-full.zip` for **Customize → Plugins → Add → Upload plugin** in the Claude app.
+- **CI:** `check-dist.sh --target claude-full` fails a build that has a second manifest, a symlink, a top-level `bin/`, or a missing hook, agent or script.
+
+## [6.7.0] — 2026-12-30
+
+- **Hosted MCP server:** `/mcp` now answers protocol revision 2026-07-28 (`server/discover`, self-contained requests, cacheable lists) as well as the older `initialize` clients. It already used the v2 SDK, but its entry point refused 2026-07-28 requests. Tools and their results are unchanged, and older clients still get plain JSON. It no longer advertises list-change notifications, which it never sent.
+- **mcp-builder:** the scaffold, templates and guide target the v2 TypeScript SDK (`serveStdio`, `createMcpHandler`) and FastMCP 4, and one server definition answers both 2026-07-28 and older clients. Phase 4 checks both. The Inspector pin moves to 2.21.0 and the Python command is `fastmcp dev inspector`.
+- **GitHub MCP server:** reviewed, no change. The official `github-mcp-server` 1.14.0 answers both revisions through `scripts/github-mcp.sh`.
+- **CI:** pin the HOL plugin scanner to 3.62.0. Three new findings in 3.63.0 are false alarms and failed every branch.
+
+## [6.6.7] — 2026-12-22
+
+- **ChatGPT** — Upload `*-chatgpt.zip` under Plugins → Add. It contains all 30 skills in the portable layout and omits local hooks and MCP configuration.
+
+- **Codex** — Download the full plugin as `*-codex-full.zip` with all 30 skills. The smaller `*-codex-directory.zip` remains the four-skill portal edition.
+
+- **Docs:** add a README badge for the plugin's live listing in the Claude plugin directory, and link the README install note straight to that listing.
+
 ## [6.6.6] — 2026-12-22
 
 - **Claude directory candidate:** omit the optional displayName field to exactly match the published v6.5.3 manifest identity, retaining the original author object and all v6.6.5 listing prose, skills, agents and icon. The generated directory changes only the version and displayName omission; the official directory profile and strict address preflight remain active. Portal approval remains unverified.

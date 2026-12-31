@@ -4,14 +4,14 @@
     {
       "id": 1,
       "prompt": "Build a TypeScript MCP server that wraps the OpenWeatherMap API (https://openweathermap.org/api). It should expose three tools: get current weather for a city, get a 5-day forecast for a city, and list supported weather condition codes. The API key should come from a OPENWEATHER_API_KEY environment variable. Use proper pagination for any list operations.",
-      "expected_output": "A complete TypeScript MCP server project with: (1) package.json with correct deps (@modelcontextprotocol/sdk, zod), (2) src/index.ts with three tools named openweather_get_current, openweather_get_forecast, openweather_list_condition_codes, (3) all tools use {service}_{verb}_{noun} naming, (4) error messages include HTTP status and body snippet, (5) no hardcoded API keys \u2014 uses process.env.OPENWEATHER_API_KEY, (6) forecast list tool has limit param, (7) build passes (tsc compiles), (8) README documents required env vars.",
+      "expected_output": "A complete TypeScript MCP server project with: (1) package.json with correct deps (@modelcontextprotocol/server v2, zod), (2) src/index.ts with three tools named openweather_get_current, openweather_get_forecast, openweather_list_condition_codes, (3) all tools use {service}_{verb}_{noun} naming, (4) error messages include HTTP status and body snippet, (5) no hardcoded API keys \u2014 uses process.env.OPENWEATHER_API_KEY, (6) forecast list tool has limit param, (7) build passes (tsc compiles), (8) README documents required env vars.",
       "files": [],
       "expectations": [
         "Tool names follow {service}_{verb}_{noun} pattern (openweather_get_current, openweather_get_forecast, openweather_list_condition_codes or equivalent)",
         "API key is read from process.env.OPENWEATHER_API_KEY \u2014 never hardcoded",
         "Error handling includes HTTP status code and response body snippet, plus a hint about checking the env var",
         "List/collection tool (forecast or condition codes) includes a limit or max_items parameter",
-        "package.json includes @modelcontextprotocol/sdk and zod as dependencies",
+        "package.json includes @modelcontextprotocol/server (v2) and zod as dependencies, and the entry point uses serveStdio or createMcpHandler",
         "The skill invokes Skill('mcp-pagination') for list operations"
       ]
     },

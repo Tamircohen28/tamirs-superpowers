@@ -27,7 +27,7 @@
 #   broken on master); a link to a file outside the target's allowed set (another
 #   host's docs, the changelog, docs/engineering/) is left out and listed.
 #
-# Usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins>
+# Usage: build-dist.sh <out-dir> --target <claude|claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins>
 #                      [--source <repo-root>] [--force] [--quiet]
 #   <out-dir> must not exist, or be empty, unless --force (then it is emptied).
 #   --list-targets prints the target names and exits.
@@ -40,12 +40,12 @@ while [[ $# -gt 0 ]]; do
     --source) SRC="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --quiet) QUIET=1; shift ;;
-    --list-targets) echo "claude codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins"; exit 0 ;;
+    --list-targets) echo "claude claude-full codex codex-directory cursor cursor-marketplace gemini antigravity opencode agent-plugins"; exit 0 ;;
     -h|--help) sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//; $d'; exit 0 ;;
     *) if [[ -z "$OUT" ]]; then OUT="$1"; shift; else echo "unexpected argument: $1" >&2; exit 2; fi ;;
   esac
 done
-usage() { echo "usage: build-dist.sh <out-dir> --target <claude|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
+usage() { echo "usage: build-dist.sh <out-dir> --target <claude|claude-full|codex|codex-directory|cursor|cursor-marketplace|gemini|antigravity|opencode|agent-plugins> [--source <repo-root>] [--force] [--quiet]" >&2; exit 2; }
 [[ -n "$OUT" && -n "$TARGET" ]] || usage
 
 SRC="${SRC:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -113,6 +113,36 @@ case "$TARGET" in
     # directory holds for a person's review (see the rewrites after the frontmatter step).
     PRUNE_PATHS+=(agents/research-agent.md core/roles/research-agent.md)
     ;;
+  claude-full)
+    # The full Claude plugin, the edition .claude-plugin/marketplace.json installs. The
+    # Claude app (claude.ai, Desktop, Cowork) imports a marketplace with a stricter reader
+    # than the CLI: given a plugin folder that also holds ANOTHER plugin's
+    # .claude-plugin/plugin.json below its root, it skips the plugin with "plugin.json must
+    # be at .claude-plugin/plugin.json at the plugin root; found nested: ..."
+    # (career-ops-hq/career-ops#6387, a valid root manifest with one nested below it). This
+    # repository's root holds plugins/guard and the scaffold fixtures, so an account that
+    # added the marketplace got the guard and not the core plugin, while `claude plugin
+    # install` of the same commit worked. Here everything Claude runs ships, and nothing
+    # else: no second plugin manifest, no symlink, no other host's adapter, no tests.
+    # Unlike `claude` (the directory's prose-only edition) only hooks/hooks.json is
+    # rewritten, below: the app's import refuses hook fields it cannot display.
+    ROOTS=(.claude-plugin/plugin.json .mcp.json listing/icon.png hooks mod agents output-styles
+      platforms/claude/setup.conf platforms/claude/capture.conf platforms/claude/settings.d
+      platforms/codex/setup.conf platforms/codex/capture.conf
+      platforms/cursor/setup.conf platforms/cursor/capture.conf platforms/cursor/templates
+      platforms/gemini/setup.conf platforms/gemini/capture.conf platforms/gemini/templates
+      platforms/opencode/setup.conf platforms/opencode/capture.conf platforms/opencode/templates
+      "${COMMON_ROOTS[@]}")
+    # skill-creator runs eval-viewer/, and repo-scaffold copies from the two gold banners, so
+    # this edition keeps what the other subsets prune by folder name. A gold tree that is
+    # itself a plugin stays out (its manifest is the nested one the app refuses), except the
+    # banner file.
+    PRUNE_DIRS=(evals __pycache__ .pytest_cache node_modules)
+    PRUNE_PATHS=(docs/engineering docs/changelog scripts/ci mod/mods.test.tsx hooks/REVIEW.md)
+    while IFS= read -r nested; do PRUNE_PATHS+=("${nested#"$SRC"/}"); done < <(
+      find "$SRC/skills" -path '*/fixtures/*' -name '.claude-plugin' -type d -print \
+        | sed -E 's|(/fixtures/[^/]+)/.*|\1|' | sort -u)
+    ;;
   codex-directory)
     # OpenAI's plugin directory (ChatGPT and Codex): four skills plus the hosted MCP server
     # (platforms/codex/mcp-server, declared by platforms/codex/directory/mcp.json), because the
@@ -153,7 +183,7 @@ case "$TARGET" in
     # No Agent Plugins root manifest here: measured on codex-cli 0.163.0, a plugin that
     # carries one has its hook sources emptied before any hooks path is read, so the
     # Codex subset ships the overlay route only.
-    ROOTS=(.codex-plugin/plugin.json .agents/plugins/marketplace.json platforms/codex .codex hooks "${COMMON_ROOTS[@]}")
+    ROOTS=(assets/banner.png .mcp.json .codex-plugin/plugin.json .agents/plugins/marketplace.json platforms/codex .codex hooks "${COMMON_ROOTS[@]}")
     PRUNE_PATHS+=(hooks/hooks.json
       docs/user/install/claude-code.md docs/user/install/claude-desktop.md docs/user/install/cursor.md docs/user/install/gemini.md docs/user/install/opencode.md
       scripts/lib/setup-claude.sh scripts/lib/setup-cursor.sh scripts/lib/setup-gemini.sh scripts/lib/setup-opencode.sh
@@ -500,6 +530,35 @@ fi
 if [[ "$TARGET" == "agent-plugins" && -d "$OUT/platforms/agent-plugins" ]]; then
   mv "$OUT/platforms/agent-plugins/plugin.json" "$OUT/plugin.json"
   mv "$OUT/platforms/agent-plugins/mcp.json" "$OUT/mcp.json"
+fi
+
+# The one file repo-scaffold reads out of a plugin-shaped gold tree.
+if [[ "$TARGET" == "claude-full" ]]; then
+  banner="skills/repo/_contract/fixtures/scaffold-plugin-gold/assets/banner.svg"
+  if [[ -f "$SRC/$banner" ]]; then mkdir -p "$OUT/$(dirname "$banner")"; cp -L "$SRC/$banner" "$OUT/$banner"; fi
+fi
+
+# The Claude app's import refuses a plugin with "Unknown hook field(s) [...]. Hooks must only
+# use fields the approval UI can display" (DietrichGebert/ponytail#593). `onFailure` is newer
+# than the fields seen to pass (type, command, timeout, statusMessage), so this edition does
+# not carry it. The guards that set it to "block" keep failing closed through their command:
+# any exit but 0 or 2 (cannot start, crash) becomes 2, which blocks. A guard that times out
+# is the one case the command cannot cover, and there the action goes ahead.
+if [[ "$TARGET" == "claude-full" && -f "$OUT/hooks/hooks.json" ]]; then
+  python3 - "$OUT/hooks/hooks.json" <<'PY'
+import json, re, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+for groups in d["hooks"].values():
+    for g in groups:
+        for h in g["hooks"]:
+            if h.pop("onFailure", None) == "block":
+                name = re.search(r"([A-Za-z0-9_-]+)\.(?:sh|py)", h["command"]).group(1)
+                h["command"] += ("; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 2 ] || { echo \"%s failed (exit $rc), "
+                                 "so the action is blocked.\" >&2; rc=2; }; exit $rc" % name)
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2, ensure_ascii=False); f.write("\n")
+PY
 fi
 
 # Gemini reads only <extension>/hooks/hooks.json: the generated file and the policies.

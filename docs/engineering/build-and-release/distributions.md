@@ -1,6 +1,6 @@
 # Per-host distributions
 
-One source tree, nine subsets: one per host, plus a *marketplace edition* where a listing's rules are stricter than the host's runtime (Anthropic's directory, OpenAI's plugin directory, the Cursor Marketplace). `scripts/build-dist.sh --target <t>` writes the subset a
+One source tree, ten subsets: one per host, plus a *marketplace edition* where a listing's rules are stricter than the host's runtime (Anthropic's directory, OpenAI's plugin directory, the Cursor Marketplace). `scripts/build-dist.sh --target <t>` writes the subset a
 host should receive, `scripts/check-dist.sh --target <t>` (or, for Claude,
 `scripts/check-claude-dist.sh`) holds it to that host's rules, and
 `tests/test-dist.sh` plants each rule's failure shape and asserts the check names it. CI
@@ -14,6 +14,7 @@ with hard edges that the whole tree trips on:
 
 | Host | What the whole tree does to it | What its subset ships instead |
 |---|---|---|
+| Claude (Code, Desktop, claude.ai, Cowork) from the marketplace | the CLI installs it, but the Claude app's GitHub import has been reported to skip a plugin whose folder holds a second `.claude-plugin/plugin.json` below its root ([career-ops#6387](https://github.com/career-ops-hq/career-ops/issues/6387)); this root holds `plugins/guard` and the scaffold fixtures | `claude-full`: the source manifest unedited, `hooks/`, `mod/`, `.mcp.json`, every skill and agent, the output style, and the setup and capture data for every host |
 | Anthropic's plugin directory | holds a listing on tests, engineering docs, fixtures, other hosts' docs, and prose about what the plugin *used* to do | [`directory-distribution.md`](directory-distribution.md): the Claude manifest, the mod, `hooks/hooks.json`, user docs for Claude only |
 | Codex CLI | its hooks parser (`HooksFile`, `deny_unknown_fields`) rejects the `modules` key the Claude hooks file carries, so no hook loads; the mod and output styles are dead weight | the root Agent Plugins manifest (`extensions.com.openai`), `.codex-plugin/plugin.json` as the pre-0.147 fallback, the generated `platforms/codex/hooks.json`, `.codex/agents/*.toml` |
 | Cursor | binds `hooks/hooks.json` by default and cannot read it; every `${VAR}` in an MCP config must be a declared plugin variable | `.cursor-plugin/plugin.json`, `platforms/cursor/hooks.json`, `platforms/cursor/mcp.json`, the generated `.cursor/rules` and `.cursor/commands`, `agents/` |
@@ -44,6 +45,7 @@ literal, no test, changelog, engineering doc or workflow. Per target:
 
 | Target | Rules |
 |---|---|
+| `claude-full` | exactly one Claude plugin manifest and no marketplace manifest; no top-level `bin/` (claude.ai and Cowork refuse the whole plugin); no other host's manifest or adapter; the manifest equals the source's; `hooks/hooks.json` has the source's hooks with only the fields the app's import is known to accept (`type`, `command`, `timeout`, `statusMessage`), and each guard the source marks `onFailure: "block"` blocks from its own command when it crashes or cannot start (not when it times out); every path they and `.mcp.json` name is shipped; every agent, output style and mod file is shipped |
 | `codex` | `.codex-plugin/plugin.json` present and **no root Agent Plugins manifest** (measured: it empties every hook source on 0.163.0); `platforms/codex/hooks.json` present with no `modules`, `onFailure` only as `continue`/`block` and never `block` on `SessionEnd` or an async hook, only the twelve Codex events, every named script shipped; the Claude hooks file and the mod absent; the fallback manifest's `hooks` points at the generated file |
 | `cursor` | bundle declares `"version": 1`; every `${VAR}` in `platforms/cursor/mcp.json` is declared under the manifest's `variables.properties`; `.cursor/rules` and `agents/` present; the Claude hooks file and the mod absent |
 | `gemini` | `gemini-extension.json` and the dereferenced `.gemini/skills` mirror present; `hooks/hooks.json` present and **generated** (no `modules`, no `onFailure`, no `${CLAUDE_PLUGIN_ROOT}`, only the eleven Gemini events, every command through `hooks/gemini-wrap.sh` naming a shipped script, millisecond timeouts); `policies/tamirs-superpowers.toml` present; no second copy under `platforms/gemini/`; no mod |
@@ -58,6 +60,7 @@ literal, no test, changelog, engineering doc or workflow. Per target:
 
 | Target | Delivery |
 |---|---|
+| `claude-full` | committed as a generated tree and tagged `v<version>-claude-full` + `claude-full` by `release.yml`'s `claude-full-dist` job. `.claude-plugin/marketplace.json` names the moving tag, so a new marketplace entry needs no edit per release; until the tag moves, installs get the previous release. Also attached as `tamirs-superpowers-<version>-claude-full.zip` for the Claude app's **Upload plugin** |
 | `claude` | committed as a generated tree and tagged `v<version>-claude` + `claude` by `release.yml`'s `claude-dist` job; the directory tracks the `claude` tag |
 | `codex-directory` | uploaded by hand to platform.openai.com/plugins as `tamirs-superpowers-<version>-codex-directory.zip`, attached to the GitHub Release beside its tarball |
 | `cursor-marketplace` | submitted to Cursor by hand from its tarball or this repository; the reviewer reads the tree |
@@ -67,7 +70,9 @@ A marketplace that wants a host's subset rather than the repository points at th
 tarball; the install docs keep the repository routes (`/plugin marketplace add`,
 `codex plugin marketplace add`, a Cursor team import, `gemini extensions install`, an
 OpenCode path install), which continue to work because the hosts read only the files
-their subset would contain.
+their subset would contain. The Claude marketplace is the exception: its entry installs the
+`claude-full` tag, because the Claude app reads the whole folder and not only its own files.
+`claude --plugin-dir <clone>` still loads a checkout directly for development.
 
 ## Commands
 
