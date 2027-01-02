@@ -347,6 +347,34 @@ probe "text that sets up an MCP server the edition does not declare" "undeclared
 probe "a manifest naming a skill folder the edition does not ship" "manifest skills path not shipped" \
   'jq ".skills += [\"./skills/repo\"]" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
 
+echo "--- a release moves the tag claude only when the edition changed ---"
+# A new commit on that tag voids a pending appeal, so a wrong `move` cannot be undone.
+DECIDE="$ROOT/scripts/claude-tag-decision.sh"
+G="$T/decide"; mkdir -p "$G"; git init -q "$G/repo"
+decide(){ (cd "$G/repo" && bash "$DECIDE" "$@" 2>/dev/null); }
+git -C "$G/repo" --work-tree="$T/dist" add -A
+base="$(git -C "$G/repo" write-tree)"
+base="$(echo base | git -C "$G/repo" -c user.name=t -c user.email=t@example.com commit-tree "$base")"
+git -C "$G/repo" tag claude "$base"
+verdict(){ # <label> <want> <mutation, run in a copy of the built tree>
+  rm -rf "$G/new"; cp -R "$T/dist" "$G/new"; (cd "$G/new" && eval "$3")
+  local got; got="$(decide "$G/new")" || got="error"
+  [ "$got" = "$2" ] && ok "$1: $2" || bad "$1" "wanted $2, got $got"
+}
+bump='jq ".version = \"99.0.0\"" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
+verdict "nothing changed" hold ':'
+verdict "only the version changed" hold "$bump"
+verdict "version and description changed" move "$bump"' && jq ".description = \"x\"" .claude-plugin/plugin.json > m.tmp && mv m.tmp .claude-plugin/plugin.json'
+verdict "version and a skill changed" move "$bump"' && echo more >> skills/toolkit/retro/SKILL.md'
+verdict "a file added" move 'echo new > NEW.md'
+verdict "a file removed" move 'rm PRIVACY.md'
+verdict "an unreadable manifest" error 'echo "{" > .claude-plugin/plugin.json'
+decide "$T/dist" no-such-ref >/dev/null && bad "an unknown ref is an error" "exit 0" || ok "an unknown ref is an error, not a move"
+R="$ROOT/.github/workflows/release.yml"
+grep -q 'claude-tag-decision.sh' "$R" && ok "release.yml asks the decision script" || bad "release.yml never asks" "$R"
+[ "$(grep -B2 'push --force origin "refs/tags/claude"' "$R" | grep -c 'if \[ "$decision" = move \]')" = 1 ] \
+  && ok "release.yml pushes the tag claude only on move" || bad "release.yml pushes the tag claude unconditionally" "$R"
+
 echo
 echo "passed: $PASS   failed: $FAIL"
 [ "$FAIL" -gt 0 ] && { printf 'failing:'; printf ' [%s]' "${FAILED[@]}"; echo; exit 1; }

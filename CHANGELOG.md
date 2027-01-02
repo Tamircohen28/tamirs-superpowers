@@ -5,7 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-- **Claude directory:** the portal refused 6.7.4 because earlier versions did not pass. The appeal was sent; no release until it is answered.
+- **Claude directory:** the portal refused 6.7.4 because earlier versions did not pass. The appeal was sent; no release that changes the directory edition until it is answered.
+- **Releases:** the `claude` tag, which Anthropic's directory tracks, no longer moves when only the version number of the directory edition changed, so a release for another platform does not void a pending appeal. `scripts/claude-tag-decision.sh` decides and can be run before a release.
 
 ## [6.7.4] — 2026-12-31
 

@@ -83,15 +83,24 @@ not named, or an action is left out.
 This finding is about our own text, so the answer is a new version. The identity and link
 contradiction in the 6.6.6 section below is not among the findings of this result.
 
-## Appeal of 6.7.4, sent: releases are on hold
+## Appeal of 6.7.4, sent: directory changes are on hold
 
 The portal refused v6.7.4 (8d28382) with "Earlier versions didn't pass". The 6.7.3 listing
 finding no longer appears, and validation and the security scan passed. The appeal was sent,
 as reported on 2027-01-02, and is unanswered.
 
-Until it is answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**:
-either moves the `claude` tag, and a new commit voids the appeal. Merges that leave
-`plugin-version.json` alone are safe. v6.5.3 stays live meanwhile.
+Until it is answered, **do not release a change to the directory edition**: it moves the
+`claude` tag, and a new commit voids the appeal. A release that changes only the edition's
+version number leaves the tag alone, so the other platforms can keep releasing. Check before
+merging a `plugin-version.json` bump, from the branch that carries it:
+
+```bash
+git fetch --force origin refs/tags/claude:refs/tags/claude
+d="$(mktemp -d)/dist" && bash scripts/build-claude-dist.sh "$d" --quiet && bash scripts/claude-tag-decision.sh "$d"
+```
+
+`hold` is safe to release. `move` would void the appeal. Merges that leave
+`plugin-version.json` alone release nothing. v6.5.3 stays live meanwhile.
 
 The appeal text:
 
@@ -260,10 +269,15 @@ If the page offers no appeal, choose **Get help** in the plugin's menu, or email
 
 | Tag | Moves? | What it is |
 |---|---|---|
-| `v<version>-claude` | never | The Claude-only tree of release `v<version>`. The permanent record of what was submitted. |
-| `claude` | every release | The tag the directory tracks. `release.yml` moves it onto the newest `v<version>-claude` commit. |
+| `v<version>-claude` | never | The Claude-only tree of release `v<version>`. The permanent record of what was built. |
+| `claude` | when the edition changes | The tag the directory tracks. `release.yml` moves it onto the newest `v<version>-claude` commit, unless only the version number changed since the commit it is on. |
 
-The generated commit's parent is the previous generated commit, so `git log claude` reads as
+[`scripts/claude-tag-decision.sh`](../../../scripts/claude-tag-decision.sh) decides. A new commit
+on the tag voids a pending appeal and starts another review, which a version number alone is
+not worth. The listing can therefore show an older version than the newest release; the content
+is the same. A comparison that fails stops the job and leaves the tag alone.
+
+The generated commit's parent is the commit `claude` was on, so `git log claude` reads as
 the release history of the distribution and nothing else. No branch points at these commits:
 git keeps a commit alive as long as a tag does, and the absence of a branch is the point.
 There is nothing to check out and edit.
@@ -425,7 +439,7 @@ Held for a reviewer by design, and left alone: the here-documents, the stdio MCP
 3. Confirm the built `plugin.json` carries `<version>`.
 4. Write the tree as a git tree through a scratch index, commit it with the previous `claude`
    commit as parent (none on the first run), tag the commit `v<version>-claude`, and move the
-   tag `claude` onto it with a forced tag push.
+   tag `claude` onto it with a forced tag push, unless only the version number changed.
 5. Write the step summary. The directory finds the new commit through the push webhook or
    its scheduled check; "Check for new commits" on the plugin's portal page runs it at once.
 
@@ -476,7 +490,8 @@ tracked ref can. The first `v<version>-claude` tag exists only once a release ha
 4. If the submission was rejected, **Resubmit for review** on the Review tab; otherwise
    **Check for new commits**.
 
-Every later release needs only step 2, and the merge does it: the moved tag is picked up on its own.
+Every later release needs only step 2, and the merge does it: when the edition changed, the tag
+moves and is picked up on its own.
 
 ## Keeping the three in step
 
