@@ -61,7 +61,7 @@ literal, no test, changelog, engineering doc or workflow. Per target:
 | Target | Delivery |
 |---|---|
 | `claude-full` | committed as a generated tree and tagged `v<version>-claude-full` + `claude-full` by `release.yml`'s `claude-full-dist` job. `.claude-plugin/marketplace.json` names the moving tag, so a new marketplace entry needs no edit per release; until the tag moves, installs get the previous release. Also attached as `tamirs-superpowers-<version>-claude-full.zip` for the Claude app's **Upload plugin** |
-| `claude` | committed as a generated tree and tagged `v<version>-claude` + `claude` by `release.yml`'s `claude-dist` job; the directory tracks the `claude` tag |
+| `claude` | committed as a generated tree and tagged `v<version>-claude` + `claude` by `release.yml`'s `claude-dist` job; the directory tracks the `claude` tag, which stays put when only the version number changed |
 | `codex-directory` | uploaded by hand to platform.openai.com/plugins as `tamirs-superpowers-<version>-codex-directory.zip`, attached to the GitHub Release beside its tarball |
 | `cursor-marketplace` | submitted to Cursor by hand from its tarball or this repository; the reviewer reads the tree |
 | the rest | built by `release.yml`'s `dist-assets` job from the release tag, each packed as `tamirs-superpowers-<version>-<target>.tar.gz` with a `SHA256SUMS-<version>.txt` beside them and `platforms-<version>.json` (the capability registry) as a further asset, attached to the GitHub Release |
