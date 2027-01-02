@@ -81,8 +81,39 @@ what each agent reads, writes and runs. `tests/test-claude-dist.sh` fails when a
 not named, or an action is left out.
 
 This finding is about our own text, so the answer is a new version. The identity and link
-contradiction in the 6.6.6 section below is not among the findings that need action in this
-result. If an appeal was sent and is still unanswered, the release hold there still applies.
+contradiction in the 6.6.6 section below is not among the findings of this result.
+
+## Appeal of 6.7.4, sent: releases are on hold
+
+The portal refused v6.7.4 (8d28382) with "Earlier versions didn't pass". The 6.7.3 listing
+finding no longer appears, and validation and the security scan passed. The appeal was sent,
+as reported on 2027-01-02, and is unanswered.
+
+Until it is answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**:
+either moves the `claude` tag, and a new commit voids the appeal. Merges that leave
+`plugin-version.json` alone are safe. v6.5.3 stays live meanwhile.
+
+The appeal text:
+
+> v6.7.4 (8d28382) was refused only because earlier versions didn't pass. This version contains
+> the fix, and the earlier finding no longer appears. Validation and the security scan both passed.
+>
+> The finding before this one was "Listing says less than the product does", and it was correct.
+> The README said the workflows only read pasted text and change nothing, but three of the nine
+> agents can edit files and run commands. The README, description, privacy policy and security
+> policy now say what each part does: ten skills work from pasted text, six agents only read
+> project files, and three agents (Implementer, Test Engineer, Integrator) can also edit and
+> delete files, run commands, commit and merge, under the user's permission settings.
+>
+> Publishing this version also corrects the live listing. The live v6.5.3 has the same three
+> agents with the same access, but its README doesn't say so.
+>
+> Other changes since v6.5.3: six new skills that work only from text the user pastes, and no
+> more code blocks. The only web address left is my GitHub profile in the author field, which is
+> the same in the live version. The agents have the same tools as before. The plugin is Markdown,
+> JSON and one PNG icon, with no hooks, MCP servers or scripts.
+>
+> Please review this version and publish it.
 
 ## Update-specific text review (6.6.0 rejection)
 
@@ -216,34 +247,9 @@ of v6.6.6 no longer does. What the portal decided on them is not recorded here.
 
 The [appeal rules](https://claude.com/docs/plugins/submit.md#appeal-a-refusal-or-a-rejection)
 set the constraints: each decision can be appealed once, an accepted appeal publishes that
-version, and a new commit replaces the version and voids the appeal. From sending the appeal
-until it is answered, **do not merge a `plugin-version.json` bump or dispatch `release.yml`**: either
-moves the `claude` tag, even for a change to another platform. Merges that leave
-`plugin-version.json` alone are safe. v6.5.3 stays live meanwhile.
-
-Open the plugin on the [portal](https://claude.ai/directory/manage), select **Appeal this
-decision** on the newest refused version, and send this with its version and commit filled in
-(`git rev-parse --short 'v<version>-claude^{}'`; v6.7.3 is e18db35). Check first that the
-portal refused it for the same finding:
-
-> v<version> (<commit>) was refused as AUTO_REFUSED, "Text changed in a plugin with commands",
-> naming only .claude-plugin/plugin.json (download, web address, or link). The only web
-> address in that file is author.url, https://github.com/Tamircohen28. It is my own GitHub
-> profile, it is metadata that no skill or agent uses, and it is identical in the live
-> version, v6.5.3 (69fb187).
->
-> I cannot remove it. v6.6.2 (2b25eb3) and v6.6.4 (b3443ae) removed it and were refused
-> because the listing identity no longer matched the live version. v6.6.3 (81ff66a),
-> v6.6.6 (3f0e9ad) and this version keep it and were refused for the address. The two checks contradict each other, so
-> no version that changes any text can pass both.
->
-> The update removes risk rather than adding it. The homepage and repository links, the
-> links in the README, privacy and security files, and every fenced code block in the live
-> version are gone. It adds six instruction-only skills that work on text the person pastes.
-> The plugin is Markdown, JSON and one PNG icon, with no hooks, MCP servers or scripts.
-> Validation and the security scan both passed.
->
-> Please approve this version, or tell me which form of the author field satisfies both checks.
+version, and a new commit replaces the version and voids the appeal. To appeal, open the plugin
+on the [portal](https://claude.ai/directory/manage) and select **Appeal this decision** on the
+newest refused version.
 
 If the page offers no appeal, choose **Get help** in the plugin's menu, or email
 `directory@anthropic.com`. If the appeal is declined, the remaining route is

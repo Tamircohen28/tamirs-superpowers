@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Claude directory:** the portal refused 6.7.4 because earlier versions did not pass. The appeal was sent; no release until it is answered.
+
 ## [6.7.4] — 2026-12-31
 
 - **Claude directory listing:** the portal refused 6.7.3 because the listing said less than the package does. The README, description, privacy and security texts of the directory edition now say that six agents only read project files and the other three (Implementer, Test Engineer, Integrator) can also edit and delete files, run commands, commit and merge, under your permission settings. A test fails when an agent or an action is left out. The skills and agents in that edition are unchanged.
