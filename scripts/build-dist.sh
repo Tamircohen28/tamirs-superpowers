@@ -142,6 +142,10 @@ case "$TARGET" in
     while IFS= read -r nested; do PRUNE_PATHS+=("${nested#"$SRC"/}"); done < <(
       find "$SRC/skills" -path '*/fixtures/*' -name '.claude-plugin' -type d -print \
         | sed -E 's|(/fixtures/[^/]+)/.*|\1|' | sort -u)
+    # The app reads every SKILL.md under skills/, at any depth, and refused 6.7.4 with
+    # "Duplicate skill name 'run-scaffold-gold'": a gold tree's own sample skills stay out.
+    while IFS= read -r sample; do PRUNE_PATHS+=("${sample#"$SRC"/}"); done < <(
+      find "$SRC/skills" -path '*/fixtures/*/skills' -type d -prune -print | sort)
     ;;
   codex-directory)
     # OpenAI's plugin directory (ChatGPT and Codex): four skills plus the hosted MCP server

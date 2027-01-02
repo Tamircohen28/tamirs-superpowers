@@ -154,6 +154,22 @@ for d in ("agents", "output-styles", "mod"):
     want = {f for f in os.listdir(os.path.join(src, d)) if ".test." not in f}
     have = set(os.listdir(os.path.join(dist, d))) if os.path.isdir(os.path.join(dist, d)) else set()
     if want - have: bad.append("%s/ is missing %s" % (d, ", ".join(sorted(want - have))))
+# Rules of the app's upload check that the CLI does not have (the refusal of 6.7.4, 2027-01-02):
+# it reads every SKILL.md at any depth, wants each name once, and allows no tag such as <id>
+# in a description. when_to_use is shown with the description, so it follows the same rule.
+names = {}
+for folder, _, files in os.walk(os.path.join(dist, "skills")):
+    if "SKILL.md" not in files: continue
+    rel = os.path.relpath(folder, dist)
+    fm = re.match(r"---\n(.*?)\n---\n", open(os.path.join(folder, "SKILL.md"), encoding="utf-8").read(), re.S)
+    fields = dict(re.findall(r"^([A-Za-z_-]+):[ ]*(.*(?:\n[ ].*)*)", fm.group(1), re.M)) if fm else {}
+    if not fields.get("name") or not fields.get("description"): bad.append("%s has no name or description" % rel)
+    names.setdefault(fields.get("name", "").strip("'\""), []).append(rel)
+    for key in ("description", "when_to_use"):
+        tag = re.search(r"<[^<>]+>", fields.get(key, ""))
+        if tag: bad.append("the Claude app refuses a tag in a %s: %s in %s" % (key, tag.group(0), rel))
+for name, where in names.items():
+    if len(where) > 1: bad.append("duplicate skill name %s: %s" % (name, ", ".join(sorted(where))))
 print("; ".join(bad[:4]))
 PY
 )" || full_err="${full_err:-the manifest could not be read}"

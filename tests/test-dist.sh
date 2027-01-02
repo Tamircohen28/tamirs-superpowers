@@ -92,6 +92,10 @@ probe claude-full "a guard that no longer fails closed" "does not fail closed" \
 for g in d[\"hooks\"][\"PreToolUse\"]:
   for h in g[\"hooks\"]: h[\"command\"]=h[\"command\"].split(\"; rc=\")[0]
 json.dump(d,open(p,\"w\"))"'
+probe claude-full "a tag in a skill description (the Claude app refuses the upload)" "refuses a tag in a description" \
+  'python3 -c "p=\"skills/dev-workflow/diagnose-objective/SKILL.md\";s=open(p).read();open(p,\"w\").write(s.replace(\"description: \",\"description: Reads <id>. \",1))"'
+probe claude-full "one skill name twice, in a nested folder" "duplicate skill name" \
+  'mkdir -p skills/repo/_contract/x/.claude/skills/retro && cp skills/toolkit/retro/SKILL.md skills/repo/_contract/x/.claude/skills/retro/'
 # Run the shipped guard commands: exit 0 passes, 2 blocks, and a missing or crashing guard blocks.
 guards="$(python3 - "$T/claude-full/hooks/hooks.json" <<'PY'
 import json, subprocess, sys, tempfile, os
