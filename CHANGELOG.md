@@ -5,6 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- **Claude app upload:** the full Claude edition passes two checks that only the app makes, which refused the 6.7.4 ZIP. The descriptions of `diagnose-objective`, `orchestrate-dev` and `deliver-dev` no longer contain `<id>`, which the app reads as an XML tag, and the scaffold's sample skill, shipped twice under one name, is left out. `check-dist.sh` now fails on both. Not released yet: the marketplace still serves 6.7.4.
 - **Claude directory:** the portal refused 6.7.4 because earlier versions did not pass. The appeal was sent; no release until it is answered.
 
 ## [6.7.4] — 2026-12-31
