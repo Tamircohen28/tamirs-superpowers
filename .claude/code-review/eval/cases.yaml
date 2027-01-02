@@ -1,0 +1,43 @@
+cases:
+  - name: pr-314
+    base: db6dc0bf217b3092b10fabdf6a0b79e980304ce4
+    head: 65b1c92179db28a803602911292e21d3727d8cd6
+    expected_findings:
+      - file: skills/repo/_contract/scripts/check-repo-hygiene.sh
+        line: 54
+        severity: important
+        summary: "A self-hosted waiver with a quoted reason is ignored, because quoted text is removed before the waiver comment is matched. ip-scan.sh does the same."
+        failure_scenario: "A runs-on line ending in # self-hosted-ok: \"ephemeral runner\" is still flagged."
+    source: fixed in PR 328
+  - name: pr-408
+    base: 12fccd4e2e2873d67c874b4bdc9e3ea7d3ff7507
+    head: c38f85b782ca488904c474dbe2d2cd9c43872fe8
+    expected_findings:
+      - file: hooks/lib/write-targets.py
+        line: 1627
+        severity: important
+        summary: "The sed parser treats [ as a regex bracket in the replacement too, where it is literal, so the following w flag is skipped and the guard misses a file write."
+        failure_scenario: "sed 's/x/[/w out.txt' in.txt writes out.txt and the guard reports no write."
+    source: fixed in PR 410
+  - name: pr-359
+    base: 8fd8af5854bd8bd27c4ead2ac497b323d877406c
+    head: 9ebe501bf695bed27bdaadd34514124d857b866d
+    expected_findings:
+      - file: hooks/lib/write-targets.py
+        line: 921
+        severity: important
+        summary: "A NAME= preceded by a backslash or another word counts as an assignment, so the guard resolves a variable that the shell never assigned."
+        failure_scenario: "\\S=/tmp; echo x > \"$S/file\" uses the inherited S, but the guard assumes /tmp."
+    source: fixed in PR 364
+  - name: pr-207
+    base: d56418e7b6b1eab9c9827b4e3557e578bbb80704
+    head: 684dbb13e33ad84b6701d17bb8fad5d5b509bdd5
+    expected_findings: []
+  - name: pr-210
+    base: 5fbf1a35cac6367702ddc046a0ad3c156f95d838
+    head: 67eace56a29db4f46e1047190322c7161d8f103f
+    expected_findings: []
+  - name: pr-457
+    base: 26474b0827b4e0f8512fea10f1e4c3941833b5db
+    head: d7f6f694c6eea73291acc484d19360e90fc0f4c4
+    expected_findings: []
